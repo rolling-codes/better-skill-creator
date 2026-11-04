@@ -278,3 +278,30 @@ def test_timing_tokens_fill_in_without_replacing_grading_duration(tmp_path, dura
     assert stats["time_seconds"]["mean"] == duration
     assert stats["tokens"]["mean"] == tokens
     assert stats["tokens"]["n"] == 1
+
+
+def test_unmeasured_metrics_report_no_fabricated_delta():
+    """A metric measured in neither config must not yield a '+0.0' delta; the key
+    is omitted so the viewer and markdown render it as not measured. Guards the
+    fork's not-measured vs measured-zero distinction at the delta layer."""
+    results = {
+        "with_skill":    [{"pass_rate": 1.0, "time_seconds": None, "tokens": None}],
+        "without_skill": [{"pass_rate": 0.5, "time_seconds": None, "tokens": None}],
+    }
+    delta = aggregate_results(results)["delta"]
+    assert delta["pass_rate"] == "+0.50"   # measured in both -> real delta kept
+    assert "time_seconds" not in delta      # unmeasured -> omitted, not "+0.0"
+    assert "tokens" not in delta
+
+
+def test_measured_equal_metric_keeps_zero_delta():
+    """A genuinely measured, equal metric (n > 0 in both configs) keeps its
+    +0.00 delta: a measured zero is distinct from 'not measured'."""
+    results = {
+        "with_skill":    [{"pass_rate": 0.5, "time_seconds": 2.0, "tokens": 10}],
+        "without_skill": [{"pass_rate": 0.5, "time_seconds": 2.0, "tokens": 10}],
+    }
+    delta = aggregate_results(results)["delta"]
+    assert delta["pass_rate"] == "+0.00"
+    assert delta["time_seconds"] == "+0.0"
+    assert delta["tokens"] == "+0"

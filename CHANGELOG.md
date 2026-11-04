@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   contain non-ASCII characters (for example an em-dash) no longer crashes
   `skill_test` on a non-UTF-8 Windows console. The child previously emitted the
   locale codepage (cp1252 byte `0x97`) while the parent decoded it as UTF-8.
+- `aggregate_benchmark` no longer reports a fabricated `+0.00` delta for a metric
+  measured in neither configuration (or for a single-config run with no baseline).
+  The delta key is omitted for unmeasured metrics, so the viewer and reports show
+  "not measured" rather than a made-up zero — preserving the not-measured vs
+  measured-zero distinction.
 
 ### Security
 

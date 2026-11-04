@@ -313,15 +313,17 @@ def aggregate_results(results: dict) -> dict:
         primary = run_summary.get(configs[0], {}) if configs else {}
         baseline = {}
 
-    delta_pass_rate = primary.get("pass_rate", {}).get("mean", 0) - baseline.get("pass_rate", {}).get("mean", 0)
-    delta_time = primary.get("time_seconds", {}).get("mean", 0) - baseline.get("time_seconds", {}).get("mean", 0)
-    delta_tokens = primary.get("tokens", {}).get("mean", 0) - baseline.get("tokens", {}).get("mean", 0)
-
-    run_summary["delta"] = {
-        "pass_rate": f"{delta_pass_rate:+.2f}",
-        "time_seconds": f"{delta_time:+.1f}",
-        "tokens": f"{delta_tokens:+.0f}"
-    }
+    # Only report a delta for a metric measured in BOTH configs (n > 0). Using
+    # .get("mean", 0) unconditionally would fabricate a "+0.00" for a metric that
+    # was never measured (or for a single-config run with no baseline), collapsing
+    # the not-measured vs measured-zero distinction. Omitting the key makes the
+    # viewer and markdown render it as "not measured".
+    run_summary["delta"] = {}
+    for metric, fmt in (("pass_rate", "{:+.2f}"), ("time_seconds", "{:+.1f}"), ("tokens", "{:+.0f}")):
+        primary_stat = primary.get(metric, {})
+        baseline_stat = baseline.get(metric, {})
+        if primary_stat.get("n", 0) > 0 and baseline_stat.get("n", 0) > 0:
+            run_summary["delta"][metric] = fmt.format(primary_stat["mean"] - baseline_stat["mean"])
 
     return run_summary
 
