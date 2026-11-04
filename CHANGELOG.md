@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   must not surprise the user), syncing a section carried in Anthropic's upstream
   skill-creator.
 
+### Fixed
+
+- `run_eval` now forces UTF-8 stdout, so a skill whose description or queries
+  contain non-ASCII characters (for example an em-dash) no longer crashes
+  `skill_test` on a non-UTF-8 Windows console. The child previously emitted the
+  locale codepage (cp1252 byte `0x97`) while the parent decoded it as UTF-8.
+
 ### Security
 
 - Escaped the embedded eval data in the review viewer so run, transcript, or
