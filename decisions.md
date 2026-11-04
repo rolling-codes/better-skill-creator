@@ -126,6 +126,30 @@ Updated 25 October 2026. This record explains decisions behind the v3.7.0 implem
 
 **Consequence:** Shared maintainer instructions are mirrored. They describe evidence at a known commit, not an evergreen claim that CI passes. They retain the distinction between local files and external publication; completing documentation does not itself authorize a new release or deployment.
 
+## 13. Omit an unmeasured benchmark delta instead of reporting a fabricated zero
+
+**Decision:** In `aggregate_benchmark.aggregate_results`, emit a `delta` entry for a metric only when both configurations measured it (`n > 0`); otherwise omit the key.
+
+**Alternative considered:** Keep the previous `primary.get(metric, {}).get("mean", 0) - baseline…(…, 0)` computation, which always produced a formatted number.
+
+**Reason:** The rest of the aggregator is careful to distinguish a real measured zero (`n > 0`, `mean == 0`) from "not measured" (`n == 0`). The delta computation ignored `n`, so a metric measured in neither config — or a single-config run with no baseline — reported a confident `+0.00`/`+0`. That is a made-up default presented as a measurement, the same failure class the not-measured instrumentation exists to prevent.
+
+**Consequence:** `benchmark.json`'s `delta` object now carries only the metrics with a real comparison; the viewer and markdown already fall back to "not measured" / "—" on a missing key, so no consumer change was needed. A genuinely measured, equal metric still reports `+0.00`. This narrows the `delta` schema from always-three-keys to present-only-when-measured.
+
+**Evidence:** `aggregate_benchmark.py` `aggregate_results`, and `test_aggregate_benchmark.py::test_unmeasured_metrics_report_no_fabricated_delta` / `::test_measured_equal_metric_keeps_zero_delta`.
+
+## 14. Report the uncalled pairing guard rather than wire it silently
+
+**Decision:** Record that `aggregate_benchmark.validate_benchmark_pairing` is defined, tested, and documented in `references/benchmark-methodology.md` but is not invoked by any production path, and leave wiring it to an explicit maintainer decision.
+
+**Alternative considered:** Call it from `aggregate_benchmark.main()` and fold its errors into the exit code as part of this change.
+
+**Reason:** Unlike its wired sibling `compare_eval.validate_comparison`, this guard never runs, so mismatched comparisons are aggregated without the rejection the methodology describes. But the methodology's "still required before live trials" caveats (model recording before the model dimension is a hard error) suggest the guard is deliberately staged, and wiring it changes `aggregate_benchmark`'s output and exit behavior — a CLI contract change that should be a conscious choice, not a drive-by fix.
+
+**Consequence:** The gap is visible and carries a concrete fix direction (invoke in `main()`, surface errors/warnings, reflect errors in the exit code). No behavior changed in this pass.
+
+**Evidence:** `aggregate_benchmark.py:197` (definition), `references/benchmark-methodology.md` item 3, `test_aggregate_benchmark.py` pairing-guard cases; no caller outside tests.
+
 ## Maintaining this record
 
 Add a decision when the alternatives change behavior, compatibility, evidence quality, authorization, or maintenance cost. Include the choice, credible alternatives, reason, consequences, and relevant evidence. If a decision changes, mark it superseded and explain the new choice rather than silently rewriting history. Routine formatting and typo edits do not need individual entries.
