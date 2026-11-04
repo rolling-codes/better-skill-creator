@@ -255,7 +255,10 @@ def test_installed_hook_validates_in_one_process(tmp_path, monkeypatch):
     _passing_skill(repo / "my-skill", "my-skill")
     git(repo, "add", "--", "my-skill/SKILL.md")
 
-    real = shutil.which("python3")
+    # The hook prefers python3 but falls back to python; Windows has no python3,
+    # so resolve a real interpreter the same way and name the wrapper python3
+    # (which Git Bash's `command -v python3` still finds).
+    real = shutil.which("python3") or shutil.which("python") or sys.executable
     assert real
     bindir = tmp_path / "bin"
     bindir.mkdir()

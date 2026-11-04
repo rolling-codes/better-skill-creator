@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -164,9 +165,12 @@ def test_validate_all_sh_is_executable_and_checks_other_skills():
     )
     assert listed.startswith("100755"), listed
     env = os.environ.copy()
+    # shutil.which is PATHEXT-aware: on Windows `claude` resolves to claude.exe,
+    # which a bare `(Path(entry) / "claude").exists()` check would miss, leaving
+    # the real CLI on PATH so validate_all.sh runs a live eval instead of skipping.
     env["PATH"] = os.pathsep.join(
         entry for entry in env.get("PATH", "").split(os.pathsep)
-        if entry and not (Path(entry) / "claude").exists()
+        if entry and not shutil.which("claude", path=entry)
     )
     result = subprocess.run(
         [BASH, str(script), str(ROOT / "examples" / "release-notes")],
