@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Restored the "Principle of Lack of Surprise" guidance to the skill-writing guide
+  in `SKILL.md` (skills must not contain malware or exploit code, and their intent
+  must not surprise the user), syncing a section carried in Anthropic's upstream
+  skill-creator.
+
 ### Security
 
 - Escaped the embedded eval data in the review viewer so run, transcript, or
