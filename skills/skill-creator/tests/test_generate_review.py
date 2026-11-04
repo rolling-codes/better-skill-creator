@@ -102,5 +102,11 @@ def test_viewer_html_escapes_quotes_and_benchmark_values():
     assert "escapeHtml(metadata.timestamp)" in html
     assert "escapeHtml(metadata.evals_run" in html
     assert "escapeHtml(configLabel)" in html
+    # Header metadata and the per-assertion title attribute escape every
+    # interpolated value, including the numeric fields (type contract is
+    # implicit, so escape defensively in case the field ever carries a string).
+    assert "escapeHtml(metadata.runs_per_configuration" in html
+    assert "escapeHtml(run.run_number)" in html
     # The old unescaped insertions are gone.
     assert '"<td>" + configLabel + "</td>"' not in html
+    assert '+= (metadata.runs_per_configuration' not in html
