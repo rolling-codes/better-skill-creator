@@ -288,7 +288,17 @@ def generate_html(
     if benchmark:
         embedded["benchmark"] = benchmark
 
-    data_json = json.dumps(embedded)
+    # json.dumps defaults to ensure_ascii=True, so every non-ASCII character
+    # (including the JS line terminators U+2028/U+2029) is already escaped.
+    # Only the ASCII HTML-significant characters stay literal, so neutralize
+    # those to stop run content from closing the <script> element. The \\uXXXX
+    # escapes are valid JSON and parse back unchanged at runtime.
+    data_json = (
+        json.dumps(embedded)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+    )
 
     return template.replace("/*__EMBEDDED_DATA__*/", f"const EMBEDDED_DATA = {data_json};")
 

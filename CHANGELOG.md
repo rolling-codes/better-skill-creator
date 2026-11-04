@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Escaped the embedded eval data in the review viewer so run, transcript, or
+  benchmark content containing `</script>` can no longer close the page's script
+  block and inject markup (stored XSS). Hardened the viewer's `escapeHtml` to also
+  escape single and double quotes — it is interpolated into a `title=""` attribute —
+  and escaped the previously raw benchmark timestamp, eval-name, and config-label
+  values before they are written into the page.
+
 ## [3.7.1] - 2026-10-25
 
 ### Added

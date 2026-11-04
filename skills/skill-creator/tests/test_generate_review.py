@@ -75,3 +75,32 @@ def test_invalid_utf8_benchmark_http_generation_continues(tmp_path, capsys):
     assert statuses == [200]
     assert b"<html" in handler.wfile.getvalue().lower()
     assert "benchmark omitted" in capsys.readouterr().err
+
+
+def test_embedded_data_escapes_script_breakout():
+    """Run-controlled content embedded in the <script> block must not be able to
+    close the tag or break out of the JS string (stored XSS). json.dumps leaves
+    '<', '>' and '&' literal, so '</script>' would otherwise pass through verbatim."""
+    payload = "pwn</script><img src=x onerror=alert(1)>"
+    html = viewer.generate_html(runs=[], skill_name=payload)
+    # The raw break-out sequence must never reach the document verbatim.
+    assert "pwn</script>" not in html
+    assert "<img src=x onerror=alert(1)>" not in html
+    # The data is preserved, just emitted as valid JS unicode escapes.
+    assert "pwn\\u003c/script\\u003e" in html
+
+
+def test_viewer_html_escapes_quotes_and_benchmark_values():
+    """escapeHtml must neutralize quotes (it is interpolated inside a title=""
+    attribute at the per-assertion evidence cell), and benchmark header/config
+    values that derive from eval, config and skill names must be escaped."""
+    html = (Path(VIEWER).parent / "viewer.html").read_text(encoding="utf-8")
+    # escapeHtml escapes double and single quotes (attribute-context safety).
+    assert "&quot;" in html
+    assert "&#39;" in html
+    # Benchmark values derived from user-controlled names are escaped on insertion.
+    assert "escapeHtml(metadata.timestamp)" in html
+    assert "escapeHtml(metadata.evals_run" in html
+    assert "escapeHtml(configLabel)" in html
+    # The old unescaped insertions are gone.
+    assert '"<td>" + configLabel + "</td>"' not in html
