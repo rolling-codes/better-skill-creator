@@ -205,3 +205,11 @@ Add a decision when the alternatives change behavior, compatibility, evidence qu
 **Evidence.** `review_gate._check_behavior_evidence`, `review_gate.analyze(release=…)`, `validate.validate(release=…)`, and the release gate regression tests.
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+## Transcript markers, evidence paths, and the pre-release script
+
+**Decision.** A text transcript is complete only for a `$` prompt, a decorated POSIX prompt (`user@host:~$`), or a PowerShell prompt (`PS C:\...>`), each with a command after it, or a code fence at the start of a line. JSONL is complete only with agent or tool activity and a terminal event. Behavioral evidence must stay inside the skill, be a regular file, and be at most 20 MiB. `grade_behavior` digests the skill before the judge runs and writes no evidence if that digest changes. `PackageStage` archives the snapshot taken at the start of `ReviewStage`. `validate_all.sh` passes `--release` when the target is the toolkit or already has `review.yaml`.
+
+**Reason.** Speaker labels, a blockquote, inline backticks, and a lone `{"type":"result"}` let fabricated transcripts keep PASS rows. An absolute evidence path was read with no size cap. The digest was computed after judging. A direct pipeline caller could change files between review and packaging. `validate_all.sh` is also the CI check for `examples/release-notes`, which has no review record, so `--release` cannot be unconditional.
+
+**Evidence.** `test_superficial_text_markers_are_incomplete`, `test_decorated_shell_prompts_count_as_activity`, `test_result_only_jsonl_is_incomplete`, `test_evidence_path_must_stay_inside_the_skill`, `test_skill_change_during_grading_writes_no_evidence`, `test_package_stage_keeps_the_reviewed_bytes`, and `test_validate_all_release_rejects_a_bound_skip`.

@@ -319,13 +319,47 @@ def test_text_transcript_without_activity_is_incomplete(tmp_path):
 
 
 def test_text_transcript_with_activity_is_complete(tmp_path):
-    """A text transcript with turn + shell markers is accepted as complete."""
+    """A shell prompt with a command is accepted as a complete text transcript."""
     md = tmp_path / "real.md"
     md.write_text("User: do X\n\nAssistant: ran it.\n$ pytest\n2 passed\n", encoding="utf-8")
     integrity = ST.verify_transcript_integrity(md)
     assert integrity["complete"] is True
     assert integrity["format"] == "text"
     assert integrity["issues"] == []
+
+
+@pytest.mark.parametrize("text", [
+    "Assistant: I did the thing.",
+    "User: please do the thing",
+    "> this is a blockquote, not a shell prompt",
+    "The command is `inline` and also ```not a fence```.",
+])
+def test_superficial_text_markers_are_incomplete(text, tmp_path):
+    md = tmp_path / "prose.md"
+    md.write_text(text, encoding="utf-8")
+    integrity = ST.verify_transcript_integrity(md)
+    assert integrity["complete"] is False
+    assert any("no tool activity" in issue for issue in integrity["issues"])
+
+
+@pytest.mark.parametrize("text", [
+    "user@host:~$ pytest\n2 passed\n",
+    "PS C:\\Users\\name> pytest\n2 passed\n",
+])
+def test_decorated_shell_prompts_count_as_activity(text, tmp_path):
+    md = tmp_path / "shell.md"
+    md.write_text(text, encoding="utf-8")
+    integrity = ST.verify_transcript_integrity(md)
+    assert integrity["complete"] is True
+    assert integrity["issues"] == []
+
+
+def test_result_only_jsonl_is_incomplete(tmp_path):
+    jsonl = tmp_path / "result-only.jsonl"
+    jsonl.write_text(json.dumps({"type": "result"}) + "\n", encoding="utf-8")
+    integrity = ST.verify_transcript_integrity(jsonl)
+    assert integrity["complete"] is False
+    assert any("no agent or tool activity" in issue for issue in integrity["issues"])
 
 
 def test_incomplete_transcript_downgrades_all_assertions_to_undetermined(monkeypatch, tmp_path):
@@ -431,6 +465,25 @@ def test_manifest_digest_excludes_nested_grading_artifacts(tmp_path):
     assert behavior_manifest_digest(skill) == before
     (skill / "SKILL.md").write_text("changed source", encoding="utf-8")
     assert behavior_manifest_digest(skill) != before
+
+
+def test_skill_change_during_grading_writes_no_evidence(monkeypatch, tmp_path):
+    skill = _make_skill(tmp_path)
+    _fake_claude(monkeypatch, {"expectations": [
+        {"text": "does X", "passed": True, "evidence": "found"},
+        {"text": "does Y", "passed": True, "evidence": "found"},
+    ]})
+    seen = {"n": 0}
+
+    def flip(_path):
+        seen["n"] += 1
+        return "a" * 64 if seen["n"] == 1 else "b" * 64
+
+    monkeypatch.setattr(ST, "behavior_manifest_digest", flip)
+    assert _grade(tmp_path, skill) == 1
+    assert seen["n"] == 2
+    assert not (tmp_path / "behavior_evidence.json").exists()
+    assert not (tmp_path / "grading.json").exists()
 
 
 def test_digest_failure_reports_incomplete_grading(monkeypatch, tmp_path):

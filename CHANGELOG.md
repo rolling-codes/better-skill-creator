@@ -24,9 +24,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   verdicts. Every PASS is demoted to UNDETERMINED, not just negative assertions — the
   judge cannot prove any assertion from a run it never fully saw. Output-only grading
   (no transcript supplied) is unaffected.
-- A text transcript is treated as complete only when it shows real agent activity (a
-  tool/turn marker, a shell/REPL prompt, or a code fence). A single line of fabricated
-  prose is now classified incomplete and can no longer be graded as a complete run.
+- A text transcript is treated as complete only when it shows a shell prompt with
+  a command (`$`, `user@host:~$`, or `PS C:\...>`) or a code fence at the start of
+  a line. Speaker labels, blockquotes, and inline backticks do not count. A JSONL
+  transcript also needs agent or tool activity, not only a terminal event.
+- Behavioral evidence must be a regular file inside the skill and at most 20 MiB.
+  Grading binds the skill digest from before the judge runs and writes nothing if
+  that snapshot changes. Direct packaging archives the bytes the review gate snapshotted.
+- `validate_all.sh` runs the review gate with `--release` for the toolkit and for
+  any skill that already has `review.yaml`. A skill with no review record stays on
+  the development gate.
 
 ### Documentation
 

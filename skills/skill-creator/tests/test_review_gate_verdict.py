@@ -278,6 +278,23 @@ def test_gate_passes_with_valid_behavior_evidence(minimal_skill):
     assert _error_rules(minimal_skill) == set()
 
 
+@pytest.mark.parametrize("relative", ["/dev/zero", "../outside.json"])
+def test_evidence_path_must_stay_inside_the_skill(minimal_skill, relative):
+    from scripts.file_policy import source_manifest
+    rec = ReviewRecord(
+        source_manifest=source_manifest(minimal_skill),
+        activation_required=True,
+        activation_reason="evaluation test",
+        behavior_evidence_path=relative,
+        independent_findings=_required_findings(),
+        consolidated_decision=_synthesis(),
+        completion_adversary_report={"role": COMPLETION_ROLE, "verdict": "complete"},
+        completion_gate_status="passed",
+    )
+    rec.write(minimal_skill)
+    assert "review-evidence-path" in _error_rules(minimal_skill)
+
+
 def test_gate_errors_when_required_behavior_evidence_missing(minimal_skill):
     from scripts.file_policy import source_manifest
     rec = ReviewRecord(

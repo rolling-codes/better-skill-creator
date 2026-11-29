@@ -26,6 +26,7 @@ Exit codes: 0 = no errors, 1 = errors, 2 = warnings only.
 """
 from __future__ import annotations
 
+import stat
 import sys
 from pathlib import Path
 
@@ -33,7 +34,10 @@ from scripts.skill_ir import Skill
 from scripts.finding_types import CONSOLIDATED_REQUIRED_KEYS, Finding, GATE_STATES
 from scripts.skill_md_utils import extract_referenced_dirs, is_reference_in_body
 from scripts.review import PRACTICES_ROLE, ReviewRecord
-from scripts.file_policy import SourceFile, snapshot, source_manifest, behavior_manifest_digest
+from scripts.file_policy import (
+    MAX_FILE_BYTES, SourceFile, behavior_manifest_digest, reference_contained,
+    snapshot, source_manifest,
+)
 
 REVIEW_AGENTS = (
     "agents/outcome-analyst.md",
@@ -86,24 +90,40 @@ def _check_behavior_evidence(rec: ReviewRecord, skill: Skill, *, force: bool = F
     requires_behavior = force or bool(
         rec.workflow in ("evaluation", "behavioral_evaluation") or rec.behavior_evidence_path
     )
-    evidence_target = None
-    if rec.behavior_evidence_path:
-        evidence_target = skill.skill_path / rec.behavior_evidence_path
-    elif requires_behavior:
-        evidence_target = skill.skill_path / "behavior_evidence.json"
-
-    if not (requires_behavior and evidence_target):
+    relative = rec.behavior_evidence_path or ("behavior_evidence.json" if requires_behavior else "")
+    if not (requires_behavior and relative):
         return findings
+    if not reference_contained(skill.skill_path, relative):
+        findings.append(Finding("error", "review-evidence-path",
+            "Behavioral evidence path must stay inside the skill directory"))
+        return findings
+    evidence_target = skill.skill_path / relative
 
-    if not evidence_target.exists():
+    try:
+        info = evidence_target.stat()
+    except FileNotFoundError:
         findings.append(Finding("error", "review-evidence-missing",
             f"Required behavioral evidence '{evidence_target.name}' is missing on disk"
             + (". Run and record a full review for release." if force else "")))
         return findings
+    except OSError as exc:
+        findings.append(Finding("error", "review-evidence-unreadable",
+            f"Cannot read or parse behavioral evidence: {exc}"))
+        return findings
+    if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_FILE_BYTES:
+        findings.append(Finding("error", "review-evidence-path",
+            "Behavioral evidence must be a regular file inside the skill and at most 20 MiB"))
+        return findings
     try:
         import json
         import re
-        ev_data = json.loads(evidence_target.read_text(encoding="utf-8"))
+        with evidence_target.open("rb") as handle:
+            raw = handle.read(MAX_FILE_BYTES + 1)
+        if len(raw) > MAX_FILE_BYTES:
+            findings.append(Finding("error", "review-evidence-path",
+                "Behavioral evidence must be a regular file inside the skill and at most 20 MiB"))
+            return findings
+        ev_data = json.loads(raw.decode("utf-8"))
         if not isinstance(ev_data, dict):
             findings.append(Finding("error", "review-evidence-malformed",
                 f"{evidence_target.name} must be a JSON object"))
