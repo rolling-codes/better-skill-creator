@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6b9659b50516e91ddf22fc2c6664a4fc6cec262d366d06dcc8a8829a39e0891b -->
+
+- Release validation and packaging require a current passing review. A source-bound
+  activation skip still works in development. Grading JSON cannot waive release
+  review without independently verifiable provenance tied to the skill manifest.
+- `validate` rejects combining `--commit` with `--release`. Use `--release` on its
+  own to run the full release validation.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- Behavioral grading on an incomplete transcript no longer counts positive PASS
+  verdicts. Every PASS is demoted to UNDETERMINED, not just negative assertions — the
+  judge cannot prove any assertion from a run it never fully saw. Output-only grading
+  (no transcript supplied) is unaffected.
+- A text transcript is treated as complete only when it shows a shell prompt with
+  a command (`$`, `user@host:~$`, or `PS C:\...>`) or a code fence at the start of
+  a line. Speaker labels, blockquotes, and inline backticks do not count. A JSONL
+  transcript also needs agent or tool activity, not only a terminal event.
+- Behavioral evidence must be a regular file inside the skill and at most 20 MiB.
+  Grading binds the skill digest from before the judge runs and writes nothing if
+  that snapshot changes. Direct packaging archives the bytes the review gate snapshotted.
+- `validate_all.sh` runs the review gate with `--release` for the toolkit and for
+  any skill that already has `review.yaml`. A skill with no review record stays on
+  the development gate.
+
 ### Documentation
 
 - `docs/MODEL_BEHAVIOR.md` now has a Sonnet 5.5 table built from Anthropic's

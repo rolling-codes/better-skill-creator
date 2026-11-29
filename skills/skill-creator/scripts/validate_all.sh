@@ -10,6 +10,11 @@
 # skill_test.py shells out to a live `claude -p` subprocess per query, so it
 # is slow and needs Claude Code; that is why the pre-commit hook runs only the
 # offline checks and this script is what you run before a release.
+#
+# review_gate runs with --release for the toolkit, and for any other skill that
+# already has review.yaml, so a recorded activation skip cannot clear this
+# script. A skill with no review record (including examples/release-notes) stays
+# on the development gate.
 set -uo pipefail
 
 SKILL_PATH="$(cd "${1:-.}" && pwd)"
@@ -42,7 +47,12 @@ run_module() {
 run_module "quick_validate.py" scripts.quick_validate
 run_module "lint.py"           scripts.lint
 run_module "static_analysis.py" scripts.static_analysis
-run_module "review_gate.py"    scripts.review_gate
+# Toolkit pre-release, or a skill that already recorded a review/skip.
+release_args=()
+if [ "$(cd "$SKILL_PATH" && pwd -P)" = "$(cd "$TOOLKIT" && pwd -P)" ] || [ -f "$SKILL_PATH/review.yaml" ]; then
+    release_args=(--release)
+fi
+run_module "review_gate.py"    scripts.review_gate "${release_args[@]}"
 
 # Repo-level checks CI also enforces (pyright is not among them: run it separately).
 # They validate the toolkit itself, so they run once, when the toolkit is the target.

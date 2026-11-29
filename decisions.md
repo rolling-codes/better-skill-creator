@@ -189,3 +189,27 @@ Add a decision when the alternatives change behavior, compatibility, evidence qu
 **Reason.** Authors need the same check-time error packaging already applies via `excluded()`, without blocking a path that lexically mentions `.aws` only as a `..` hop.
 
 **Evidence.** `test_secret_filename_with_fragment_is_still_blocked`, `test_credential_store_directory_reference_is_blocked`, and `test_parent_escape_out_of_excluded_directory_is_not_a_secret_name`. Reported in PR #136 reviews.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3654cb466f4af10187e6fb970cdb340082294ca19dabbf06e9b244bca8288701 -->
+
+## A self-recorded skip cannot waive release review
+
+**Decision.** Development accepts a recorded, source-bound activation skip. Release validation and packaging require a passing review. A behavioral waiver would require grading provenance tied to the skill manifest and verified independently of the author; no trusted verifier is configured.
+
+**Reason.** A scaffolding-only skill scored 87/100 because scoring is structural. A minimum word count would also penalize legitimately terse skills. The existing evidence checks compare the skill manifest digest and check transcript metadata, PASS rows, and summary consistency. They do not authenticate the evidence or establish that a grader ran.
+
+**Consequence.** Narrow edits can still record a bound skip for development. A release needs a current passing review record. The maintainer must still verify reviewer reports. Editing the toolkit's own reviewed source invalidates its shipped review record until a fresh review is recorded.
+
+**Evidence.** `review_gate._check_behavior_evidence`, `review_gate.analyze(release=…)`, `validate.validate(release=…)`, and the release gate regression tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+## Transcript markers, evidence paths, and the pre-release script
+
+**Decision.** A text transcript is complete only for a `$` prompt, a decorated POSIX prompt (`user@host:~$`), or a PowerShell prompt (`PS C:\...>`), each with a command after it, or a code fence at the start of a line. JSONL is complete only with agent or tool activity and a terminal event. Behavioral evidence must stay inside the skill, be a regular file, and be at most 20 MiB. `grade_behavior` digests the skill before the judge runs and writes no evidence if that digest changes. `PackageStage` archives the snapshot taken at the start of `ReviewStage`. `validate_all.sh` passes `--release` when the target is the toolkit or already has `review.yaml`.
+
+**Reason.** Speaker labels, a blockquote, inline backticks, and a lone `{"type":"result"}` let fabricated transcripts keep PASS rows. An absolute evidence path was read with no size cap. The digest was computed after judging. A direct pipeline caller could change files between review and packaging. `validate_all.sh` is also the CI check for `examples/release-notes`, which has no review record, so `--release` cannot be unconditional.
+
+**Evidence.** `test_superficial_text_markers_are_incomplete`, `test_decorated_shell_prompts_count_as_activity`, `test_result_only_jsonl_is_incomplete`, `test_evidence_path_must_stay_inside_the_skill`, `test_skill_change_during_grading_writes_no_evidence`, `test_package_stage_keeps_the_reviewed_bytes`, and `test_validate_all_release_rejects_a_bound_skip`.

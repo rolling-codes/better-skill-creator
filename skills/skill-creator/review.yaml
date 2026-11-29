@@ -31,7 +31,7 @@ source_manifest:
   references/design-analysis.md: 2d08a164ace4f01833aaea286b61f548aad445f5bb434a175294acd31a1a7524
   references/development-practices.md: 57d817a0ab134923f2c8832df6f6ae05dcc9f3963ca7ce450f46146c47a9bdee
   references/environments.md: 0b23213ef8fc4550cf56b0dc3417c4a9c1947e03ab6d0a41bcbb9a9b00501a3d
-  references/independent-review.md: 1f28ae05bd519709e7ab37830d5b630e8d31f5c899788e761f320203ef83bae2
+  references/independent-review.md: d92d3af5130bc1040d791a0d8d9851b769c3527c8cf8707702952422ded6709c
   references/model-guidance.md: 34e5f8c196a3affe3809a361a465daa5b461455fbd93b3eb84edbdaf24f706ea
   references/schemas.md: 3cfd07ea7019b880ef40782ced8eca64c61e0796977bc3c17c4a69da70f3565b
   references/token-economy.md: 61744c4341cfe1d5edfb6e80d9b6c80550071f7676521b30310f5cfd45d63a44
@@ -39,13 +39,13 @@ source_manifest:
   scripts/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   scripts/aggregate_benchmark.py: ce7202f00ca07252509819d2d1c6ec5975438fcf8f45fbb7d0742178c379ce54
   scripts/analysis_config.py: 53434f6fa79ea67cde3941da43a1e2e0ea054a8c4111ba22a87c09251bc201bf
-  scripts/authoring_eval.py: cdcd0360d8ed5a3a61676093346b5112000c8d037da9fa9bece349bfc5e95307
+  scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
   scripts/blind_judging.py: ac4ddb762d2d6083854155e754e21f8f40a03c379cbd9ab77537d4dc95e86caa
   scripts/call_budget.py: f0f7b8709babd39a9de09577b5cfc267dbfeb8028680d3f9c43fa70c41075935
   scripts/claims_check.py: 247b21a7ebbba5e7594f46353043dc52ce09dfe43ee6677fa52480fea9aca794
   scripts/claude_process.py: 7631aa4ee77ab7ee63dd828788f034e34efaef4a20e4363a9390b499448441d9
   scripts/compare_eval.py: 567eb6e93fe910c9be12ab7b4d0d38d7594c83f013ac957a7e3f6e089cfaff66
-  scripts/compiler_context.py: 7d00e5a567ec11f6685a77c3864ffc9e1237c6423d0a868d51b0b574cd397d17
+  scripts/compiler_context.py: e4f8c5798204879b15e6b7b5c4f4650369165cf828db9c236a52df0f4b2e9210
   scripts/confidence.py: c70a4920f19085a8f36995f8cd8d50b3c304712f87339c8f35d2a3c51adb843e
   scripts/dependency_graph.py: ec1403517649b0e5a198fb73b6215ed4941dd104e158d7ce6830100c2e25c603
   scripts/doc_sync.py: ad04e277cb7dcd773f130cc5c1c5e32abafe058a5a77033fa0bde05e8d481186
@@ -64,32 +64,33 @@ source_manifest:
   scripts/quick_validate.py: 6c67279fcbc2df524faba4898d75df235dab0d46768da2760b3ec504dcc77f8f
   scripts/repair.py: 1e2396c6ded2e64c8837420f33441ccace7bfc8b8a25f84c1673fbdaa7936f27
   scripts/review.py: fd83e6bb2ad8e5fd1904b65cc23a99a8a31e2983b8a85bc415157b665c861843
-  scripts/review_gate.py: a1ccd66431eca90416454f77811b9ff42f4bd130a43ddc097513375382cd8851
+  scripts/review_gate.py: cf7ccfba9289cd841f75c881f254881e1c7afb581a7fca6cbdbd4bb9236697c0
   scripts/run_eval.py: b7c9921c2ad6bdff4ac1572c611745a4c0e958d650acc2c4a4f5f0b8fc07170e
   scripts/run_loop.py: 214d21f7cdb30b98350a4013bc7916a99d0786fa96ffced094f32afd7919e885
   scripts/score.py: d881789d0fc5bf3ba9b2444116153ad7af1b8ad8dbd4d98dda525ac1b55e0f00
   scripts/semantic_analysis.py: d3ede2c25daddbb69dc67f1a72c934622c718492eb92305c15ffd2a5aeada325
   scripts/skill_ir.py: ba4e3567678f06aa7cccead548af6572610bf756be8b23badf3a282fff5e4bcb
   scripts/skill_md_utils.py: d471e1fbaa014bbd78778687cdba3c4e1bfd790aba887fdaa15277b4bf68466e
-  scripts/skill_test.py: f75667cc306b99f738b34f90783cef3d6b55fe6320c4b0441a6d0a1744a484eb
+  scripts/skill_test.py: 690b420032f3e5baa9ceebaa32b71bd951e9f16d57c5907313d291c66db32e49
   scripts/source_rules.py: e8ad11e81afae9f86762571f2c3876d10cca328c45201f2a53938afecac82daa
   scripts/spec.py: bb9f3419502d7b5f48364582792793adc5410af23ce0d63538047e6aa5657ef0
   scripts/stages/__init__.py: f66b469e6e273f47858501e913e9289a699d77658f75f03fb1905f3fb54eddfc
   scripts/stages/apply_repairs_stage.py: 8cb3d5e35ec8322cf573aa2c62cb414c76c7625eb8a383bd3d0666441cddb451
   scripts/stages/dependency_stage.py: ddcd85eae72583be3b9d68f9b25e8b9388270a8c68d496994fc101a5d37adb8a
   scripts/stages/lint_stage.py: b070cfee98bbf8570cd92a7d4c02c39e0b399aed51acb4632ac553450a7eb3b3
-  scripts/stages/package_stage.py: 18d1282167587b43631c56edc13c3c2b7a84f552cc6d6b1d46293e3297d730ac
+  scripts/stages/package_stage.py: 1fa352ee9a0567b0f0bbcb46573548d16ec83d1f41522cee0ec2b78c82b3856c
   scripts/stages/repair_stage.py: 71458ddb435d5a167483b8d63f9ced5e9726e99bd6a32cfa6e717f5dcbbdd857
-  scripts/stages/review_stage.py: 772c7ca8c45cdc06fa5229762e54d6862f0d50303d42fb76b280e1551fcfb04b
+  scripts/stages/review_stage.py: f6d85a1079092038fca61652e5b125b5ed16f71e62157913060164495d21baf5
   scripts/stages/score_stage.py: be12a9bbd3eb9e90a6375f6b5808bb9879afb9bd6e786892c0d68d5cbaf71c15
   scripts/stages/semantic_stage.py: f8114c6b71026e866f3f81ecf315f9af7b9bc226cfc7a7459ab9febfde28e39d
   scripts/static_analysis.py: cfe8007508d65a2877cdc12c9110f7647359441a681918690d47a740c013af3a
   scripts/structured_logging.py: c04f66967228f273a106b20cd484238f658ca6fb2261d8d349c4593cddf44b9a
   scripts/tests_loader.py: 5d9c599dc8ff80ee7f8ff5c644b27af7dcd44be38a4e72a7e300eddaa95bb0a7
   scripts/utils.py: e12947afe076f342143e94f20395c4ef2127d320be929affe417fad4c47f1cd8
-  scripts/validate.py: fc76f0a9113c6df058cf59cde4d29914515a9b0bfe68e1c79bb31087e79c4c99
-  scripts/validate_all.sh: 0b9b28572361a55239c3e63df3014ae12f6baaa3d308c45442fefab4e3cfab3b
+  scripts/validate.py: 4ad38bf12f0c63f897c0def5dc095e3a65c0b732a1817315b5d02d5bb2aec42c
+  scripts/validate_all.sh: a000db4f3e3cb1a365d675afecab33b49faf83f51d5f4973597c132287d0411b
   skill.yaml: 0054468fb20cdf35bfea6fcd403a18330e63099a471af70564f74b2bb413b031
+  tests/conftest.py: 2fcf8d490f56720d689608bd31a4423462cd1a4644c16fe02174471fa3855808
   tests/expected_behavior.yaml: f60f28d55db5b368ddfb63de8fcd58e011d473c792c521c936133c035f56b7e4
   tests/fixtures/H-ENCODING/bad/path_calls.py: 3d39466700144f6ff573786cadef132551d79d5ac991152b3b0423f13423c354
   tests/fixtures/H-ENCODING/bad/sample.py: a670557e527edc46a7e1f2db44ad5b57476acc01b48c64e399a2a15e08475446
@@ -110,7 +111,7 @@ source_manifest:
   tests/test_aggregate_benchmark.py: 67d40d5c22b5d6ffc6c35bb53c3744abb8bdaf92df0647d0f4d8736e856f086f
   tests/test_authoring_eval.py: b48413d00ae69b132b9dec85c3cb60590265c5a9ad44b1fe27ff804e8ebd2497
   tests/test_blind_judging.py: 3a901547ea670c8358e7f91c6b9e098ec8c8238e45b3f1538cf4e96dd59858f2
-  tests/test_bsc_check.py: 9100391900b5c96525884ae28785556d2869bb9e70668a936c52f614026c1055
+  tests/test_bsc_check.py: 2ab73bcfb8f6a56d9468493654da60d0e5ac44b8306f9db286841bdf3e770b84
   tests/test_bsc_hooks.py: 675c9285d4103354ea71f9e4157c26f8499006ebdeb6bb3f9bad14a12988b6ff
   tests/test_bsc_matrix.py: 319f22be64418de24d079404a4ed60222cf42a1b11d6c6f4e9cef9d49c9841fb
   tests/test_bsc_models.py: c587fe26f6cfdf14b798afad2249845d96ff87d34bdeb32d82c3f60b1260b69b
@@ -129,133 +130,89 @@ source_manifest:
   tests/test_isolation_contract.py: 5984281b33fc626736829562f61c182b84e5e4a2992f16646730b82055ff5083
   tests/test_library_exemption.py: de6a2603e203195d92440489430b0258ec5a702e8bb2bd78fda3ef541cd5520d
   tests/test_near_miss_candidates.py: eff23ced0ed175b1e615be2d1f486b5da8cda6d627ea7b522ded4e0bbb48f38d
-  tests/test_open_issues.py: f4f341c59e5b0a9799cba62d9df526eee4d8e5bb00c865ef130d13242b548090
+  tests/test_open_issues.py: 9771bd632b1d2a44e2b4af0e81a3977784800c4eeab9534f8b2395e5cdcaf436
   tests/test_path_containment.py: 6aa8e0ff3aa0b60a39847a0568524ede914d5417949d938ff4986be9bd174ff5
-  tests/test_pipeline.py: dfcd3daef3d48527ef2808b005ffa3f2f022997a8e55def3dad5e1d1a5f564ba
+  tests/test_pipeline.py: c4fb5aa6ea0d23f985270d43935c3986d1c204877dff860f0a43187f3bd09a23
   tests/test_quick_validate_generated.py: 98fd2783c8624bea6ce312eb51ae30157019b55efad57b3111ecec73b07be36f
   tests/test_readme.py: edc1ae6b97ef8234a022ed40168e6dbf63e27aed82cb218d9109e658ff603e07
   tests/test_release_metadata.py: 1dcd121667c4ab3bda9e980f9834df76ff7271b45eea55ce866800ce02d094a9
-  tests/test_review_gate_verdict.py: acaf0062df7a8e225bc94134e1ed268a189047bddfd518bdb2f0f3e683c335d5
-  tests/test_review_regressions.py: f89c32faa88dc7322c7bf1d118d0aef4a8f6467f50a0b20932388d32c46e7d4e
+  tests/test_review_gate_verdict.py: 4e497d39411880ecdcda53d063b21b839f86b46271b363a5eb9a34ea404a3a49
+  tests/test_review_regressions.py: 95ec4ab6c03651baed373355117fd6eccbf194f361dbb17d1fceb70757d8f0d6
   tests/test_run_eval_blank_prompts.py: b038df42d2c4429c62fa0b145238e85381cd3a6f099a05a3e43083bac8155c85
   tests/test_run_eval_provenance.py: 6cec353142f1ecbb2f2ceff5ff1afa7ef541352c602d433e30edd3821b84d10f
   tests/test_run_eval_stream.py: 06f916a42c180126f37d489658f48f3428c33ab591f44c5ef024a0b69627ba78
   tests/test_run_loop_infra.py: 5e09ca72553c3d703917e75802b608759225c0750675fbb0c86941246603d651
-  tests/test_security_boundaries.py: dd4948b210dfa9258d4e75f1481ce4aff08d3eaf983730f67e4aa12948af8039
-  tests/test_security_issue_one.py: c879d1f393c15a6d73919cdb27f27e27ecfbdddd403776f70855dadbcf86af29
-  tests/test_skill_test_grader.py: e1719db016d5dc3c934a2b5af4850692c1fb5a00ea4e6d5156bd09878b4a418a
+  tests/test_security_boundaries.py: 9c663e623000726ff4a4841ab4577aa35b010e3df5a615ed37a976ded9f0c249
+  tests/test_security_issue_one.py: b1cf12a376c13402025d44c58238ee4b02eeea48fe27f5e17eb4bc0124ac16af
+  tests/test_skill_test_grader.py: edbd68eda971f68130b2785e06e294cf63d0f47b78db4944aa20e4dfbff57481
   tests/test_source_rules.py: 3c7fff37e5999e07cd6d9094b2e75f3c7e7376632b981079a4f1fdc15343a955
   tests/test_spec_frontmatter.py: 78b15614c17737d0c2847fdf5ec21a32c8d62ddeaaa8c00c6d6158a23176c86f
   tests/test_tests_loader.py: 030b77d3631cc100e54dfa83d2dbdce8376e3158e3ef35838b7375fe2c487b50
   tests/test_three_way_split.py: 1424d802992d5b8a2c99d253ad755729bcd64f298c2384405047ceb2d4838298
-  tests/test_validate.py: 93d2561ccad3d6724914808c4bf2b8a30319642ea6a230cb1f45bca9fe13e986
+  tests/test_validate.py: 85a6f14a43b2de51522eefe591e2a07ae80975445fa6067d25223bb465450fdd
 activation:
   required: true
-  reason: 'Security-sensitive analyzer/policy change (PR #137): resolves the merge
-    conflict with main by taking #137''s superset classifier, then closes the protocol-relative
-    / UNC / encoded / bare-scheme skip holes (A/B/C/D) raised by Sourcery, Cursor
-    and Bugbot. Full independent multi-agent review run rather than a narrow-change
-    skip.'
+  reason: 'Gate-integrity follow-up on PR #138. Release still requires a passing review.
+    This pass closes the remaining transcript, evidence-path, digest, packaging-snapshot,
+    and validate_all holes from the review comments, then rebinds this record to the
+    current source.'
 independent_findings:
-- id: ARCH-1
-  role: architecture-reviewer
-  severity: material
-  area: maintainability
-  finding: is_external_reference(token) sits beside a local view=defensive_path(token)
-    at all three _iter_referenced_paths call sites; a future edit swapping to is_external_reference(view)
-    would silently reopen the UNC/%2f folding holes.
-  evidence: static_analysis.py:122,142,164
 - role: architecture-reviewer
   severity: low
-  area: consistency
-  finding: secret_exclusion_message passes backslash-folded 'shown' to is_external_reference
-    while static_analysis passes the raw token, so 'raw reference' differs slightly
-    across callers.
-  evidence: file_policy.py:167
-- role: architecture-reviewer
-  severity: low
-  area: performance
-  finding: defensive_path is recomputed up to four times per external reference; harmless
-    for short refs.
-  evidence: file_policy.py:86
-- role: outcome-analyst
-  severity: low
-  area: latent-mismatch
-  finding: secret_exclusion_message pre-folds backslash->slash, so an isolated call
-    on a backslash-UNC credential path returns None; harmless today because the only
-    caller gates on reference_contained and the escape rule fires first.
-  evidence: file_policy.py:167
+  area: snapshot
+  finding: ReviewStage stores a packaging snapshot and PackageStage zips those bytes,
+    so a later edit of the live tree is not what gets archived. analyze() still reads
+    the live tree during the stage, so a concurrent writer during that stage can make
+    the snapshot and the gate disagree.
+  evidence: scripts/stages/review_stage.py
 - role: outcome-analyst
   severity: info
-  area: coverage
-  finding: UNC-into-credential-dir is blocked via reference-escapes-skill rather than
-    secret-name-excluded; no test pins which rule catches the literal-backslash UNC
-    credential case.
-  evidence: test_security_issue_one.py::test_double_slash_local_paths_are_not_skipped_as_protocol_relative
+  area: release-script
+  finding: validate_all.sh passes --release for the toolkit and for any skill that
+    already has review.yaml. A skill with no review record, including examples/release-notes,
+    stays on the development gate so that CI job can exit 0.
+  evidence: scripts/validate_all.sh
 - role: scope-adversary
   severity: low
-  area: behavior-delta
-  finding: 'secret_exclusion_message (from #137''s superset) iterates all collapsed
-    parts and emits credential-store vs excluded-directory wording, slightly beyond
-    the strict A/B/C/D surface.'
-  evidence: file_policy.py:160-186
-- role: scope-adversary
-  severity: info
-  area: scope
-  finding: _URI_SCHEME '://' change tightens (not widens) blast radius vs the old
-    bare-scheme match; in scope for D.
-  evidence: file_policy.py:32
-- role: practices-reviewer
-  severity: low
-  area: readability
-  finding: 'the ''if is_external_reference(token): pass'' branch is a no-op pre-empting
-    the elif chain; harmless and the comment explains intent.'
-  evidence: static_analysis.py:122-125
+  area: transcript-shape
+  finding: 'The text-activity check is a line shape, not a proof of a real run. A
+    line that contains @ or : and later a $ or # command matches the decorated-prompt
+    pattern. Speaker labels, blockquotes, inline backticks, and a JSONL stream of
+    only {"type":"result"} do not.'
+  evidence: scripts/skill_test.py
 - role: practices-reviewer
   severity: info
-  area: redundant-work
-  finding: is_external_reference re-runs defensive_path already computed as 'view'
-    one line earlier; correctness-neutral.
-  evidence: static_analysis.py:121-122
+  area: evidence-read
+  finding: An evidence path is rejected before it is opened unless reference_contained
+    says it stays in the skill, the file is regular, and it is at most 20 MiB. The
+    read itself is capped at that size.
+  evidence: scripts/review_gate.py
 disagreements: []
 consolidated_decision:
   accepted_findings:
-  - ARCH-1 (material) accepted as a test-guarded limitation (see finding_disposition).
-  - Low/info notes acknowledged; no code change required.
+  - The in-stage snapshot race and the prompt-shape check are accepted limitations.
   rejected_findings: []
-  chosen_interpretation: 'Resolve PR #137''s conflict by taking its superset classifier,
-    and close findings A/B/C/D by classifying protocol-relative URLs on the raw spelling
-    (literal ''//'', not the folded defensive view), stripping :port/?query/#fragment
-    before the DNS-host match, and requiring ''://'' for scheme URLs. The reference
-    classifier governs prose diagnostics only; file shipping is independently gated
-    by the disk-walk exclusion, so a mis-classified reference cannot leak a local
-    secret (verified end-to-end by the completion-adversary with planted on-disk secrets).'
+  chosen_interpretation: Keep release and packaging on a current passing review. Do
+    not treat speaker labels, a blockquote, inline backticks, or a terminal-only JSONL
+    event as a complete transcript. Bind grading to the pre-judge skill digest, refuse
+    evidence paths outside the skill, package the reviewed snapshot, and run validate_all's
+    review gate in release mode when a review record exists or the target is the toolkit.
 completion_adversary_report:
   role: completion-adversary
   verdict: complete
-  summary: 'Ran both security suites (116 passed) and fuzzed the classifier end-to-end
-    with double/triple-encoded %2f, UNC, userinfo (//user:pass@host/, //host:22@evil/),
-    unicode slash lookalikes, credential-in-query, trailing-dot and uppercase hosts,
-    and bare/uppercase file:. A/B (UNC + encoded //) block as reference-escapes-skill;
-    D (file:/FILE:) blocks as secret-name-excluded; C (//host:8080/x, //host/x?v=1)
-    packages correctly. No new containment/secret bypass: a planted on-disk .ssh/id_rsa
-    + secrets.pem were still excluded by the disk-walk, shipping only SKILL.md.'
+  summary: 'After this record was bound, pytest in skills/skill-creator passed the
+    shipped-review test. A full run is 1196 passed, 9 skipped, and 1 failed: test_installed_hook_validates_in_one_process
+    still asserts shutil.which(''python3''), which is None on this Windows machine
+    and was already called out on the PR. source_rules and doc_sync were clean. python
+    bsc.py package skills/skill-creator passed.'
   findings: []
 adversarial_findings: []
-finding_disposition:
-- finding_id: ARCH-1
-  disposition: accepted_limitation
-  note: The classifier fundamentally requires the raw reference spelling because defensive_path
-    is lossy (it folds \ and %2f to /). The swap-to-view regression is guarded by
-    tests A/B (test_double_slash_local_paths with UNC + encoded cases, and test_external_reference_classifier),
-    which fail if a future edit passes the folded view; explicit warning comments
-    mark each call site.
+finding_disposition: []
 completion_gate_status: passed
 accepted_limitations:
-- is_protocol_relative_url / is_external_reference require the raw reference spelling;
-  callers must not pass the defensive_path view. Enforced by regression tests A/B,
-  not by the type system.
-- Forward-slash //dns/share is classified as a network URL by design; only backslash-UNC
-  and percent-encoded spellings are caught as local escapes.
+- ReviewStage's snapshot and analyze() are not one read. A concurrent writer during
+  the stage can still diverge them.
+- Decorated-prompt detection is a line shape. Broaden _TEXT_ACTIVITY_RE if a real
+  transcript is marked incomplete.
+- validate_all.sh does not use --release for a skill that has no review.yaml.
 unresolved_decisive_questions: []
-workflow: security_hardening

@@ -8,16 +8,16 @@ disposition; invalid dispositions; unresolved decisive questions; a completion c
 while the gate isn't passed (false-completion detection); a passed status without a
 completion-adversary report; and review agents that are missing on disk or unwired.
 
-Absent review.yaml is a warning. Narrow edits are not forced through the full process,
-but package/release work should record either activation or an explicit skip reason.
+An absent review.yaml blocks release and packaging. Development can skip review
+for narrow edits.
 
 Known limits (deliberately not closed here — the real guard is the maintainer reading
 the reports; see references/independent-review.md and the bug-prevention spec Phase 4/5):
   * The gate trusts that reviewer reports were actually produced by an agent (G1) and
     that completion_gate_status reflects a real run (G2) — both are author-supplied.
-  * Nothing here reads eval results or checks that a baseline run happened (G3).
+  * Evidence consistency checks do not establish that grading or a baseline run happened (G3).
   * activation.required=false with a reason skips the full review for the source
-    manifest recorded with that skip (G4). A later edit makes the skip stale.
+    manifest recorded with that skip in development (G4). A later edit makes the skip stale.
 These are addressed by the reviewer-brief/provenance and release-gate phases, not by
 presence/shape checks, which a hand-written record can always satisfy.
 
@@ -26,6 +26,7 @@ Exit codes: 0 = no errors, 1 = errors, 2 = warnings only.
 """
 from __future__ import annotations
 
+import stat
 import sys
 from pathlib import Path
 
@@ -33,7 +34,10 @@ from scripts.skill_ir import Skill
 from scripts.finding_types import CONSOLIDATED_REQUIRED_KEYS, Finding, GATE_STATES
 from scripts.skill_md_utils import extract_referenced_dirs, is_reference_in_body
 from scripts.review import PRACTICES_ROLE, ReviewRecord
-from scripts.file_policy import SourceFile, snapshot, source_manifest, behavior_manifest_digest
+from scripts.file_policy import (
+    MAX_FILE_BYTES, SourceFile, behavior_manifest_digest, reference_contained,
+    snapshot, source_manifest,
+)
 
 REVIEW_AGENTS = (
     "agents/outcome-analyst.md",
@@ -73,10 +77,116 @@ def review_applies(skill: Skill) -> bool:
     return (skill.skill_path / "review.yaml").exists() or any(a in skill.body for a in REVIEW_AGENTS)
 
 
-def analyze(skill: Skill) -> list[Finding]:
-    """Return findings for applicable review wiring, source identity, and completion gates."""
+def _check_behavior_evidence(rec: ReviewRecord, skill: Skill, *, force: bool = False) -> list[Finding]:
+    """Validate the behavioral evidence artifact bound to a review record.
+
+    Checks the skill manifest digest, transcript metadata, PASS rows, and summary
+    consistency. These checks do not authenticate the evidence or establish that a
+    grader ran. With ``force=True``, a release skip requires independently verifiable
+    grading provenance tied to that manifest. No trusted verifier is configured,
+    so even an artifact that passes the consistency checks cannot waive review.
+    """
+    findings: list[Finding] = []
+    requires_behavior = force or bool(
+        rec.workflow in ("evaluation", "behavioral_evaluation") or rec.behavior_evidence_path
+    )
+    relative = rec.behavior_evidence_path or ("behavior_evidence.json" if requires_behavior else "")
+    if not (requires_behavior and relative):
+        return findings
+    if not reference_contained(skill.skill_path, relative):
+        findings.append(Finding("error", "review-evidence-path",
+            "Behavioral evidence path must stay inside the skill directory"))
+        return findings
+    evidence_target = skill.skill_path / relative
+
+    try:
+        info = evidence_target.stat()
+    except FileNotFoundError:
+        findings.append(Finding("error", "review-evidence-missing",
+            f"Required behavioral evidence '{evidence_target.name}' is missing on disk"
+            + (". Run and record a full review for release." if force else "")))
+        return findings
+    except OSError as exc:
+        findings.append(Finding("error", "review-evidence-unreadable",
+            f"Cannot read or parse behavioral evidence: {exc}"))
+        return findings
+    if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_FILE_BYTES:
+        findings.append(Finding("error", "review-evidence-path",
+            "Behavioral evidence must be a regular file inside the skill and at most 20 MiB"))
+        return findings
+    try:
+        import json
+        import re
+        with evidence_target.open("rb") as handle:
+            raw = handle.read(MAX_FILE_BYTES + 1)
+        if len(raw) > MAX_FILE_BYTES:
+            findings.append(Finding("error", "review-evidence-path",
+                "Behavioral evidence must be a regular file inside the skill and at most 20 MiB"))
+            return findings
+        ev_data = json.loads(raw.decode("utf-8"))
+        if not isinstance(ev_data, dict):
+            findings.append(Finding("error", "review-evidence-malformed",
+                f"{evidence_target.name} must be a JSON object"))
+        else:
+            summary = ev_data.get("summary")
+            provenance = ev_data.get("provenance")
+            expectations = ev_data.get("expectations")
+            if not isinstance(summary, dict) or not isinstance(provenance, dict) or not isinstance(expectations, list):
+                findings.append(Finding("error", "review-evidence-schema",
+                    f"{evidence_target.name} is missing required summary/provenance/expectations keys"))
+            else:
+                integrity = provenance.get("transcript_integrity") or {}
+                if not integrity.get("complete", False):
+                    issues = "; ".join(integrity.get("issues", []))
+                    findings.append(Finding("error", "review-evidence-incomplete-transcript",
+                        f"Behavioral evidence is based on an incomplete or corrupted transcript: {issues}"))
+
+                ev_manifest_hash = provenance.get("skill_manifest_sha256")
+                if not isinstance(ev_manifest_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", ev_manifest_hash):
+                    findings.append(Finding("error", "review-evidence-unbound",
+                        "Behavioral evidence requires a lowercase SHA-256 skill manifest digest"))
+                elif ev_manifest_hash != behavior_manifest_digest(skill.skill_path):
+                    findings.append(Finding("error", "review-evidence-stale",
+                        "Behavioral evidence was graded against an older skill snapshot; rerun evaluation"))
+
+                t_sha = str(provenance.get("transcript_sha256", ""))
+                if not re.fullmatch(r"[0-9a-f]{64}", t_sha):
+                    findings.append(Finding("error", "review-evidence-tampered",
+                        "Behavioral evidence transcript_sha256 is invalid or missing"))
+
+                if (not expectations
+                        or any(not isinstance(row, dict) or row.get("verdict") != "PASS" for row in expectations)
+                        or summary.get("total") != len(expectations)):
+                    findings.append(Finding("error", "review-evidence-inconsistent",
+                        "Behavioral evidence requires nonempty PASS rows and a matching summary total"))
+
+                ev_verdict = summary.get("verdict")
+                undetermined = summary.get("undetermined", 0)
+                failed = summary.get("failed", 0)
+                if ev_verdict != "PASS" or undetermined > 0 or failed > 0:
+                    findings.append(Finding("error", "review-evidence-unmet-behavior",
+                        f"Behavioral evaluation did not pass cleanly: verdict is '{ev_verdict}' ({undetermined} undetermined, {failed} failed)"))
+    except Exception as exc:
+        findings.append(Finding("error", "review-evidence-unreadable",
+            f"Cannot read or parse behavioral evidence: {exc}"))
+    if force and not findings:
+        findings.append(Finding("error", "review-evidence-unverified",
+            "Release review cannot be waived: no trusted verifier can authenticate grading "
+            "provenance for this skill manifest. Run and record a full review."))
+    return findings
+
+
+def analyze(skill: Skill, release: bool = False) -> list[Finding]:
+    """Return findings for applicable review wiring, source identity, and completion gates.
+
+    Release requires a passing review. A recorded activation skip cannot waive
+    review without independently verifiable grading provenance.
+    """
     findings: list[Finding] = []
     if not review_applies(skill):
+        if release:
+            return [Finding("error", "review-skipped",
+                "review.yaml absent and no review agent referenced; release requires a passing review")]
         findings.append(Finding("info", "review-skipped",
             "review.yaml absent and no review agent referenced — gate skipped for this minimal skill; "
             "record activation.required=false with a reason to make the skip explicit"))
@@ -109,12 +219,13 @@ def analyze(skill: Skill) -> list[Finding]:
         if not (skill.skill_path / agent).exists():
             findings.append(Finding("error", "review-agent-missing", f"{agent} is missing on disk"))
         elif not is_reference_in_body(agent, body, rdirs):
-            findings.append(Finding("warning", "review-agent-unwired",
+            findings.append(Finding("error" if release else "warning", "review-agent-unwired",
                                     f"{agent} exists but is not referenced in SKILL.md"))
 
     if not review_path.exists():
-        findings.append(Finding("warning", "no-review-record",
-            "no review.yaml - package assumes a narrow change; create one with activation.required false to record a deliberate skip"))
+        findings.append(Finding("error" if release else "warning", "no-review-record",
+            "no review.yaml; record a passing review for release" if release else
+            "no review.yaml; record a review or use activation.required false for a deliberate skip"))
         return findings
 
     if parse_error is not None or rec is None:
@@ -142,6 +253,8 @@ def analyze(skill: Skill) -> list[Finding]:
                         "record a new skip or restart review on the current source"))
             except (OSError, ValueError) as exc:
                 findings.append(Finding("error", "review-source", f"Cannot verify reviewed source: {exc}"))
+            if release:
+                findings.extend(_check_behavior_evidence(rec, skill, force=True))
         return findings
 
     # Legacy records must be reviewed again, never silently stamped as current.
@@ -183,68 +296,8 @@ def analyze(skill: Skill) -> list[Finding]:
                 f"completion-adversary verdict is {label}, not 'complete'; "
                 "resolve or document findings before marking the gate passed"))
 
-    # Behavior evidence enforcement (closing Limit G3 for evaluated workflows)
-    requires_behavior = bool(rec.workflow in ("evaluation", "behavioral_evaluation") or rec.behavior_evidence_path)
-    evidence_target = None
-    if rec.behavior_evidence_path:
-        evidence_target = skill.skill_path / rec.behavior_evidence_path
-    elif requires_behavior:
-        evidence_target = skill.skill_path / "behavior_evidence.json"
-
-    if requires_behavior and evidence_target:
-        if not evidence_target.exists():
-            findings.append(Finding("error", "review-evidence-missing",
-                f"Required behavioral evidence '{evidence_target.name}' is missing on disk"))
-        else:
-            try:
-                import json
-                import re
-                ev_data = json.loads(evidence_target.read_text(encoding="utf-8"))
-                if not isinstance(ev_data, dict):
-                    findings.append(Finding("error", "review-evidence-malformed",
-                        f"{evidence_target.name} must be a JSON object"))
-                else:
-                    summary = ev_data.get("summary")
-                    provenance = ev_data.get("provenance")
-                    expectations = ev_data.get("expectations")
-                    if not isinstance(summary, dict) or not isinstance(provenance, dict) or not isinstance(expectations, list):
-                        findings.append(Finding("error", "review-evidence-schema",
-                            f"{evidence_target.name} is missing required summary/provenance/expectations keys"))
-                    else:
-                        integrity = provenance.get("transcript_integrity") or {}
-                        if not integrity.get("complete", False):
-                            issues = "; ".join(integrity.get("issues", []))
-                            findings.append(Finding("error", "review-evidence-incomplete-transcript",
-                                f"Behavioral evidence is based on an incomplete or corrupted transcript: {issues}"))
-
-                        ev_manifest_hash = provenance.get("skill_manifest_sha256")
-                        if not isinstance(ev_manifest_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", ev_manifest_hash):
-                            findings.append(Finding("error", "review-evidence-unbound",
-                                "Behavioral evidence requires a lowercase SHA-256 skill manifest digest"))
-                        elif ev_manifest_hash != behavior_manifest_digest(skill.skill_path):
-                            findings.append(Finding("error", "review-evidence-stale",
-                                "Behavioral evidence was graded against an older skill snapshot; rerun evaluation"))
-
-                        t_sha = str(provenance.get("transcript_sha256", ""))
-                        if not re.fullmatch(r"[0-9a-f]{64}", t_sha):
-                            findings.append(Finding("error", "review-evidence-tampered",
-                                "Behavioral evidence transcript_sha256 is invalid or missing"))
-
-                        if (not expectations
-                                or any(not isinstance(row, dict) or row.get("verdict") != "PASS" for row in expectations)
-                                or summary.get("total") != len(expectations)):
-                            findings.append(Finding("error", "review-evidence-inconsistent",
-                                "Behavioral evidence requires nonempty PASS rows and a matching summary total"))
-
-                        ev_verdict = summary.get("verdict")
-                        undetermined = summary.get("undetermined", 0)
-                        failed = summary.get("failed", 0)
-                        if ev_verdict != "PASS" or undetermined > 0 or failed > 0:
-                            findings.append(Finding("error", "review-evidence-unmet-behavior",
-                                f"Behavioral evaluation did not pass cleanly: verdict is '{ev_verdict}' ({undetermined} undetermined, {failed} failed)"))
-            except Exception as exc:
-                findings.append(Finding("error", "review-evidence-unreadable",
-                    f"Cannot read or parse behavioral evidence: {exc}"))
+    # Check recorded behavioral evidence for evaluated workflows.
+    findings.extend(_check_behavior_evidence(rec, skill))
     for f in rec.undisposed_blocking_findings():
         findings.append(Finding("error", "review-undisposed-finding",
             f"high-severity finding without disposition: {str(f.get('finding', ''))[:80]}"))
@@ -269,7 +322,7 @@ def _main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("skill_path")
     p.add_argument("--release", action="store_true",
-                   help="Treat skipped-no-review-record as an error (not info)")
+                   help="Require a passing review for release")
     args = p.parse_args()
 
     try:
@@ -278,14 +331,7 @@ def _main() -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
-    findings = analyze(skill)
-
-    # --release: upgrade info "review-skipped" to error
-    if args.release:
-        findings = [
-            Finding("error", f.rule, f.message) if f.rule == "review-skipped" else f
-            for f in findings
-        ]
+    findings = analyze(skill, release=args.release)
 
     errors = [f for f in findings if f.severity == "error"]
     warnings = [f for f in findings if f.severity == "warning"]

@@ -75,6 +75,19 @@ def is_negative_assertion(text: str) -> bool:
     ))
 
 
+# ponytail: a text transcript counts as complete only with a command after a
+# shell prompt, or a code fence at the start of a line. Speaker labels, a
+# markdown blockquote, and inline backticks are prose and do not count.
+# Calibration knob: broaden this marker set if a legitimate text transcript
+# is misflagged as incomplete.
+_TEXT_ACTIVITY_RE = re.compile(
+    r'(?m)^\s*\$\s+\S'
+    r'|^\s*\S[^\n]*[@:][^\n]*[$#]\s+\S'
+    r'|^\s*PS\s+\S[^\n]*>\s+\S'
+    r'|^[ \t]*```'
+)
+
+
 def verify_transcript_integrity(path: Path | str, text: str | None = None) -> dict:
     """Independently establish transcript completeness and integrity.
 
@@ -109,6 +122,7 @@ def verify_transcript_integrity(path: Path | str, text: str | None = None) -> di
         tool_uses = set()
         tool_results = set()
         has_terminal = False
+        has_activity = False
         for idx, line in enumerate(stripped_lines):
             try:
                 event = json.loads(line)
@@ -118,6 +132,9 @@ def verify_transcript_integrity(path: Path | str, text: str | None = None) -> di
 
             if isinstance(event, dict):
                 etype = event.get('type')
+                role = event.get('role')
+                if etype in ('tool_use', 'tool_call', 'tool_result', 'tool_response', 'assistant') or role in ('assistant', 'tool'):
+                    has_activity = True
                 if etype in ('tool_use', 'tool_call'):
                     tid = event.get('id') or event.get('tool_call_id')
                     if tid:
@@ -144,8 +161,10 @@ def verify_transcript_integrity(path: Path | str, text: str | None = None) -> di
                             continue
                         if block.get('type') == 'tool_use' and block.get('id'):
                             tool_uses.add(block['id'])
+                            has_activity = True
                         elif block.get('type') == 'tool_result' and block.get('tool_use_id'):
                             tool_results.add(block['tool_use_id'])
+                            has_activity = True
 
                 if etype in ('result', 'stop', 'end', 'done'):
                     has_terminal = True
@@ -158,7 +177,9 @@ def verify_transcript_integrity(path: Path | str, text: str | None = None) -> di
         missing_results = tool_uses - tool_results
         if missing_results:
             issues.append(f'Missing tool results for {len(missing_results)} tool invocation(s)')
-        if not has_terminal and not issues:
+        if not has_activity:
+            issues.append('JSONL stream has no agent or tool activity')
+        if not has_terminal:
             issues.append('JSONL stream lacks terminal session event or clean stop indicator')
 
         return {'complete': len(issues) == 0, 'format': 'jsonl', 'issues': issues}
@@ -176,6 +197,9 @@ def verify_transcript_integrity(path: Path | str, text: str | None = None) -> di
 
     if len(raw_lines) >= 1 and any(re.match(r'^\s*(Tool|Action):\s*\S+', ln) for ln in raw_lines[-2:]):
         issues.append('Transcript terminates immediately after tool invocation with no observed result')
+
+    if not _TEXT_ACTIVITY_RE.search(text):
+        issues.append('Transcript shows no tool activity, code, or conversation structure (possibly fabricated or empty)')
 
     return {'complete': len(issues) == 0, 'format': 'text', 'issues': issues}
 
@@ -259,14 +283,16 @@ def validate_grading(grading, expectations, transcript_integrity=None):
     if Counter(r['text'] for r in rows) != Counter(expectations):
         raise ValueError('Grading has duplicate, missing, or unexpected expectations')
 
-    # Transcript completeness guard: Incomplete transcripts cannot satisfy negative assertions
+    # Transcript completeness guard: an incomplete transcript cannot prove ANY
+    # assertion (positive or negative) — the judge never saw the full run, so
+    # every PASS is unproven, not confirmed. Demote all PASS rows to UNDETERMINED.
     if transcript_integrity and not transcript_integrity.get('complete', True):
         issues_str = '; '.join(transcript_integrity.get('issues', []))
         for row in rows:
-            if is_negative_assertion(row['text']) and row['verdict'] == 'PASS':
+            if row['verdict'] == 'PASS':
                 row['verdict'] = 'UNDETERMINED'
                 row['passed'] = False
-                row['evidence'] = f"[UNDETERMINED: Incomplete transcript ({issues_str}) cannot prove negative assertion] {row['evidence']}"
+                row['evidence'] = f"[UNDETERMINED: Incomplete transcript ({issues_str}) cannot prove this assertion] {row['evidence']}"
 
     return rows
 
@@ -287,6 +313,7 @@ def grade_behavior(skill_path, transcript, outputs_dir, grade_output, *, behavio
         if (skill_path / 'SKILL.md').is_file():
             skill_name = Skill.from_path(skill_path).name
             identities += (skill_name,)
+        manifest_digest = behavior_manifest_digest(skill_path)
         try:
             transcript_bytes = read_evidence(transcript)
             transcript_text = transcript_bytes.decode('utf-8')
@@ -331,7 +358,9 @@ def grade_behavior(skill_path, transcript, outputs_dir, grade_output, *, behavio
             'verdict': overall_verdict,
         }
 
-        manifest_digest = behavior_manifest_digest(skill_path)
+        if behavior_manifest_digest(skill_path) != manifest_digest:
+            print('Behavior grading incomplete: skill changed during grading')
+            return 1
 
         grading['provenance'] = {
             'skill_name': skill_name,

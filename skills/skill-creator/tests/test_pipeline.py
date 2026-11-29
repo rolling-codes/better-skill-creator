@@ -1,7 +1,9 @@
 """Tests for the v1.3.0+ compiler pipeline architecture."""
 from __future__ import annotations
 
+import shutil
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -127,6 +129,23 @@ def test_review_stage_is_available_and_runs():
     # The committed review is current and passed: no error-severity gate findings.
     error_rules = {f.rule for f in ctx.diagnostics if f.severity == "error"}
     assert error_rules == set(), f"shipped review.yaml is not a passing review: {error_rules}"
+
+
+def test_package_stage_keeps_the_reviewed_bytes(tmp_path, record_passing_review):
+    root = tmp_path / "release-note-draft"
+    shutil.copytree(SKILL_PATH.parent.parent / "examples" / "release-notes", root)
+    record_passing_review(root)
+    ctx = CompilerContext.create(root, tmp_path / "dist")
+    ReviewStage().run(ctx)
+    errors = [f for f in ctx.diagnostics if f.severity == "error"]
+    assert errors == [], errors
+    reviewed = (root / "SKILL.md").read_bytes()
+    (root / "SKILL.md").write_bytes(reviewed + b"\nmutated after review\n")
+    PackageStage().run(ctx)
+    assert ctx.output_path is not None
+    with zipfile.ZipFile(ctx.output_path) as archive:
+        packed = archive.read("release-note-draft/SKILL.md")
+    assert packed == reviewed
 
 
 @pytest.mark.parametrize("filename,content,required", [
