@@ -1,12 +1,4 @@
-"""run_eval prints its result JSON with ensure_ascii=False, so its stdout must be
-forced to UTF-8 regardless of the OS locale.
-
-skill_test.py reads run_eval with encoding='utf-8'. On a legacy Windows codepage
-(cp1252) the child would otherwise emit a non-ASCII character such as an em-dash
-as the single byte 0x97, and the parent's UTF-8 reader thread crashes with a
-UnicodeDecodeError. Reproduced portably by forcing PYTHONIOENCODING=cp1252 on the
-child; the fix must override that at runtime.
-"""
+"""Evaluation JSON and diagnostics use UTF-8 even on legacy Windows consoles."""
 from __future__ import annotations
 
 import json
@@ -15,19 +7,27 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 TOOLKIT = Path(__file__).resolve().parent.parent
 
 
-def test_run_eval_forces_utf8_stdout_under_legacy_locale(tmp_path):
+@pytest.mark.parametrize("error", [False, True])
+def test_run_eval_forces_utf8_under_legacy_locale(tmp_path: Path, error: bool) -> None:
     skill = tmp_path / "skill"
     skill.mkdir()
     (skill / "SKILL.md").write_text(
-        "---\nname: dash-skill\ndescription: uses an em—dash here\n---\n# x\n",
+        "---\nname: dash-skill\ndescription: uses an em\u2014dash here\n---\n# x\n",
         encoding="utf-8",
     )
     eval_set = tmp_path / "e.json"
     eval_set.write_text(json.dumps([{"query": "q", "should_trigger": True}]), encoding="utf-8")
-
+    # Keep a discoverable Windows shim on PATH to prove isolation does not rely
+    # on filtering executable names or removing installed credentials.
+    shim_dir = tmp_path / "bin"
+    shim_dir.mkdir()
+    marker = tmp_path / "claude-called"
+    (shim_dir / "claude.cmd").write_text(f'@echo called > "{marker}"\n', encoding="utf-8")
     env = dict(os.environ)
     # Drop any directory that provides a `claude` executable so the eval fails its
     # infra check fast (no live model) but still prints its result JSON.
@@ -39,11 +39,15 @@ def test_run_eval_forces_utf8_stdout_under_legacy_locale(tmp_path):
     # Simulate a non-UTF-8 console; the fix must reconfigure stdout at runtime.
     env["PYTHONIOENCODING"] = "cp1252"
     env["PYTHONUTF8"] = "0"
-
-    proc = subprocess.run(
-        [sys.executable, "-m", "scripts.run_eval", "--eval-set", str(eval_set),
-         "--skill-path", str(skill), "--timeout", "5"],
-        cwd=str(TOOLKIT), capture_output=True, env=env, timeout=120,
+    mock = "side_effect=ValueError('evaluation \\u2014 failed')" if error else "return_value=False"
+    # Mock in the child itself. Any accidental subprocess dispatch fails loudly,
+    # regardless of installed .exe/.cmd/.bat/.ps1 launchers.
+    code = (
+        "import sys; from unittest.mock import patch; from scripts import run_eval; "
+        f"sys.argv = {['run_eval', '--eval-set', str(eval_set), '--skill-path', str(skill)]!r}; "
+        f"infra = patch.object(run_eval, '_check_infra', {mock}); infra.start(); "
+        "dispatch = patch('subprocess.Popen', side_effect=AssertionError('live subprocess forbidden')); "
+        "dispatch.start(); sys.exit(run_eval.main())"
     )
     # The em-dash must survive as UTF-8 (bytes e2 80 94), never the cp1252 byte
     # 0x97 that a UTF-8 reader cannot decode.

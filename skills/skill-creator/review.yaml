@@ -388,3 +388,4 @@ accepted_limitations:
 - The CLI pass-rate line says not measured for n == 0. Markdown uses an em dash.
 - Spreadsheet preview still uses the library HTML for xlsx cells.
 unresolved_decisive_questions: []
+workflow: maintenance

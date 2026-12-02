@@ -106,7 +106,12 @@ def test_install_replaces_symlink_without_overwriting_its_target(tmp_path, monke
     link = repo / ".git" / "hooks" / "pre-commit"
     if link.exists() or link.is_symlink():
         link.unlink()
-    link.symlink_to(shared)
+    try:
+        link.symlink_to(shared)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Windows account lacks symbolic-link creation privilege")
+        raise
     monkeypatch.chdir(repo)
     runs = tmp_path / "runs"
     assert bsc.main(["hooks", "install", "--runs-dir", str(runs)]) == 0
