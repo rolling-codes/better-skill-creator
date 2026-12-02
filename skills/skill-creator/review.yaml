@@ -65,7 +65,7 @@ source_manifest:
   scripts/repair.py: 1e2396c6ded2e64c8837420f33441ccace7bfc8b8a25f84c1673fbdaa7936f27
   scripts/review.py: fd83e6bb2ad8e5fd1904b65cc23a99a8a31e2983b8a85bc415157b665c861843
   scripts/review_gate.py: cf7ccfba9289cd841f75c881f254881e1c7afb581a7fca6cbdbd4bb9236697c0
-  scripts/run_eval.py: 121372909c83c508f5fecda2605362928d432323ce3fd21f3c87c18f5b54a548
+  scripts/run_eval.py: 51da38c5dfc0e85f8da045ac31ed9b350f969c25a9b690a9723a553f69c552ab
   scripts/run_loop.py: 214d21f7cdb30b98350a4013bc7916a99d0786fa96ffced094f32afd7919e885
   scripts/score.py: d881789d0fc5bf3ba9b2444116153ad7af1b8ad8dbd4d98dda525ac1b55e0f00
   scripts/semantic_analysis.py: d3ede2c25daddbb69dc67f1a72c934622c718492eb92305c15ffd2a5aeada325
@@ -112,7 +112,7 @@ source_manifest:
   tests/test_authoring_eval.py: b48413d00ae69b132b9dec85c3cb60590265c5a9ad44b1fe27ff804e8ebd2497
   tests/test_blind_judging.py: 3a901547ea670c8358e7f91c6b9e098ec8c8238e45b3f1538cf4e96dd59858f2
   tests/test_bsc_check.py: 2ab73bcfb8f6a56d9468493654da60d0e5ac44b8306f9db286841bdf3e770b84
-  tests/test_bsc_hooks.py: 0eae3a199260f784a31f4dfaa00fc6e7a52d517a678b5a88ee8e0cef1fc77898
+  tests/test_bsc_hooks.py: 91868b78e836341532235ebd61fe29c77257eba756e38714eb0cb1e78d3c3ebf
   tests/test_bsc_matrix.py: 319f22be64418de24d079404a4ed60222cf42a1b11d6c6f4e9cef9d49c9841fb
   tests/test_bsc_models.py: c587fe26f6cfdf14b798afad2249845d96ff87d34bdeb32d82c3f60b1260b69b
   tests/test_bug_prevention.py: 836a013058b7c86bb1af5ac0dcb9d510b2c93c511cf8ead4c7db22aa6f278f9c
@@ -123,7 +123,7 @@ source_manifest:
   tests/test_doc_sync.py: e89641868190bd5be5f1303322ee768169493761e5b11146949735ee91f9d1d0
   tests/test_doctor_claude_flags.py: 7a720f7ba8389ddfd22cc9fd64bba9ea7574af71d1f69c69c95e7c8453cec7bc
   tests/test_eval_viewer_feedback.py: 9bddbef191544a68e8e0351cdbc8a38cf7ff7975695c89f36b157696211bc867
-  tests/test_generate_review.py: 80bcc85228f5857c76d7dea1afcd8d25f529be890c42536e8f634322bbc35992
+  tests/test_generate_review.py: 365d24392910c29b9ae84c68f0be2bc8e3a0ef6bedfb7a58dc507bbfd23f8001
   tests/test_grade_transcript_documented.py: 8738f87b986c8b961d8a3b02193d6c605e3ec49e235db8b487ea81cb52c13f55
   tests/test_hardening.py: 30277cecf29013d68c5c983f916f14b4985a778c542a8808aaaf3d0fe69ec187
   tests/test_infra_failure_diagnostics.py: 14ef97f0837aa8d77605612fd8705ae7c549ba4041f0b759c5ad7454337c317f
@@ -139,7 +139,7 @@ source_manifest:
   tests/test_review_gate_verdict.py: 4e497d39411880ecdcda53d063b21b839f86b46271b363a5eb9a34ea404a3a49
   tests/test_review_regressions.py: 95ec4ab6c03651baed373355117fd6eccbf194f361dbb17d1fceb70757d8f0d6
   tests/test_run_eval_blank_prompts.py: b038df42d2c4429c62fa0b145238e85381cd3a6f099a05a3e43083bac8155c85
-  tests/test_run_eval_encoding.py: 45088d61b762188016e6a0c7f951e0ccaaefd28fb35c3290cc9dec889b66cc63
+  tests/test_run_eval_encoding.py: 83b616857f62641977242724982dc89ee5865ac7415ebb6dd6efd6977c09c9ba
   tests/test_run_eval_provenance.py: 6cec353142f1ecbb2f2ceff5ff1afa7ef541352c602d433e30edd3821b84d10f
   tests/test_run_eval_stream.py: 06f916a42c180126f37d489658f48f3428c33ab591f44c5ef024a0b69627ba78
   tests/test_run_loop_infra.py: 5e09ca72553c3d703917e75802b608759225c0750675fbb0c86941246603d651
@@ -316,10 +316,11 @@ completion_adversary_report:
   summary: 'A second completion pass confirmed the behavior: no v3.7.6 tag, escaped
     review HTML, UTF-8 stdout and stderr, deltas only when both n values are greater
     than 0, explicit n == 0 rendered as an em dash, a schema summary without n still
-    rendered the mean, a measured tie kept a zero delta, and plain aggregation did
-    not call the pairing guard. The first completion pass called the tree incomplete
-    because the merge index was unresolved; this commit resolves that index. The CLI
-    pass-rate line says not measured where markdown uses an em dash.'
+    rendered the mean, a measured tie kept a zero delta, and a plain comparison with
+    two or more conditions runs the pairing guard before reports are written. The
+    first completion pass called the tree incomplete because the merge index was unresolved;
+    this commit resolves that index. The CLI pass-rate line says not measured where
+    markdown uses an em dash.'
   findings:
   - id: c1
     severity: high

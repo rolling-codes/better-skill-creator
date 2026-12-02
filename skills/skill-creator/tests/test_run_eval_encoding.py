@@ -22,36 +22,45 @@ def test_run_eval_forces_utf8_under_legacy_locale(tmp_path: Path, error: bool) -
     )
     eval_set = tmp_path / "e.json"
     eval_set.write_text(json.dumps([{"query": "q", "should_trigger": True}]), encoding="utf-8")
-    # Keep a discoverable Windows shim on PATH to prove isolation does not rely
-    # on filtering executable names or removing installed credentials.
+    # A discoverable shim stays on PATH. The child mocks the control call and
+    # forbids a real subprocess, so the test does not depend on deleting launchers.
     shim_dir = tmp_path / "bin"
     shim_dir.mkdir()
     marker = tmp_path / "claude-called"
     (shim_dir / "claude.cmd").write_text(f'@echo called > "{marker}"\n', encoding="utf-8")
     env = dict(os.environ)
-    # Drop any directory that provides a `claude` executable so the eval fails its
-    # infra check fast (no live model) but still prints its result JSON.
-    names = ("claude", "claude.exe", "claude.cmd", "claude.bat")
-    env["PATH"] = os.pathsep.join(
-        p for p in env.get("PATH", "").split(os.pathsep)
-        if p and not any((Path(p) / name).exists() for name in names)
-    )
-    # Simulate a non-UTF-8 console; the fix must reconfigure stdout at runtime.
+    env["PATH"] = str(shim_dir) + os.pathsep + env.get("PATH", "")
+    env["PYTHONPATH"] = str(TOOLKIT) + os.pathsep + env.get("PYTHONPATH", "")
     env["PYTHONIOENCODING"] = "cp1252"
     env["PYTHONUTF8"] = "0"
-    mock = "side_effect=ValueError('evaluation \\u2014 failed')" if error else "return_value=False"
-    # Mock in the child itself. Any accidental subprocess dispatch fails loudly,
-    # regardless of installed .exe/.cmd/.bat/.ps1 launchers.
-    code = (
-        "import sys; from unittest.mock import patch; from scripts import run_eval; "
-        f"sys.argv = {['run_eval', '--eval-set', str(eval_set), '--skill-path', str(skill)]!r}; "
-        f"infra = patch.object(run_eval, '_check_infra', {mock}); infra.start(); "
-        "dispatch = patch('subprocess.Popen', side_effect=AssertionError('live subprocess forbidden')); "
-        "dispatch.start(); sys.exit(run_eval.main())"
+    child = tmp_path / "child.py"
+    child.write_text(
+        "import sys\n"
+        "from unittest.mock import patch\n"
+        "from scripts import run_eval\n"
+        "from scripts.structured_logging import ErrorCategory, QueryOutcome\n"
+        f"sys.argv = ['run_eval', '--eval-set', {str(eval_set)!r}, '--skill-path', {str(skill)!r}]\n"
+        "def infra(*args, **kwargs):\n"
+        f"    if {error!r}:\n"
+        "        raise ValueError('evaluation \\u2014 failed')\n"
+        "    return QueryOutcome.failure(ErrorCategory.SUBPROCESS_CRASH, 'mocked')\n"
+        "with patch.object(run_eval, '_check_infra', infra), "
+        "patch('subprocess.Popen', side_effect=AssertionError('live subprocess forbidden')):\n"
+        "    sys.exit(run_eval.main())\n",
+        encoding="utf-8",
     )
-    # The em-dash must survive as UTF-8 (bytes e2 80 94), never the cp1252 byte
-    # 0x97 that a UTF-8 reader cannot decode.
-    assert b"\x97" not in proc.stdout and b"\x97" not in proc.stderr
-    decoded = proc.stdout.decode("utf-8")  # must not raise
-    proc.stderr.decode("utf-8")
-    assert "—" in decoded
+    proc = subprocess.run(
+        [sys.executable, str(child)], cwd=TOOLKIT, capture_output=True, env=env, timeout=30,
+    )
+    assert proc.returncode == 1
+    assert not marker.exists()
+    assert b"\x97" not in proc.stdout + proc.stderr
+    stdout = proc.stdout.decode("utf-8")
+    stderr = proc.stderr.decode("utf-8")
+    if error:
+        assert "Error: evaluation \u2014 failed" in stderr
+        assert stdout == ""
+    else:
+        result = json.loads(stdout)
+        assert "\u2014" in result["description"]
+        assert result["summary"]["infrastructure_failed"] is True
