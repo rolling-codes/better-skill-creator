@@ -1,8 +1,8 @@
 # Better Skill Creator: user guide
 
-**User documentation · Updated 24 October 2026**
+**User documentation · Updated 6 November 2026**
 
-This guide describes the implementation shipped in **v3.7.0** (release commit `38b5347`), including PRs #78 and #79. It was completed on 25 October 2026. See the [release notes](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.7.0) and [root changelog](../CHANGELOG.md) for the release record.
+This guide describes the implementation shipped in **v3.7.0** (release commit `38b5347`), including PRs #78 and #79. It was completed on 25 October 2026. See the [release notes](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.7.0) and [root changelog](../CHANGELOG.md) for the release record. [Grade paired authoring runs](#grade-paired-authoring-runs) documents `scripts/authoring_eval.py`, which shipped in v3.7.2.
 
 It consolidates the [root changelog](../CHANGELOG.md), [component changelog](../skills/skill-creator/CHANGELOG.md), [bundled release history](../skills/skill-creator/RELEASE_NOTES.md), existing guides, and current implementation. Where older notes disagree with current code, this guide follows the code. See [Release history and upgrade notes](#release-history-and-upgrade-notes) for the historical context.
 
@@ -14,6 +14,7 @@ It consolidates the [root changelog](../CHANGELOG.md), [component changelog](../
 - [Validate the skill](#validate-the-skill)
 - [Test whether it triggers](#test-whether-it-triggers)
 - [Test what it does after loading](#test-what-it-does-after-loading)
+- [Grade paired authoring runs](#grade-paired-authoring-runs)
 - [Compare results and improve descriptions](#compare-results-and-improve-descriptions)
 - [Review results with a human](#review-results-with-a-human)
 - [Independent review and completion](#independent-review-and-completion)
@@ -34,7 +35,7 @@ A skill combines a description that helps the model select it, instructions for 
 | Did we design the right workflow? | Design analysis and an optional structured specification |
 | Are the files and instructions internally consistent? | Structural validation, lint, static and semantic analysis |
 | Does the model load the skill for the right requests? | Positive and negative trigger evaluations |
-| Does it perform the task well after loading? | Task evaluations, transcript grading, and baseline comparisons |
+| Does it perform the task well after loading? | Task evaluations, transcript grading, paired offline checks, and baseline comparisons |
 | Has anyone challenged the author's assumptions? | Independent reviewers and an adversarial completion gate |
 | Is the distribution current and safe to assemble? | Source-bound review evidence and a guarded packaging pipeline |
 
@@ -263,7 +264,7 @@ Use `--save-transcripts` to retain the captured stream for inspection. Read the 
 
 ### How the measurement works
 
-The evaluator makes the skill discoverable through a synthetic command file and runs isolated Claude subprocesses. Before the main cases, a control prompt checks that the discovery mechanism works. A failed control aborts the measurement rather than treating every case as a clean non-trigger.
+The evaluator makes the skill discoverable through a synthetic command file and runs isolated Claude subprocesses. Before the main cases, a control prompt checks that the discovery mechanism works. A failed control aborts the measurement rather than treating every case as a clean non-trigger. See [Run isolation](EVAL_ISOLATION.md) for what each process can access and which artifacts are retained.
 
 Runs distinguish a clean trigger or non-trigger from timeout, authentication, subprocess, and parsing failures. Trigger rates use clean runs; failed executions cannot satisfy negative expectations. Stop and fix infrastructure before optimizing a description against those results.
 
@@ -314,6 +315,54 @@ The grading path writes a report such as `<transcript-filename>.grading.json` an
 
 The front-end can write grading evidence under its run directory. The review gate must be pointed to that evidence using the review record's evidence path, or receive it at the expected skill-local location. A successful grading command alone does not make the gate discover the file.
 
+## Grade paired authoring runs
+
+### Low-cost authoring workflow
+
+1. Run [offline validation](#validate-the-skill). Start the paired suite with a few representative tasks and a single target model.
+2. Run `authoring_eval preflight` with `--max-dispatches` set to your allowance for planned agent dispatches. The plan counts two executions per case and model, and allows up to two grader dispatches for that pair. Its projected grading count assumes every reviewed check has usable evidence.
+3. Run both sides with the same task, fixtures, and model. If either run fails or is interrupted, stop before grading. If you retry, reserve fresh directories and rerun both sides.
+4. Finalize a nonempty rubric and rerun preflight before running `check` on both completed outputs. Use `judge` for residual assertions, then `merge`. See [blind judging and cost](BLIND_JUDGING.md). A fully covered pair still costs two execution dispatches and can require zero grader dispatches.
+5. When expanding the suite, preflight again and rerun both sides on the same expanded cases, fixtures, rubric, and model. Keep the original comparison and the expanded comparison separate.
+
+Preflight runs offline. Its ceiling covers planned executions and worst-case grading for one pass. Retries, independent verifier review, optional blind comparison, and [live trigger tests](#test-whether-it-triggers) are separate. A dispatch can use multiple provider calls, and the plan does not estimate tokens or dollars.
+
+`scripts/authoring_eval.py` is the runner for a paired authoring eval: the same prompts, fixtures, and model, once with the skill and once as a baseline. It checks the plan, reserves each run directory, and grades reviewed artifact assertions locally. Planning, preparation, local checks, and merging do not call a model. Judge and compare dispatch explicitly.
+
+This is a different command from the ones above and from trigger comparison:
+
+| Command | What it measures | Model calls |
+|---|---|---|
+| `bsc.py eval` / `run_eval` | Whether the skill is selected for a query | Yes, when live |
+| `skill_test --grade-only --grade-transcript` | Whether a saved transcript meets `tests/expected_behavior.yaml` | One grader call |
+| `authoring_eval` | Whether paired task outputs meet the assertions; reviewed checks are graded offline | No |
+| `bsc.py compare` / `compare_eval` | How saved trigger results differ from a baseline | No |
+
+`bsc.py` does not wrap `authoring_eval`. Run it from `skills/skill-creator/` in a repository checkout. A plugin install includes the module inside the skill, but the import root is still that toolkit directory. Repeat `--model` once per model you will actually run. Use `--no-skill` when the baseline is the task with no skill, and `--baseline <snapshot>` when the baseline is a previous skill directory that contains `SKILL.md`.
+
+```bash
+# Run from skills/skill-creator/
+python -m scripts.authoring_eval preflight evals/evals.json --fixtures . --no-skill --model sonnet
+python -m scripts.authoring_eval prepare with_skill/run-1 --model sonnet
+python -m scripts.authoring_eval check eval_metadata.json with_skill/run-1/outputs
+python -m scripts.authoring_eval check eval_metadata.json with_skill/run-1/outputs --reference-grades with_skill/run-1/reference-grades.json
+python -m scripts.authoring_eval judge eval_metadata.json with_skill/run-1/outputs --producer my-skill --output with_skill/run-1/residual-grades.json
+python -m scripts.authoring_eval compare eval_metadata.json with_skill/run-1/outputs without_skill/run-1/outputs --producer my-skill --output comparison.json
+python -m scripts.authoring_eval merge eval_metadata.json with_skill/run-1/outputs --model sonnet --model-grades with_skill/run-1/residual-grades.json --output with_skill/run-1/grading.json
+```
+
+`preflight` reads the suite you pass, confirms each fixture path under `--fixtures`, and reports how many executions and grader dispatches the plan can require. Save that JSON when the authoring workflow asks for `authoring-plan.json`. Fix preflight errors before spawning runs. Rerun it after the assertion list is final, with the same case IDs, models, and baseline choice.
+
+`prepare` creates the run directory, an `outputs/` directory, and `run-identity.json`. It does not create `eval_metadata.json`. It fails if that run directory already exists. Use a new directory for a retry, and grade only after both sides of the pair finish.
+
+Write the applicable `eval_metadata.json` before `check`. Copy the selected case's assertions from `evals/evals.json`, and copy any reviewed verifiers with those exact assertion strings, as described in `skills/skill-creator/SKILL.md`.
+
+`check` grades assertions whose `verifiers` entry is `reviewed: true`. Supported kinds are `json_value` (an exact value at a JSON Pointer), `csv_rows` (a data-row count after one header), and `text_line` (an exact, case-sensitive line in a UTF-8 artifact). The report's `dispatch_grader` field is true when any assertion is still unresolved; the blind judge receives only those `residual` strings and the screened evidence. The framework attaches the prepared run identity locally. Before setting `reviewed: true`, save an independent grade of that same run to a file other than `grading.json` and replay it with `--reference-grades`, including known passes and failures. That grade's `run_id` and `model` must match `run-identity.json`. Leave the verifier unreviewed when the replay disagrees.
+
+`merge` rechecks the offline evidence and writes `grading.json` next to the outputs. When `check` reports residual assertions, pass `--model-grades` with an independent grade of only those assertions; that file's `run_id` and `model` must match the prepared run. Omit `--model-grades` when every assertion was graded offline. The `--model` value must match the prepared run. The [schema reference](../skills/skill-creator/references/schemas.md#paired-authoring-eval-preflight-and-offline-grading) lists the verifier fields and the workspace layout.
+
+Keep a full independent grade when you need the grader's claims or executor notes, or when the case has no reviewed verifiers. Each selected model still needs its own fresh candidate and baseline executions.
+
 ## Compare results and improve descriptions
 
 ### Compare compatible runs
@@ -359,7 +408,7 @@ python skills/skill-creator/eval-viewer/generate_review.py /path/to/workspace --
 
 For the interactive viewer, omit `--static`. Use `--previous-workspace` for iteration context and `--benchmark` for an aggregate benchmark file. Static export provides a review artifact rather than the server's direct feedback-save endpoint.
 
-The benchmark aggregator reads the documented eval/configuration/run directory structure and derives means, sample standard deviations, and per-metric measured counts from saved results. Missing measurements remain missing rather than becoming zeros. The grader, blind comparator, and analyzer have different jobs: check assertions, compare outputs without condition labels, and find weak or high-variance evals.
+The benchmark aggregator reads the documented eval/configuration/run directory structure and derives means, sample standard deviations, and per-metric measured counts from saved results. Missing measurements remain missing rather than becoming zeros. See [Evaluation evidence](EVAL_EVIDENCE.md) for how independent runs, blind comparison, and held-out cases help make results comparable.
 
 The aggregate benchmark's layout is separate from a front-end `runs/<id>/results.json` report. Use the [schema reference](../skills/skill-creator/references/schemas.md) when preparing benchmark workspaces. The [comparative methodology](../skills/skill-creator/references/benchmark-methodology.md) describes broader construction-quality and downstream-performance experiments; it is not an automated proof of superiority.
 
@@ -396,15 +445,13 @@ For evaluation workflows requiring behavior evidence, the gate also checks evide
 python bsc.py package skills/my-skill --output dist
 ```
 
-The recommended front-end packages a temporary copy and reports repairs made to that copy. It does not rewrite the source skill. The engine performs structure checks, lint/static and semantic analysis, dependency and review checks, supported repair, reanalysis after changes, scoring, and archive creation. Unresolved error findings block packaging.
+The recommended front-end packages a temporary copy and reports repairs made to that copy. It does not rewrite the source skill. The engine performs structure checks, lint/static and semantic analysis, dependency and review checks, supported repair, reanalysis after changes, scoring, and archive creation. Unresolved error findings block packaging. A reference to a secret-like filename is one of those errors in both `check` and `package`. The package report lists every path the packaging policy skipped.
 
-Direct engine packaging can apply repairs in place. Use the front-end when you want source preservation.
-
-The file policy excludes selected caches, build outputs, evaluation material, and recognized sensitive-file patterns. It rejects links and unsafe filesystem objects during source snapshots and enforces size bounds. This reduces accidental inclusion; it does not identify every possible secret embedded in an otherwise ordinary file. Inspect the archive before sharing.
+The direct engine command also works on a private copy. See [Safe packaging](SAFE_PACKAGING.md) for excluded files, snapshot limits, and the distribution manifest.
 
 Strict packaging can reject frontmatter accepted by a Claude Code development check. Review a resulting package and any repairs; creating a `.skill` archive does not publish it to a marketplace or install it for other users.
 
-An existing archive is not silently overwritten. Choose a different output directory or deliberately handle the earlier artifact before packaging again. The project is licensed under [Apache 2.0](../skills/skill-creator/LICENSE.txt); authored skills and bundled third-party assets need their own appropriate attribution and licensing choices.
+An existing archive is not silently overwritten. Choose a different output directory or deliberately handle the earlier artifact before packaging again. The project license is the [Better Skill Creator License](../skills/skill-creator/LICENSE.txt). It counts a same-product copy as a release archive, a checkout, the project names, 40 copied words in a row, 20 copied source lines in a row, a fork or translation, a tree that still shares 70 percent of `SKILL.md` and of 5 script files, or an installer that extracts those files. You may sell a product that fails every one of those tests. The v3.7.4 and later release downloads include this license. Authored skills and bundled third-party assets need their own appropriate attribution and licensing choices.
 
 ### Hooks and CI
 
@@ -413,6 +460,12 @@ An existing archive is not silently overwritten. Choose a different output direc
 The current workflow runs tests on Ubuntu and Windows with Python 3.12, offline wiring/source/docs/claims checks, pyright, doctor, and release-notes-example checks. Main and scheduled runs also have an explicit review-gate step. The full test suite includes a live-skill review-record assertion, so stale review evidence can fail PR tests even when that explicit workflow step is skipped.
 
 The scheduled/release trigger canary uses Haiku and Sonnet, two positive and two negative cases, and one control per model: five calls each, ten across the matrix. Missing credentials are reported as a skip. A normal PR run skips this canary, so green PR CI does not establish live-model readiness.
+
+Maintainers can run **Manual PR trigger smoke** for the exact head of an open same-repository PR. It makes at most five Haiku calls and requires an explicitly enabled, main-only GitHub environment. See the [manual smoke setup and dispatch guide](../.github/manual-pr-smoke.md).
+
+On a `release/vMAJOR.MINOR.PATCH` push, the **release-drift** job compares the skill name, description, and normalized canary prompts and labels with the previous published stable release. The summary shows what changed, and the JSON artifact includes the exact differences. The job makes zero model calls and reports unavailable comparisons explicitly.
+
+The same report lists retained scheduled canary outcomes separately for each model. A complete release canary can be compared with the latest retained scheduled run for that model with matching prompts, labels, and trigger threshold. This is a single-run signal. Model aliases can resolve differently over time. Attempted calls include the control call, while reported token and cost metrics cover only fixture cases with observed measurements. The artifact reports how many cases contributed to each metric.
 
 ## Feature and tool index
 
@@ -436,6 +489,7 @@ Engine modules below run from `skills/skill-creator/` as `python -m scripts.<mod
 | `tests_loader` | Normalize and combine authored/generated trigger cases | Internal library |
 | `bsc.py eval` / `run_eval` | Preview or measure skill selection | Live eval makes model calls; writes runtime artifacts |
 | `skill_test` | Run trigger tests and optionally grade saved behavior evidence | Trigger/grading modes make model calls |
+| `authoring_eval` | Preflight paired authoring runs and grade reviewed JSON/CSV assertions offline | No model calls; `merge` writes `grading.json` |
 | `compare_eval` / `bsc.py compare` | Validate comparable runs and report oriented deltas | No model calls; writes front-end reports |
 | `run_loop` / `improve_description` | Iteratively evaluate and rewrite selection descriptions | Model calls; produces candidate results |
 | `aggregate_benchmark` | Aggregate saved grading, timing, and usage measurements | No model calls; writes summaries |
@@ -456,6 +510,7 @@ The reference collection covers design analysis, independent review, development
 | Symptom | Likely next step |
 |---|---|
 | `No module named scripts` or `generators` | Use `bsc.py` from the root, or change into `skills/skill-creator/` before `python -m ...` |
+| An eval plan calls `authoring_eval.py` | Run `python -m scripts.authoring_eval` from `skills/skill-creator/` in a checkout. It is not a `bsc.py` subcommand |
 | PyYAML is missing | Install requirements using the same interpreter that runs the command; Git Bash's `python3` may differ from PowerShell's `python` |
 | Doctor passes but live evaluation fails | Check authentication, allowance, CLI compatibility, and the actual error category; doctor is not a live account test |
 | Every query fails to trigger | Inspect control-query/discovery failure before editing the description |
@@ -479,6 +534,11 @@ This map explains how the current system accumulated its capabilities. It follow
 
 | Release or work | Contribution and present-day relevance |
 |---|---|
+| **3.7.6** | Safer review HTML, UTF-8 evaluation output on Windows, and benchmark deltas only when both sides measured the metric. |
+| **3.7.5** | A recorded review skip no longer fails validation on a skill that does not ship the reviewer agent files. |
+| **3.7.4** | Urgent patch: packaging, scaffold, orphan, repair, and review-skip fixes, plus blind grading, exact-line checks, and dispatch budgets. Upgrade before the next package or grade. |
+| **3.7.2** | Offline paired-authoring preflight and grading (`authoring_eval`), stricter saved-eval comparisons, and maintainer PR-smoke / release-drift reporting. |
+| **3.7.1** | User guide, v3.7.0 feature overview, and release-metadata alignment. |
 | **3.7.0** | Reviewable adjacent-skill proposals, model-aware comparisons, bounded two-model canary, metadata compatibility, CLI capability checks, comparison/provenance guards, and release-documentation cleanup. |
 | **3.6.0** | Stronger reference containment, claim-verifier checks, documented-review-command validation, collision-resistant grading reports, preserved optimizer results on improve failure, and packaging/transcript/viewer hardening. |
 | **3.5.1** | Corrected repository/install references and clarified scope complexity/risk criteria. |
@@ -522,6 +582,8 @@ python -m scripts.migrate_skill /path/to/my-skill --to 1
 Then check frontmatter, actual tool names, declared dependencies, lifecycle metadata, and tests. Rerun validation and obtain current review/evaluation evidence as appropriate. A schema migration does not establish behavioral equivalence.
 
 ## Limits and documentation sources
+
+For the studies, Anthropic guidance, and project observations behind cross-model testing, see [Model behavior and evidence](MODEL_BEHAVIOR.md).
 
 The toolkit implements checks and workflows, not a universal reliability guarantee. Independent-review authenticity still needs human scrutiny. Claim-verifier detection and content analysis are heuristics. Budget counts are not monetary caps. Missing usage fields are not zero consumption. Live readiness and cross-model quality require live evidence.
 

@@ -1,3 +1,7 @@
+# Architecture and release reference
+
+Root `AGENTS.md` and `CLAUDE.md` are the short contributor entry points and must stay identical. This document is the detailed architecture, workflow, and release reference. Update it when evaluation, packaging, review, or release behavior changes. The text below is the guidance that was current on `main` when v3.7.6 was prepared.
+
 # Repository agent guidance
 
 This file provides shared guidance to Codex, Claude Code, and other coding agents.
@@ -50,6 +54,23 @@ python -m pytest tests/test_run_eval_stream.py::test_timeout    # single test
 python -m scripts.skill_test <skill-folder>                     # runs tests/should_(not_)trigger.yaml
 python -m scripts.skill_test <skill-folder> --grade-transcript <transcript>              # trigger tests, THEN grade expected_behavior.yaml (grading skipped if triggers error / return code 1)
 python -m scripts.skill_test <skill-folder> --grade-only --grade-transcript <transcript>  # grade behaviour only (skips triggers; one grader model call)
+
+# Paired authoring evals (offline; no model calls). Not a bsc.py subcommand.
+# preflight plans with-skill and baseline dispatches; prepare reserves a fresh run;
+# check grades reviewed JSON/CSV assertions; merge writes grading.json beside outputs.
+# Use --baseline <snapshot> instead of --no-skill when improving an existing skill.
+# Pass --reference-grades to check before marking a verifier reviewed.
+# If check reports residual assertions, pass independent grades for only those
+# assertions. That file's run_id and model must match the prepared run.
+# Omit --model-grades when check reports no residual assertions.
+python -m scripts.authoring_eval preflight <evals.json> --fixtures <dir> --no-skill --model <model>
+python -m scripts.authoring_eval prepare <run-dir> --model <model>
+python -m scripts.authoring_eval check <eval_metadata.json> <outputs-dir>
+python -m scripts.authoring_eval merge <eval_metadata.json> <outputs-dir> --model <model> --output <run-dir>/grading.json
+python -m scripts.authoring_eval judge eval_metadata.json with_skill/run-1/outputs --producer my-skill --output with_skill/run-1/residual-grades.json
+python -m scripts.authoring_eval compare eval_metadata.json with_skill/run-1/outputs without_skill/run-1/outputs --producer my-skill --output comparison.json
+python -m scripts.authoring_eval merge <eval_metadata.json> <outputs-dir> --model <model> --model-grades <residual-grades.json> --output <run-dir>/grading.json
+
 python -m scripts.run_loop --eval-set <eval.json> --skill-path <dir> --model <model>  # optimize the description
 
 # Package a skill into a distributable .skill (runs the compiler pipeline; blocks on error findings)
@@ -79,6 +100,10 @@ packaging tolerate but which still mean Claude never sees the file:
   `generators/`, unreferenced in SKILL.md) as a warning, and a **dead reference** (referenced but absent, or resolving outside the skill directory)
   as an error — runtime workspace outputs like
   `evals/evals.json` are exempted via `RUNTIME_OUTPUT_PREFIXES` in `analysis_config.py`.
+- A referenced filename that matches the secret-file policy (`file_policy.SECRET_PATTERNS`,
+  including `secrets.*`, `credentials`, and `*.key`) is a `secret-name-excluded` error in both
+  `check` and `package`. Packaging still omits the file. The message names the pattern; it does
+  not say the file is missing. The package report lists every policy-excluded path.
 - `lint.py` enforces the reverse: every `skill.yaml` dependency must be linked from SKILL.md.
 - Therefore the SKILL.md **Reference files** section, `skill.yaml` `dependencies`, and the files on
   disk must stay in sync. Keep SKILL.md within the ~500-line budget (environment/optimization docs are
@@ -102,21 +127,34 @@ including `.claude/commands/`, hiding the synthetic command files from the spawn
 ever triggers. Before the main eval loop, `run_eval.py` fires one control prompt that names the skill
 description prefix; if it doesn't trigger, the run aborts with `infrastructure_failed: true`.
 
+**Paired authoring grading.** `authoring_eval.py` is the offline runner for paired with-skill and
+baseline task evals. Preflight, preparation, local checks, and merging run offline. Reviewed
+`json_value`, `csv_rows`, and `text_line` verifiers grade saved artifacts. Judge handles residual
+assertions and compare makes optional blind pairwise judgments. The runner is separate from `bsc.py`.
+`compare_eval` compares saved trigger
+results. `skill_test --grade-transcript` grades `expected_behavior.yaml` from a transcript with one
+grader call. Verifier fields live in `references/schemas.md`.
+
 **Compiler pipeline.** `compiler_context.py` (`CompilerContext`) + `pipeline.py`
 (`StageRegistry.run_all`) + `scripts/stages/` run a staged quality gate (lint → semantic → dependency
 → repair → review → score → package) sharing one context. `package_skill.py` drives it and refuses to
 package when error-severity findings remain after auto-repair.
 
-**Independent review gate.** For substantial skill work, `review.py` records an independent
-multi-agent review + adversarial completion gate in `review.yaml`; `review_gate.py` / `ReviewStage`
-deterministically block packaging until high-severity findings are disposed and
-`completion_gate_status: passed`. See `references/independent-review.md`. Lifecycle:
-`python -m scripts.review restart .` (clears the stale record after source changes), then
-conduct the independent review and record each reviewer's report in `review.yaml`; packaging
-unblocks when the gate passes. For a genuinely narrow change (docs/metadata), the gate also
-accepts an explicit skip — `activation.required: false` with a `reason` — instead of a full
-re-review (see the adaptive-activation section of `references/independent-review.md`); never
-refresh only the manifest hashes under a required review.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:383091c976a7334c2cb744a46b3f7d3e1fb49a9e982c4cfbc632950e64786eec -->
+
+**Independent review gate.** For substantial skill work, `review.py` records an
+independent multi-agent review and adversarial completion gate in `review.yaml`.
+Packaging and release require a current passing review. See
+`references/independent-review.md`. After source changes, run
+`python -m scripts.review restart .`, conduct the independent review, and record
+each reviewer's report. Never just refresh the hashes under a required review.
+
+For a narrow change, development validation accepts an explicit skip:
+`activation.required: false` with a `reason`. A skip is bound to its recorded source manifest.
+
+<!-- /coderabbit-ai-generated:v1 -->
 `review_gate.py` always prints one summary line (`Review gate: passed/failed/skipped`); a skip
 without a recorded reason is an error. `test_pipeline.py::test_review_stage_is_available_and_runs`
 reads the live `review.yaml` — its assertions change after a `restart` (all 4 reports pending).
@@ -151,6 +189,12 @@ subclassing `Generator` and registering it in `generators/__init__.py`.
 
 **Agents** (`agents/*.md`) are subagent instruction files spawned during evals and reviews (grader,
 comparator, analyzer, the reviewers, the completion-adversary) — not executable code.
+
+## Work context — 9 November 2026
+
+- Paired authoring preflight reports reviewed and residual assertions and projects grader dispatches. Its optional ceiling covers both executions and worst-case grading for a single pass.
+- Reviewed UTF-8 line checks join the existing JSON and CSV checks. Offline fixture replay confirms matching benchmark outcomes while retaining both executions. It measures dispatch decisions on fixtures.
+
 
 ## Work context — 25 October 2026
 
@@ -188,6 +232,9 @@ comparator, analyzer, the reviewers, the completion-adversary) — not executabl
 - The scheduled/release canary is four cases plus a discovery control per model,
   five calls each for Haiku and Sonnet. Normal PR checks skip it. Keep canary
   compatibility evidence separate from broad behavior/performance claims.
+- Paired authoring grading stays on `scripts.authoring_eval` (`preflight`, `prepare`, `check`,
+  `merge`). Only judge and compare dispatch a model. The runner is separate from `bsc.py`. Do not retarget those
+  docs at `compare_eval` or `skill_test`.
 
 ### Documentation and rationale
 
@@ -209,7 +256,12 @@ Keep the release version synchronized across `.claude-plugin/plugin.json`,
 `skills/skill-creator/skill.yaml`, the README badge and current-version line,
 `bsc.VERSION`, and `pyproject.toml`; the top released heading and compare links
 in `CHANGELOG.md` must match. `test_release_metadata.py` and the repository-level
-metadata test enforce this contract. The root `LICENSE` is the repository license;
-the nested license remains for packaged skills. `main` is branch-protected: land
+metadata test enforce this contract. The root `LICENSE` is the repository license
+for RollingCodes' work. It counts a same-product copy with the tests in that
+file (release bytes, a checkout, the project names, 40 words, 20 source lines,
+70 percent of `SKILL.md` and of 5 script files, or a wrapper) and allows sale
+of a product that fails every test. The license text does not include another
+license. The v3.7.4 release downloads include that license file. The
+nested license remains for packaged skills. `main` is branch-protected: land
 changes through a feature branch and PR. Run the documented offline gates and
 `claude plugin validate .` before tagging.

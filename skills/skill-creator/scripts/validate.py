@@ -11,7 +11,7 @@ remain available for targeted use.
 structure (including Claude Code frontmatter), lint, and the review gate. It
 loads the skill once and does not run static analysis or scoring.
 
-Usage: python -m scripts.validate [--commit] <skill-path>
+Usage: python -m scripts.validate [--commit | --release] <skill-path>
 Exit codes: 0 = no issues, 1 = errors found, 2 = warnings only.
 """
 from __future__ import annotations
@@ -29,8 +29,11 @@ from scripts.confidence import assess_skill
 from scripts.finding_types import Finding
 
 
-def validate(skill_path: Path) -> list[Finding]:
-    """Run structural, lint, static-analysis, and review-gate checks on a skill."""
+def validate(skill_path: Path, release: bool = False) -> list[Finding]:
+    """Run structural, lint, static-analysis, and review-gate checks on a skill.
+
+    With ``release=True`` the review gate requires a passing review.
+    """
     valid, message = validate_skill(skill_path)
     if not valid:
         return [Finding(severity="error", rule="structural", message=message)]
@@ -50,7 +53,7 @@ def validate(skill_path: Path) -> list[Finding]:
         ))
     findings.extend(lint(skill))
     findings.extend(analyze(skill))
-    findings.extend(review_gate_analyze(skill))
+    findings.extend(review_gate_analyze(skill, release=release))
     return findings
 
 
@@ -123,18 +126,20 @@ def commit_check(skill_path: Path) -> int:
 
 def _main() -> int:
     args = sys.argv[1:]
-    commit = False
-    if args and args[0] == "--commit":
-        commit = True
-        args = args[1:]
+    commit = "--commit" in args
+    release = "--release" in args
+    if commit and release:
+        print("ERROR: --commit and --release cannot be used together", file=sys.stderr)
+        return 1
+    args = [arg for arg in args if arg not in ("--commit", "--release")]
     if len(args) != 1:
-        print("Usage: python -m scripts.validate [--commit] <skill-path>", file=sys.stderr)
+        print("Usage: python -m scripts.validate [--commit | --release] <skill-path>", file=sys.stderr)
         return 1
     skill_path = Path(args[0])
     if commit:
         return commit_check(skill_path)
 
-    findings = validate(skill_path)
+    findings = validate(skill_path, release=release)
 
     # Score and confidence — load skill only when structural checks passed.
     structural_fail = any(f.rule in ("structural", "load-error") for f in findings)
@@ -186,7 +191,7 @@ def _main() -> int:
         except Exception:
             print("Description confidence: not computed")
 
-    return 1 if errors else 2
+    return 1 if errors else (2 if warnings else 0)
 
 
 if __name__ == "__main__":

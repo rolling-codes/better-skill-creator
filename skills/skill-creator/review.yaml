@@ -1,22 +1,22 @@
 source_manifest:
   CHANGELOG.md: 1215a45ff589b28bea1d7c501e7c3e7b7c5c87fadd66c09869f34a7aaa51852e
-  LICENSE.txt: 58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd
+  LICENSE.txt: 4d8e1a2835c77a9fa7bbbc768b1294718a652591dc2e4a60f5584101b07f94d9
   LIFECYCLE.md: a824f159757454f69abbfe9477961a18867e268f5f9cee4deeb6708aa07f7dcf
-  PERMISSIONS.md: 39cba0994c21d22caa25328d10b4a85d2f8162f361635f3294007839e3b127ad
+  PERMISSIONS.md: d5dbee3daa295b729124889fd264c62b12b26dbd57c3a0b820ccce05fde355cc
   RELEASE_NOTES.md: babfe84328b4fe64d384ddadb9388cf3273e8639b30689efc36c9792aab8f530
-  SKILL.md: 65b40d6ad31883e0061c2d5de020f6f8c3ac2c57adfa2bb4b3dca07b68956d3a
+  SKILL.md: 03e61935c44c3af27c96086a5b1e25050457bc52dbb051b984ed089c32f08a0a
   agents/analyzer.md: bf68f4cac5a56c673a928c2e6d619586c5b93ea364026ab37547772cb45a663a
   agents/architecture-reviewer.md: d6e782e91a8c6ddd2cc73566b590c33532041c81fc0d6939c706d33b02deb9fd
   agents/comparator.md: fe1fc9787c495d864c5d6eada47396478572325fde1b33a96d78bf4b849b7a3e
   agents/completion-adversary.md: 04b7b743eaf05ab285266efa2a865e09b725e703a897ee27772635adb36da9c4
-  agents/grader.md: fa1c5aca8209b423323c246fa5163f4f3fc0f7e80876db866877d180ab60aea9
+  agents/grader.md: 698d1a330133513879f8322129e9e069ad3980f53925cbc97fa12832bfa8eb59
   agents/outcome-analyst.md: 094fd53e877ea193f7f404706cbe27b6fb838301499e799737f9eb48eb060f2a
   agents/practices-reviewer.md: 81f0db035ac7dc0d0bdd33b8fbbcd87f78e8ff7975680024c8e712dfd35114a5
   agents/scope-adversary.md: 2f204b51b3e1de938e6f3446036038a372e865489b2d9cecdfdcc97685d06a4f
   assets/eval_review.html: ce477dcc74dc1c0d1d3352646a79167b5a63634e936b1019160025065974e452
   claims.yaml: 20f06fa5c7ebe8e5d530755343e28c0d78888a60fa7730306dc6ec643b29285a
-  eval-viewer/generate_review.py: 77bc38225b0a0b05b042cd3908d61947528040fbc392787f1e8c965cf1d96433
-  eval-viewer/viewer.html: c381b5845bb752fe3aac0ca42ae08a132437b25fa856434c7238b2c4089baa19
+  eval-viewer/generate_review.py: 98416b1358a22305526e18cf94cf0e92b5c0e97683677edb9e0d3191dcc1bd4b
+  eval-viewer/viewer.html: 2e9ea6e62bab66358e55728e7646b3c7563e712063db7d902d886376ca2a12c8
   generators/__init__.py: a213779a6ad1ffbf17c20b91257bfcd07d7363bc2bc523d4fdefad72193bd55c
   generators/__main__.py: a946e5153914dbc2ac549f78e075a9aaed74dc29211c280d420dd09c597bfa21
   generators/base.py: f8c65b8f0fcfb199151624cef8660d952a40ee88597e39e7e97ac1edde42633f
@@ -24,70 +24,73 @@ source_manifest:
   generators/python_skill.py: 8f78791b87fc3ea920772da3a25dff66966a97845faee0747ab812abdc224011
   generators/research_skill.py: 1cb417ccd5f59e6f11939b9748a8d62d57f78c57dba2c5b2f3044236267a5913
   lessons/fixes.md: d11d4f138da4625bcac0f7d1453712c9058dae8f3c715a3417543d670d93fc06
-  references/benchmark-methodology.md: d2bb346d24dec1a8d03751acd056f88b2e16ed62c9af3b9225c558a2b7548552
+  references/benchmark-methodology.md: be58d541d966a739baa6e89f858c558f904abcc80d10bab8a5dd4c7679e1f29a
   references/claude-code-contracts.md: 46651b58be4b5a40c10a00a33422d3cac0837c83a8cb40a6c3afee6cc515b9bb
   references/dependency-graph.md: bbd4162a8053b8a091f641e2783309a7de32a95d6ceb23d9ca944344636641eb
   references/description-optimization.md: 670e5d9a634f1b34585ff3c47ed97f6cd5e84245f878511cc4d7f578c14e0dd6
   references/design-analysis.md: 2d08a164ace4f01833aaea286b61f548aad445f5bb434a175294acd31a1a7524
   references/development-practices.md: 57d817a0ab134923f2c8832df6f6ae05dcc9f3963ca7ce450f46146c47a9bdee
   references/environments.md: 0b23213ef8fc4550cf56b0dc3417c4a9c1947e03ab6d0a41bcbb9a9b00501a3d
-  references/independent-review.md: 29b236e5838dd92b1791ea917bbde9164403188e2ec800ccd23c76893508bf8f
-  references/model-guidance.md: 3faee73f9c79eeb4e6ceadf36a72c60b2d851d2d78a19233abcecc7fdb423acb
-  references/schemas.md: 95c4552810a13881b92c2f3c66236fcfb6bf49bec9445768a2f8900e2d18f09f
+  references/independent-review.md: d92d3af5130bc1040d791a0d8d9851b769c3527c8cf8707702952422ded6709c
+  references/model-guidance.md: 34e5f8c196a3affe3809a361a465daa5b461455fbd93b3eb84edbdaf24f706ea
+  references/schemas.md: 447c942a8c790e84be5e1a2a12419849dea0ebd9239d9fcb8600e5ba3f31216a
   references/token-economy.md: 61744c4341cfe1d5edfb6e80d9b6c80550071f7676521b30310f5cfd45d63a44
   references/trigger-confidence.md: e2fabab7973c5da57b2fa7ca273e07c01dbd69cb9805be2be54d48780eb2089a
   scripts/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  scripts/aggregate_benchmark.py: 498d6b57cb7a7d7ee21ab003055eeb1033f23fabacf8100f46c844714a49ec33
+  scripts/aggregate_benchmark.py: 76dea18e66b8f60d1db4a0fe6547fb83a5bf1a32ce375c012b7a274935883c42
   scripts/analysis_config.py: 53434f6fa79ea67cde3941da43a1e2e0ea054a8c4111ba22a87c09251bc201bf
-  scripts/call_budget.py: 521d4b715396044bf8f85bf26995a488bf7fd144fe5aba932463e20c802ac46f
+  scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
+  scripts/blind_judging.py: ac4ddb762d2d6083854155e754e21f8f40a03c379cbd9ab77537d4dc95e86caa
+  scripts/call_budget.py: f0f7b8709babd39a9de09577b5cfc267dbfeb8028680d3f9c43fa70c41075935
   scripts/claims_check.py: 247b21a7ebbba5e7594f46353043dc52ce09dfe43ee6677fa52480fea9aca794
-  scripts/claude_process.py: e1413e756571e0efb3f2011715075978ce3ae752dc08ee265f7aec6d089634f3
-  scripts/compare_eval.py: fc50bf9f5182d37d84ab48a456bef9e65a80b6f0ab91c371c623b44047ce48d3
-  scripts/compiler_context.py: 7d00e5a567ec11f6685a77c3864ffc9e1237c6423d0a868d51b0b574cd397d17
-  scripts/confidence.py: f14fecd3898d5c4768584c0f029d3f74bf0bb17bd0c7c6b6e0f14390e7f49b7f
+  scripts/claude_process.py: 7631aa4ee77ab7ee63dd828788f034e34efaef4a20e4363a9390b499448441d9
+  scripts/compare_eval.py: 567eb6e93fe910c9be12ab7b4d0d38d7594c83f013ac957a7e3f6e089cfaff66
+  scripts/compiler_context.py: e4f8c5798204879b15e6b7b5c4f4650369165cf828db9c236a52df0f4b2e9210
+  scripts/confidence.py: c70a4920f19085a8f36995f8cd8d50b3c304712f87339c8f35d2a3c51adb843e
   scripts/dependency_graph.py: ec1403517649b0e5a198fb73b6215ed4941dd104e158d7ce6830100c2e25c603
   scripts/doc_sync.py: ad04e277cb7dcd773f130cc5c1c5e32abafe058a5a77033fa0bde05e8d481186
-  scripts/file_policy.py: e067216aa6576d80575f7707ffea563555c3ebc15d37e6ce56ea32ce984388e5
+  scripts/file_policy.py: cc2f9b4882cb351ad09c961282480fa5d498815e7f08a85f80c04cc9ff40773c
   scripts/finding_types.py: 51d422029cc372facec2d303ba33c3558fb6a46a393bd20f9dbdeedec7d7a871
   scripts/generate_report.py: 11d0db84a0bc64b1c84e77b8e12c17943358cdf85d5322bac3d79390e634dffc
-  scripts/generate_tests.py: 73a6459ac01de4dd2ce9f8ea0ce412281d866d2044d256278daa3cd1833797bf
-  scripts/hooks/pre-commit: 45dbfd05653219231986bb6a830563932d90518644573e3a7b1ce8a896e67bcc
-  scripts/improve_description.py: feaaf3cda855a516083a3e03113acb871bac08405b61ffb9998833da5419aabe
-  scripts/lint.py: 1025b30dcc8a6e4815e03fba519101bd3d3e67ba0ee521d0a3b6e643dffcd5c6
+  scripts/generate_tests.py: 6080b2f57ac413931f6a87e676c8e5fe2accc5ba0176c942d6847adaee997693
+  scripts/hooks/pre-commit: 3fbff451f931b0c420e3143d2a277c4a6519381b96780cd2fa87c913dae1608c
+  scripts/improve_description.py: 35a7610856b6c7db7c219752b9a8db1164254e244e7794357ca54187bb82d7f7
+  scripts/lint.py: 05754612213bcb33e57087233908afc0bc37a81184215348bb98064ebbd2b4e4
   scripts/migrate_skill.py: 1f297de67cfc696e95dc142c14acacf4ed413ada6c98183ec3f99c0069b3db14
   scripts/migrations/__init__.py: 5351310d423396987524bad60400bd012541cbcddc37f7b05f2a2eb0088233d0
   scripts/migrations/v1_to_v2.py: fa41c61e3af6f62867a838095ff3b40a6a3cd461651c7a5e01317684e25e001c
-  scripts/package_skill.py: e877684306bbc8d9b8de395ca25d84a8e6e9e004e7ec078b1ac1f358eb55e172
+  scripts/package_skill.py: f25d83df5c932d7b448a01955e2f8f21d5a1dd915a650f372f3b51af8840553a
   scripts/pipeline.py: 3a9c5ab60131f1efabf73dc2987b1bff1c8e94a4880029212c32086c502acb93
-  scripts/quick_validate.py: 865fc323602471a6c8841c596f9c0d7ba45820d8cf3fc1446f9b5cc9e34adee8
-  scripts/repair.py: 0443b54d36f6855211ffa1f7a82e1eb83854b3d25823852b7e62dbc131c42f0a
+  scripts/quick_validate.py: 6c67279fcbc2df524faba4898d75df235dab0d46768da2760b3ec504dcc77f8f
+  scripts/repair.py: 1e2396c6ded2e64c8837420f33441ccace7bfc8b8a25f84c1673fbdaa7936f27
   scripts/review.py: fd83e6bb2ad8e5fd1904b65cc23a99a8a31e2983b8a85bc415157b665c861843
-  scripts/review_gate.py: 3e6294bb72a92eee9b98f09155a1152b6b65adf1424241dc4f54b5026fe272f6
-  scripts/run_eval.py: 3a631e6a2ade3c7478220b5a30e894045d905354fa6aca0bb2438919253f1397
-  scripts/run_loop.py: 88650e44bf0fc9a7827a2700035721478116c7769b49c815c8e2a19834af36e6
+  scripts/review_gate.py: cf7ccfba9289cd841f75c881f254881e1c7afb581a7fca6cbdbd4bb9236697c0
+  scripts/run_eval.py: 121372909c83c508f5fecda2605362928d432323ce3fd21f3c87c18f5b54a548
+  scripts/run_loop.py: 214d21f7cdb30b98350a4013bc7916a99d0786fa96ffced094f32afd7919e885
   scripts/score.py: d881789d0fc5bf3ba9b2444116153ad7af1b8ad8dbd4d98dda525ac1b55e0f00
-  scripts/semantic_analysis.py: 0b66d1568a4e83559fb4469b8241e2decd13f9d3fc47bf933eb7ae4231402f0c
-  scripts/skill_ir.py: 63f8b92be2d677e037237ed9405326c7ea9dbf30b57c2078f871d8e832b25904
-  scripts/skill_md_utils.py: e1be6745a86275c262598086ae6044dd96f851fbc7d7d6d91e3e78f959bdf52f
-  scripts/skill_test.py: d11905a476bc17f4b9d735e25e58438f8faa7dea720dcd60a2ae05fbbab53cc9
+  scripts/semantic_analysis.py: d3ede2c25daddbb69dc67f1a72c934622c718492eb92305c15ffd2a5aeada325
+  scripts/skill_ir.py: ba4e3567678f06aa7cccead548af6572610bf756be8b23badf3a282fff5e4bcb
+  scripts/skill_md_utils.py: d471e1fbaa014bbd78778687cdba3c4e1bfd790aba887fdaa15277b4bf68466e
+  scripts/skill_test.py: 690b420032f3e5baa9ceebaa32b71bd951e9f16d57c5907313d291c66db32e49
   scripts/source_rules.py: e8ad11e81afae9f86762571f2c3876d10cca328c45201f2a53938afecac82daa
   scripts/spec.py: bb9f3419502d7b5f48364582792793adc5410af23ce0d63538047e6aa5657ef0
   scripts/stages/__init__.py: f66b469e6e273f47858501e913e9289a699d77658f75f03fb1905f3fb54eddfc
   scripts/stages/apply_repairs_stage.py: 8cb3d5e35ec8322cf573aa2c62cb414c76c7625eb8a383bd3d0666441cddb451
-  scripts/stages/dependency_stage.py: 37adf51c8f64af781517fecd9df4c3668b44704fc15a995cd84b44370575d84c
+  scripts/stages/dependency_stage.py: ddcd85eae72583be3b9d68f9b25e8b9388270a8c68d496994fc101a5d37adb8a
   scripts/stages/lint_stage.py: b070cfee98bbf8570cd92a7d4c02c39e0b399aed51acb4632ac553450a7eb3b3
-  scripts/stages/package_stage.py: 18d1282167587b43631c56edc13c3c2b7a84f552cc6d6b1d46293e3297d730ac
-  scripts/stages/repair_stage.py: 978e5830a43dc2d11ecf48abef6affbd23a3a6f83a8c74a0968a75afd874eb92
-  scripts/stages/review_stage.py: 772c7ca8c45cdc06fa5229762e54d6862f0d50303d42fb76b280e1551fcfb04b
+  scripts/stages/package_stage.py: 1fa352ee9a0567b0f0bbcb46573548d16ec83d1f41522cee0ec2b78c82b3856c
+  scripts/stages/repair_stage.py: 71458ddb435d5a167483b8d63f9ced5e9726e99bd6a32cfa6e717f5dcbbdd857
+  scripts/stages/review_stage.py: f6d85a1079092038fca61652e5b125b5ed16f71e62157913060164495d21baf5
   scripts/stages/score_stage.py: be12a9bbd3eb9e90a6375f6b5808bb9879afb9bd6e786892c0d68d5cbaf71c15
   scripts/stages/semantic_stage.py: f8114c6b71026e866f3f81ecf315f9af7b9bc226cfc7a7459ab9febfde28e39d
-  scripts/static_analysis.py: 70640be980e8a30234864e39edff2d88eb64311d938261b609f32785c613a8f3
+  scripts/static_analysis.py: cfe8007508d65a2877cdc12c9110f7647359441a681918690d47a740c013af3a
   scripts/structured_logging.py: c04f66967228f273a106b20cd484238f658ca6fb2261d8d349c4593cddf44b9a
   scripts/tests_loader.py: 5d9c599dc8ff80ee7f8ff5c644b27af7dcd44be38a4e72a7e300eddaa95bb0a7
-  scripts/utils.py: 765370a3c733b0e8fcb8307578f2c80cc18e85ef97c7514a7e6a6221bf09d5f3
-  scripts/validate.py: b21a1e383d69d3469431f2f4ad3a4df82e69b038957fba88870e92970034ecae
-  scripts/validate_all.sh: 0b9b28572361a55239c3e63df3014ae12f6baaa3d308c45442fefab4e3cfab3b
-  skill.yaml: f6355db393b272b239df3880905ae646c630352e48c7320da1a6a4d15120ddae
+  scripts/utils.py: e12947afe076f342143e94f20395c4ef2127d320be929affe417fad4c47f1cd8
+  scripts/validate.py: 4ad38bf12f0c63f897c0def5dc095e3a65c0b732a1817315b5d02d5bb2aec42c
+  scripts/validate_all.sh: a000db4f3e3cb1a365d675afecab33b49faf83f51d5f4973597c132287d0411b
+  skill.yaml: 6b2de1ec994c8d15d35eab813593a2a1191adbe29f7fb84ee656fe982d60cc4a
+  tests/conftest.py: 2fcf8d490f56720d689608bd31a4423462cd1a4644c16fe02174471fa3855808
   tests/expected_behavior.yaml: f60f28d55db5b368ddfb63de8fcd58e011d473c792c521c936133c035f56b7e4
   tests/fixtures/H-ENCODING/bad/path_calls.py: 3d39466700144f6ff573786cadef132551d79d5ac991152b3b0423f13423c354
   tests/fixtures/H-ENCODING/bad/sample.py: a670557e527edc46a7e1f2db44ad5b57476acc01b48c64e399a2a15e08475446
@@ -95,61 +98,290 @@ source_manifest:
   tests/fixtures/H-ENCODING/good/unknown_receivers.py: a47b8b06c93c957dc2f7d22444634d7450de8c21e80f692fb6ae7ccf68f26176
   tests/fixtures/H-SWALLOW/bad/sample.py: 3344b847b33df83da2331325324f0da287509e8effc84a4f2a99d400f8c969b7
   tests/fixtures/H-SWALLOW/good/sample.py: 5955523507079e07238767d7b14696ee67c3a3751acf00a000f04a28911d149f
+  tests/generated/adversarial_negative.yaml: 0bb2b6fa148750bbcf84f717b7613c116b7fd064a0f0f99b8fe3a0a2e435d21b
   tests/generated/ambiguous_request.yaml: 8a0951badec773f6654da31975fed91651c943aed477d017dfa924c893f98aee
   tests/generated/edge_cases.yaml: 20d197b20476dc59d92cc37a5ef74c92f65ccdedeb87cb2c54718d261017660e
   tests/generated/happy_path.yaml: 0a4b8a88aac2a9bf00c7b03ec99af54de13bfcc1155ea43cdb9d59449392a709
   tests/generated/malformed_input.yaml: 0bc0ef2c44e8ca67a0755b80fa47b50de71ded024e687e7f6a8f9f7c26743075
   tests/generated/missing_files.yaml: 3f43732fb9e435a62a4c952230d4a5a912e0e27b5f1fa9ab0245021924a76dd7
   tests/generated/unsupported_env.yaml: dd70b7c99ae3d096d3a87c0fea56b86e7a2425df2ffa5ac367172faca4ac6c0f
-  tests/posix_shell.py: 4c72cbaa5db6dc9eae640c9a4c3785c6e8ce16d995decd999c3a863cb6e04ee5
+  tests/posix_shell.py: 1acb4f9e5a88223ce1cabdbe9b25a457b74a6764172a0ddc973b45fd82cb4aa2
   tests/should_not_trigger.yaml: c04a6c94bd0d49c4d849905c64e6b388afb5ce101a5d035100321e967c23b03d
   tests/should_trigger.yaml: b99aa50e3afe0bc6c1a8632decbdd36c937b25714c65a10502e58331f9722365
-  tests/test_aggregate_benchmark.py: 087bda7601be1697a90490d08a8ca77be57db56797f59952fdab29d13086d2c0
-  tests/test_bsc_check.py: 88d363a178bc95139eed4e89f0580996d56b93b6b1d1499234928e4460ea89e4
-  tests/test_bsc_hooks.py: 116d6cd9387a49c6da87c22f4a7eba24c1ab948ab140595cb297f4b422384628
-  tests/test_bsc_matrix.py: 93e6a0dbef67d9d3759f3528fbb3e8fb850d44e915fceb9a7dd2bcd9bca0ea3a
-  tests/test_bsc_models.py: 7ae26d278d2b791077fbadfab1076c198fb15d2761ecffe48c4235fbacf08c6a
+  tests/test_aggregate_benchmark.py: 845e4f8e8d96ce0407fcd4480e35d32206a0bc3eb248ecb73810cf89117aedce
+  tests/test_authoring_eval.py: b48413d00ae69b132b9dec85c3cb60590265c5a9ad44b1fe27ff804e8ebd2497
+  tests/test_blind_judging.py: 3a901547ea670c8358e7f91c6b9e098ec8c8238e45b3f1538cf4e96dd59858f2
+  tests/test_bsc_check.py: 2ab73bcfb8f6a56d9468493654da60d0e5ac44b8306f9db286841bdf3e770b84
+  tests/test_bsc_hooks.py: 0eae3a199260f784a31f4dfaa00fc6e7a52d517a678b5a88ee8e0cef1fc77898
+  tests/test_bsc_matrix.py: 319f22be64418de24d079404a4ed60222cf42a1b11d6c6f4e9cef9d49c9841fb
+  tests/test_bsc_models.py: c587fe26f6cfdf14b798afad2249845d96ff87d34bdeb32d82c3f60b1260b69b
   tests/test_bug_prevention.py: 836a013058b7c86bb1af5ac0dcb9d510b2c93c511cf8ead4c7db22aa6f278f9c
   tests/test_canary_workflow.py: 1bb7dbd3c678c7cea63c3f8d27b6367b5d7c4f22612940d5a2eb2a8628590153
   tests/test_claims_check.py: 3a235adcb8e3d65b9f3122daf4b5654ef628b6a9e3345eeab03ba7dc2febceea
   tests/test_claude_runtime_contract.py: aa1bc3e4b271b7624ecdc687290841d104302150860f095ad44ce8526d7b1cb6
-  tests/test_compare_eval.py: 22ffea1c313ae18c97e1439376a9684d3165036a5e2d955bf8fed980d542a1ec
+  tests/test_compare_eval.py: 0d07063fdc47a6e62f38880011d4a9da804b4fb7cfb7d1c56dbe779d670a9de4
   tests/test_doc_sync.py: e89641868190bd5be5f1303322ee768169493761e5b11146949735ee91f9d1d0
   tests/test_doctor_claude_flags.py: 7a720f7ba8389ddfd22cc9fd64bba9ea7574af71d1f69c69c95e7c8453cec7bc
   tests/test_eval_viewer_feedback.py: 9bddbef191544a68e8e0351cdbc8a38cf7ff7975695c89f36b157696211bc867
-  tests/test_generate_review.py: f33c63a6d3259268004d025eef3deb35da1f82b9bf44b1ef70775a155e4cb445
+  tests/test_generate_review.py: 80bcc85228f5857c76d7dea1afcd8d25f529be890c42536e8f634322bbc35992
   tests/test_grade_transcript_documented.py: 8738f87b986c8b961d8a3b02193d6c605e3ec49e235db8b487ea81cb52c13f55
-  tests/test_hardening.py: 6b2c7ae9c919ac93b661436b8a2186cc339da71d2e32d2d7f7a16576e3b07b1d
-  tests/test_isolation_contract.py: 8d6c677594e6ead38e567403b3a01017119e572dc400dacea7479dbf4b161e35
+  tests/test_hardening.py: 30277cecf29013d68c5c983f916f14b4985a778c542a8808aaaf3d0fe69ec187
+  tests/test_infra_failure_diagnostics.py: 14ef97f0837aa8d77605612fd8705ae7c549ba4041f0b759c5ad7454337c317f
+  tests/test_isolation_contract.py: 5984281b33fc626736829562f61c182b84e5e4a2992f16646730b82055ff5083
   tests/test_library_exemption.py: de6a2603e203195d92440489430b0258ec5a702e8bb2bd78fda3ef541cd5520d
   tests/test_near_miss_candidates.py: eff23ced0ed175b1e615be2d1f486b5da8cda6d627ea7b522ded4e0bbb48f38d
+  tests/test_open_issues.py: 9771bd632b1d2a44e2b4af0e81a3977784800c4eeab9534f8b2395e5cdcaf436
   tests/test_path_containment.py: 6aa8e0ff3aa0b60a39847a0568524ede914d5417949d938ff4986be9bd174ff5
-  tests/test_pipeline.py: dfcd3daef3d48527ef2808b005ffa3f2f022997a8e55def3dad5e1d1a5f564ba
+  tests/test_pipeline.py: c4fb5aa6ea0d23f985270d43935c3986d1c204877dff860f0a43187f3bd09a23
   tests/test_quick_validate_generated.py: 98fd2783c8624bea6ce312eb51ae30157019b55efad57b3111ecec73b07be36f
-  tests/test_readme.py: 3ec392152bf3d29c0ba7c791886e7afa38ea1213509edf3ef45dd7e7bea7a3e3
+  tests/test_readme.py: edc1ae6b97ef8234a022ed40168e6dbf63e27aed82cb218d9109e658ff603e07
   tests/test_release_metadata.py: 1dcd121667c4ab3bda9e980f9834df76ff7271b45eea55ce866800ce02d094a9
-  tests/test_review_gate_verdict.py: acaf0062df7a8e225bc94134e1ed268a189047bddfd518bdb2f0f3e683c335d5
-  tests/test_review_regressions.py: 754cb930d6eb06427942f89258fbe0f5074fc1f8f055b130e68eee50d0c07b60
-  tests/test_run_eval_encoding.py: 47de68bf8f71fda2662af3a54067fa2f097144c27a0a2718a022ee62b6ee427e
-  tests/test_run_eval_provenance.py: 305c603072e68a96f1651a0d294c3c7ae1f3a728f05af4f1f64a797e3f7f8a90
-  tests/test_run_eval_stream.py: bd83ed697580c17e6033761fa97239d2aa68efb6b6e8f825017f7d61f1d9aa99
+  tests/test_review_gate_verdict.py: 4e497d39411880ecdcda53d063b21b839f86b46271b363a5eb9a34ea404a3a49
+  tests/test_review_regressions.py: 95ec4ab6c03651baed373355117fd6eccbf194f361dbb17d1fceb70757d8f0d6
+  tests/test_run_eval_blank_prompts.py: b038df42d2c4429c62fa0b145238e85381cd3a6f099a05a3e43083bac8155c85
+  tests/test_run_eval_encoding.py: 45088d61b762188016e6a0c7f951e0ccaaefd28fb35c3290cc9dec889b66cc63
+  tests/test_run_eval_provenance.py: 6cec353142f1ecbb2f2ceff5ff1afa7ef541352c602d433e30edd3821b84d10f
+  tests/test_run_eval_stream.py: 06f916a42c180126f37d489658f48f3428c33ab591f44c5ef024a0b69627ba78
   tests/test_run_loop_infra.py: 5e09ca72553c3d703917e75802b608759225c0750675fbb0c86941246603d651
-  tests/test_security_boundaries.py: 3a2be033bed9cbfe7d725024a9c6e974612d9ceb4e12dccfe864a18fd453a112
-  tests/test_skill_test_grader.py: 7721c1307d3a8bd0e3302357e9964f956124d04afc44dde09fc7cde88e41770a
+  tests/test_security_boundaries.py: 9c663e623000726ff4a4841ab4577aa35b010e3df5a615ed37a976ded9f0c249
+  tests/test_security_issue_one.py: b1cf12a376c13402025d44c58238ee4b02eeea48fe27f5e17eb4bc0124ac16af
+  tests/test_skill_test_grader.py: edbd68eda971f68130b2785e06e294cf63d0f47b78db4944aa20e4dfbff57481
   tests/test_source_rules.py: 3c7fff37e5999e07cd6d9094b2e75f3c7e7376632b981079a4f1fdc15343a955
   tests/test_spec_frontmatter.py: 78b15614c17737d0c2847fdf5ec21a32c8d62ddeaaa8c00c6d6158a23176c86f
   tests/test_tests_loader.py: 030b77d3631cc100e54dfa83d2dbdce8376e3158e3ef35838b7375fe2c487b50
-  tests/test_three_way_split.py: bca59d3c6ee88dd6f32cd3509ad0c4247838f91d01ba56fbb22b727e4f648afa
-  tests/test_validate.py: dd380f39836b803e46cc4f56d8e1d286c02dffd9c0199989f896701422ab1f8b
+  tests/test_three_way_split.py: 1424d802992d5b8a2c99d253ad755729bcd64f298c2384405047ceb2d4838298
+  tests/test_validate.py: 85a6f14a43b2de51522eefe591e2a07ae80975445fa6067d25223bb465450fdd
 activation:
   required: true
-  reason: Fresh review requested
-independent_findings: []
-disagreements: []
-consolidated_decision: {}
-completion_adversary_report: {}
+  reason: v3.7.6 reconciliation. Release still requires a passing review. This pass
+    merges current main, keeps the report, Windows-text, and benchmark-delta fixes,
+    and records a fresh independent review of that source. No tag or GitHub release
+    is created.
+independent_findings:
+- role: outcome-analyst
+  summary: 'The outcome is an unpublished 3.7.6 patch: review pages stay intact when
+    they embed run content, Windows eval text stays UTF-8, and a benchmark delta exists
+    only for a metric both sides measured.'
+  findings:
+  - id: o1
+    severity: high
+    area: interpretation
+    finding: A literal reading of the comment request can stop at the old 3.7.1 identity
+      instead of a synchronized patch after published 3.7.5.
+    evidence: The request does not name a version. plugin.json, skill.yaml, bsc.py,
+      pyproject.toml, the README badge, and CHANGELOG.md now agree on 3.7.6.
+  - id: o2
+    severity: high
+    area: release-review
+    finding: Refreshing stored hashes is not the source-bound review a release requires.
+    evidence: review restart cleared the previous approval and this record stores
+      new reports.
+  - id: o3
+    severity: high
+    area: release-boundary
+    finding: Creating the v3.7.6 tag or uploading release assets would publish the
+      release this request withholds.
+    evidence: README links the badge to the tag and says assets appear once the tag
+      is published. No tag was created.
+  - id: o4
+    severity: high
+    area: benchmark-delta
+    finding: Reporting +0.00 for an unmeasured metric, or dropping a delta when both
+      sides measured the same value, makes the comparison false.
+    evidence: aggregate_results emits a delta only when both n values are greater
+      than 0. A measured tie still formats a zero delta.
+  - id: o5
+    severity: medium
+    area: report-safety
+    finding: Escaping the embedded JSON still leaves later innerHTML sinks if those
+      strings are concatenated raw.
+    evidence: viewer.html escapeHtml covers the benchmark table cells, delta strings,
+      and grade counts that are written into the page.
+- role: scope-adversary
+  summary: The version is already 3.7.6 and unpublished. Human-readable unmeasured
+    cells and the pairing-guard split were the scope conflicts.
+  findings:
+  - id: s1
+    severity: high
+    area: version
+    finding: Selecting another version because metadata still said 3.7.1 would fight
+      a tree that already reads 3.7.6 while the published tag remains 3.7.5.
+    evidence: WHATS_NEW says the published tag remains v3.7.5 until v3.7.6 is tagged.
+      The changelog heading and version fields are 3.7.6.
+  - id: s2
+    severity: high
+    area: authorization
+    finding: A review recorded before tagging can be read as permission to create
+      the tag.
+    evidence: This change stops at commits. No GitHub release is created.
+  - id: s3
+    severity: high
+    area: benchmark-display
+    finding: Omitting the delta key still leaves markdown and the viewer showing an
+      unmeasured mean as 0.
+    evidence: generate_markdown and fmtStat render explicit n == 0 as an em dash.
+      A schema stat with mean and no n still renders the mean.
+  - id: s4
+    severity: high
+    area: pairing-guard
+    finding: More accurate comparisons can be read as running validate_benchmark_pairing
+      on every plain aggregation, which changes the CLI exit for existing directories.
+    evidence: generate_benchmark calls the guard only when an authoring plan is present.
+      Decision 15 keeps that split.
+  - id: s5
+    severity: medium
+    area: windows
+    finding: Stdout UTF-8 does not by itself cover stderr or Windows launcher names
+      claude.cmd and claude.bat.
+    evidence: run_eval reconfigures stdout and stderr. The encoding test drops claude,
+      claude.exe, claude.cmd, and claude.bat.
+- role: architecture-reviewer
+  summary: Script-safe HTML, UTF-8 eval JSON, and 3.7.6 metadata line up. Summary
+    rendering must treat explicit n == 0 as unmeasured and a missing n as measured.
+  findings:
+  - id: a1
+    severity: medium
+    area: success-criteria
+    finding: Treating a missing n as unmeasured blanks the published schema example,
+      which has mean and stddev and no n, while still printing its delta.
+    evidence: test_schema_summary_without_n_still_renders_the_mean expects 85% and
+      +0.50. _format_measured returns an em dash only when n is 0 or mean is absent.
+  - id: a2
+    severity: low
+    area: tests
+    finding: The encoding test can still see a Claude launcher that only the offline
+      helper removes.
+    evidence: test_run_eval_encoding.py now drops claude.cmd and claude.bat as well
+      as claude and claude.exe.
+- role: practices-reviewer
+  summary: The script embed escapes angle brackets. Remaining innerHTML concatenations
+    and unmeasured means needed the same treatment. Version strings agree at 3.7.6.
+  findings:
+  - id: p1
+    severity: high
+    area: trust-boundaries
+    finding: Benchmark and grading fields written into innerHTML without escapeHtml
+      are parsed as markup.
+    evidence: renderBenchmark uses escapeHtml for run_number, passed, total, errors,
+      and delta strings. renderGrades escapes the summary counts. generate_review.py
+      rewrites angle brackets in the embedded JSON.
+  - id: p2
+    severity: high
+    area: optional-state
+    finding: A missing pass rate is stored as numeric zero, and an unmeasured mean
+      was printed as 0.
+    evidence: load_run_results still defaults a missing summary pass_rate to 0.0 for
+      a non-prepared run. Prepared runs reject an incomplete summary. Markdown, the
+      viewer, and the CLI pass-rate line render explicit n == 0 as not measured.
+  - id: p3
+    severity: medium
+    area: pairing-guard
+    finding: validate_benchmark_pairing does not run for a bare benchmark directory.
+    evidence: main writes the reports without an authoring plan. validate_authoring_plan
+      is the caller, and only when --authoring-plan is set.
+  - id: p4
+    severity: low
+    area: cross-platform
+    finding: A non-ASCII error on stderr still followed the process code page.
+    evidence: main reconfigures stderr as well as stdout before printing.
+disagreements:
+- Scope read more accurate comparisons as running the pairing guard on every aggregation.
+  Decision 15 keeps that guard on the authoring-plan path.
+- The completion pass treated an unresolved merge index as incompleteness. The skill
+  behavior was already on disk; the commit records it.
+consolidated_decision:
+  accepted_findings:
+  - Synchronize unpublished 3.7.6 across the version files and the changelog heading.
+  - Escape review HTML sinks and the embedded script JSON.
+  - Force UTF-8 on eval stdout and stderr.
+  - Omit a delta unless both sides measured the metric, and render explicit n == 0
+    as not measured.
+  - Keep rendering a mean when the published schema omits n.
+  - Do not call the pairing guard from a plain aggregation.
+  - Do not create a tag or GitHub release.
+  rejected_findings:
+  - Do not bump past 3.7.6 and do not rewrite metadata back to the published 3.7.5
+    tag.
+  - Do not invoke validate_benchmark_pairing on every benchmark directory.
+  - Do not treat a missing n as n == 0.
+  chosen_interpretation: Ship an unpublished 3.7.6 patch on current main. Review pages
+    escape embedded and interpolated run content. Windows eval text is UTF-8. Benchmark
+    comparisons omit an unmeasured delta and show an em dash for explicit n == 0,
+    while a schema summary that only has mean and stddev still shows the mean. Plain
+    aggregation keeps its exit behavior. No tag and no release assets.
+completion_adversary_report:
+  role: completion-adversary
+  verdict: complete
+  summary: 'A second completion pass confirmed the behavior: no v3.7.6 tag, escaped
+    review HTML, UTF-8 stdout and stderr, deltas only when both n values are greater
+    than 0, explicit n == 0 rendered as an em dash, a schema summary without n still
+    rendered the mean, a measured tie kept a zero delta, and plain aggregation did
+    not call the pairing guard. The first completion pass called the tree incomplete
+    because the merge index was unresolved; this commit resolves that index. The CLI
+    pass-rate line says not measured where markdown uses an em dash.'
+  findings:
+  - id: c1
+    severity: high
+    area: release-commit
+    finding: The v3.7.6 edits were unstaged and the merge index was unresolved, so
+      they were not a commit.
+    evidence: git status showed unmerged CHANGELOG.md and a staged 3.7.5 version before
+      this commit.
+  - id: c2
+    severity: medium
+    area: benchmark-cli
+    finding: The CLI pass-rate line says not measured for n == 0 while markdown uses
+      an em dash.
+    evidence: aggregate_benchmark.main prints not measured; generate_markdown prints
+      an em dash.
 adversarial_findings: []
-finding_disposition: []
-completion_gate_status: not_run
-accepted_limitations: []
+finding_disposition:
+- finding_id: o1
+  disposition: fixed
+  rationale: Version files and the top changelog heading are 3.7.6.
+- finding_id: o2
+  disposition: fixed
+  rationale: The previous approval was cleared and these reports were recorded against
+    the current manifest.
+- finding_id: o3
+  disposition: accepted_limitation
+  rationale: This change does not create a tag or upload release assets.
+- finding_id: o4
+  disposition: fixed
+  rationale: Unmeasured deltas are omitted. A measured tie still has a zero delta.
+- finding_id: s1
+  disposition: fixed
+  rationale: 3.7.6 is the synchronized unpublished version. 3.7.5 remains the published
+    tag.
+- finding_id: s2
+  disposition: accepted_limitation
+  rationale: Review evidence is ready for a later tag. This commit does not create
+    one.
+- finding_id: s3
+  disposition: fixed
+  rationale: Markdown and the viewer render explicit n == 0 as an em dash and still
+    render a mean when n is absent.
+- finding_id: s4
+  disposition: accepted_limitation
+  rationale: The pairing guard stays on the authoring-plan path.
+- finding_id: p1
+  disposition: fixed
+  rationale: The benchmark table, delta strings, and grade counts go through escapeHtml.
+    The embedded JSON escapes angle brackets.
+- finding_id: p2
+  disposition: accepted_limitation
+  rationale: Display of n == 0 is not measured. A non-prepared grading summary that
+    omits pass_rate still aggregates as 0.0; prepared runs already reject an incomplete
+    summary.
+- finding_id: c1
+  disposition: fixed
+  rationale: The merge index is resolved in the commit that contains this record.
+completion_gate_status: passed
+accepted_limitations:
+- This change does not create a git tag or a GitHub release.
+- Plain benchmark aggregation does not call validate_benchmark_pairing. Authoring
+  plans do.
+- A non-prepared grading summary that omits pass_rate still aggregates as 0.0.
+- The CLI pass-rate line says not measured for n == 0. Markdown uses an em dash.
+- Spreadsheet preview still uses the library HTML for xlsx cells.
 unresolved_decisive_questions: []

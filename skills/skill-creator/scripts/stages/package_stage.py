@@ -38,7 +38,7 @@ class PackageStage:
         skill_filename = out_dir / f"{skill_name}.skill"
 
         try:
-            available = snapshot(skill_path)
+            available = ctx.source_snapshot if ctx.source_snapshot is not None else snapshot(skill_path)
             files = package_files(available)
             references = set(ctx.skill_spec.dependencies) | extract_referenced_files(ctx.skill_spec.body)
             directories = extract_referenced_dirs(ctx.skill_spec.body)

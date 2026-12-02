@@ -42,6 +42,7 @@ class CompilerContext:
     output_path: Optional[Path] = None
     output_dir: Optional[Path] = None
     trace: list[StageTrace] = field(default_factory=list)
+    source_snapshot: Optional[dict] = None
 
     @classmethod
     def create(cls, skill_path, output_dir=None) -> "CompilerContext":

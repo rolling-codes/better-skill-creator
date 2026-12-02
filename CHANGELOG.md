@@ -7,34 +7,402 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+## [3.7.6] - 2026-12-02
 
-- Restored the "Principle of Lack of Surprise" guidance to the skill-writing guide
-  in `SKILL.md` (skills must not contain malware or exploit code, and their intent
-  must not surprise the user), syncing a section carried in Anthropic's upstream
-  skill-creator.
-
-### Fixed
-
-- `run_eval` now forces UTF-8 stdout, so a skill whose description or queries
-  contain non-ASCII characters (for example an em-dash) no longer crashes
-  `skill_test` on a non-UTF-8 Windows console. The child previously emitted the
-  locale codepage (cp1252 byte `0x97`) while the parent decoded it as UTF-8.
-- `aggregate_benchmark` no longer reports a fabricated `+0.00` delta for a metric
-  measured in neither configuration (or for a single-config run with no baseline).
-  The delta key is omitted for unmeasured metrics, so the viewer and reports show
-  "not measured" rather than a made-up zero — preserving the not-measured vs
-  measured-zero distinction.
+Patch release. Commands and flags are unchanged. Install it before the next
+review-viewer session, Windows evaluation, or benchmark comparison.
 
 ### Security
 
 - Escaped the embedded eval data in the review viewer so run, transcript, or
   benchmark content containing `</script>` can no longer close the page's script
-  block and inject markup (stored XSS). Hardened the viewer's `escapeHtml` to also
-  escape single and double quotes — it is interpolated into a `title=""` attribute —
-  and escaped the previously raw benchmark timestamp, eval-name, config-label,
-  runs-per-configuration, and per-run-number values before they are written into
-  the page.
+  block and inject markup. `escapeHtml` also escapes single and double quotes,
+  and the benchmark timestamp, eval name, config label, runs-per-configuration,
+  and per-run number are escaped before they are written into the page.
+- Release validation and packaging require a current passing review. A source-bound
+  activation skip still works in development. Grading JSON cannot waive release
+  review without independently verifiable provenance tied to the skill manifest.
+- `validate` rejects combining `--commit` with `--release`. Use `--release` on its
+  own to run the full release validation.
+- Behavioral grading on an incomplete transcript no longer counts positive PASS
+  verdicts. Every PASS is demoted to UNDETERMINED, not just negative assertions.
+  Output-only grading (no transcript supplied) is unaffected.
+- A text transcript is treated as complete only when it shows a shell prompt with
+  a command (`$`, `user@host:~$`, or `PS C:\...>`) or a code fence at the start of
+  a line. Speaker labels, blockquotes, and inline backticks do not count. A JSONL
+  transcript also needs agent or tool activity, not only a terminal event.
+- Behavioral evidence must be a regular file inside the skill and at most 20 MiB.
+  Grading binds the skill digest from before the judge runs and writes nothing if
+  that snapshot changes. Direct packaging archives the bytes the review gate snapshotted.
+- `validate_all.sh` runs the review gate with `--release` for the toolkit and for
+  any skill that already has `review.yaml`. A skill with no review record stays on
+  the development gate.
+
+### Fixed
+
+- `run_eval` forces UTF-8 stdout, so a skill whose description or queries contain
+  non-ASCII characters (for example an em dash) no longer crashes `skill_test` on
+  a non-UTF-8 Windows console.
+- `aggregate_benchmark` no longer reports a fabricated `+0.00` delta for a metric
+  measured in neither configuration, or for a single-config run with no baseline.
+  The delta key is omitted for unmeasured metrics, and the markdown report and viewer
+  summary show "—" for a stat with no samples. A genuinely measured equal value
+  still produces a zero delta.
+- Offline tests detect Windows Claude launchers (`claude.exe`, `claude.cmd`,
+  `claude.bat`) and a `python` fallback, so a local Claude install is not invoked
+  during offline checks.
+
+### Added
+
+- Restored the "Principle of Lack of Surprise" guidance in `SKILL.md`: skills must
+  not contain malware or exploit code, and their intent must not surprise the user.
+- Root `AGENTS.md` and `CLAUDE.md` are a short contributor entry point. The
+  detailed architecture and release reference is `docs/AGENT_REFERENCE.md`, updated
+  to the guidance that was current on `main`.
+
+### Documentation
+
+- `docs/MODEL_BEHAVIOR.md` now has a Sonnet 5.5 table built from Anthropic's
+  own Sonnet 5.5 prompting guide, and it covers all four current tiers.
+- Benchmark methodology states that `--authoring-plan` runs the pairing guard and
+  a plain aggregation does not.
+
+## [3.7.5] - 2026-11-10
+
+Patch release. Commands and flags are unchanged. Install it if you record an
+independent-review skip on a skill that does not ship the reviewer agent files.
+
+### Fixed
+
+- A recorded independent-review skip (`activation.required: false` with a
+  reason) no longer fails `scripts.validate` or `scripts.review_gate` with
+  `review-agent-missing` on a skill that does not ship the toolkit's
+  `agents/*.md` files. The skip is still validated for a reason, a source
+  binding, and staleness. A skip without a reason does not waive the agent
+  check, and a required review still needs the agent files. Reported by
+  @chaser940428-pixel.
+
+## [3.7.4] - 2026-11-09
+
+Install v3.7.4 before the next `package` or grade. v3.7.3 can approve a skill
+that the packager then rewrites or strips, and it can turn a grade into a
+score for work the judge never saw. Commands and flags are unchanged. What
+changes is which skills pass, which bytes enter an archive, and which grades
+are allowed to count.
+
+Each item below names the issue and the pull request that landed it. Issues
+[#102](https://github.com/rolling-codes/better-skill-creator/issues/102)
+through
+[#108](https://github.com/rolling-codes/better-skill-creator/issues/108)
+are the defect reports.
+[#113](https://github.com/rolling-codes/better-skill-creator/pull/113)
+landed [#102](https://github.com/rolling-codes/better-skill-creator/issues/102),
+[#103](https://github.com/rolling-codes/better-skill-creator/issues/103),
+[#104](https://github.com/rolling-codes/better-skill-creator/issues/104),
+[#106](https://github.com/rolling-codes/better-skill-creator/issues/106),
+[#107](https://github.com/rolling-codes/better-skill-creator/issues/107),
+and
+[#108](https://github.com/rolling-codes/better-skill-creator/issues/108).
+[#111](https://github.com/rolling-codes/better-skill-creator/pull/111)
+landed
+[#105](https://github.com/rolling-codes/better-skill-creator/issues/105).
+[#112](https://github.com/rolling-codes/better-skill-creator/pull/112)
+landed the package-target half of
+[#108](https://github.com/rolling-codes/better-skill-creator/issues/108).
+[#99](https://github.com/rolling-codes/better-skill-creator/pull/99)
+has no separate issue; it is the grading work found while those defects were
+open.
+[#109](https://github.com/rolling-codes/better-skill-creator/pull/109)
+is the Fable 5.2 documentation.
+[#101](https://github.com/rolling-codes/better-skill-creator/pull/101)
+adds the offline package preview.
+[#110](https://github.com/rolling-codes/better-skill-creator/pull/110)
+bumps the GitHub Actions pins.
+
+### What was fixed
+
+- `check` and `package` now agree when `SKILL.md` or `skill.yaml` names a
+  secret-like file such as `references/secrets.md`, `credentials`, or a
+  `*.key` sample. Both fail and name the pattern. Rename the file to ship it.
+  The package report lists every path the policy skips.
+  Issue
+  [#105](https://github.com/rolling-codes/better-skill-creator/issues/105).
+  Pull request
+  [#111](https://github.com/rolling-codes/better-skill-creator/pull/111).
+- `package` on a missing path, or on a file instead of a skill directory,
+  reports the same input error as `check`: the target must be a directory
+  that contains `SKILL.md`. A snapshot that no longer contains `SKILL.md`
+  uses that same error.
+  Issue
+  [#108](https://github.com/rolling-codes/better-skill-creator/issues/108).
+  Pull requests
+  [#112](https://github.com/rolling-codes/better-skill-creator/pull/112)
+  and
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113).
+- Info-only runs of `static_analysis`, `semantic_analysis`, `validate`, and
+  `repair` exit 0. Exit 2 means warnings. `repair` prints notes as info.
+  Issue
+  [#107](https://github.com/rolling-codes/better-skill-creator/issues/107).
+  Pull request
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113).
+- A fresh scaffold, and any description that still starts with `TODO`, fails
+  `check`. A section whose only body is an HTML comment is empty.
+  Issue
+  [#106](https://github.com/rolling-codes/better-skill-creator/issues/106).
+  Pull request
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113).
+- A file is referenced only when the path token matches. `guide.md` stays
+  orphaned when the skill names `style-guide.md`. The same boundary applies
+  to `utils.py` beside `test_utils.py` and to `scripts.lint` inside
+  `scripts.lint_stage`.
+  Issue
+  [#104](https://github.com/rolling-codes/better-skill-creator/issues/104).
+  Pull request
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113).
+- Headings inside fenced examples are not duplicate sections. Duplicate
+  headings outside fences are removed from the bottom of the file, and only
+  when that line still holds the heading.
+  Issue
+  [#103](https://github.com/rolling-codes/better-skill-creator/issues/103).
+  Pull request
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113).
+- An activation skip covers the source manifest recorded with it. The next
+  edit needs a new skip or a review.
+  Issue
+  [#102](https://github.com/rolling-codes/better-skill-creator/issues/102).
+  Pull request
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113).
+- Paired grading and saved-transcript grading are separate steps. A nonempty
+  rubric is required before `check`, `merge`, or a benchmark score. Reviewed
+  `text_line` checks grade one exact UTF-8 line locally. Preflight can reject
+  a plan above `--max-dispatches`.
+  Pull request
+  [#99](https://github.com/rolling-codes/better-skill-creator/pull/99).
+
+### What bugs were found
+
+- Issue
+  [#105](https://github.com/rolling-codes/better-skill-creator/issues/105),
+  fixed in
+  [#111](https://github.com/rolling-codes/better-skill-creator/pull/111):
+  a guide named `references/secrets.md` passed `check` because the file was
+  on disk. `package` then deleted it for the secret-name policy and reported
+  it as missing. The same trap hits `credentials` and `*.key` samples.
+- Issue
+  [#108](https://github.com/rolling-codes/better-skill-creator/issues/108),
+  fixed in
+  [#112](https://github.com/rolling-codes/better-skill-creator/pull/112)
+  and
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113):
+  `python bsc.py package nope` and `python bsc.py package path/to/SKILL.md`
+  printed a raw `FileNotFoundError` or `NotADirectoryError`, then told the
+  author to run `doctor`.
+- Issue
+  [#107](https://github.com/rolling-codes/better-skill-creator/issues/107),
+  fixed in
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113):
+  a skill whose only findings were notes such as `unused-tool` exited 2 from
+  `static_analysis`, `semantic_analysis`, and `validate`. `repair` called
+  those notes warnings.
+- Issue
+  [#106](https://github.com/rolling-codes/better-skill-creator/issues/106),
+  fixed in
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113):
+  `python -m generators` still produced a skill that passed `check`, scored
+  82, and packaged. The description was the `TODO` template, and every
+  section body was an HTML comment.
+- Issue
+  [#104](https://github.com/rolling-codes/better-skill-creator/issues/104),
+  fixed in
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113):
+  naming `references/style-guide.md` hid `references/guide.md` from the
+  orphan check, because the bare filename was a substring. The same false
+  pass hid `utils.py` next to `test_utils.py` and `scripts.lint_stage` next
+  to `scripts.lint`.
+- Issue
+  [#103](https://github.com/rolling-codes/better-skill-creator/issues/103),
+  fixed in
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113):
+  two example blocks that both contained `## Summary` were repaired by
+  deleting the second heading inside the fence. A second duplicate later in
+  the file was deleted at a stale line, so `### Keep me` disappeared and
+  `## Notes` stayed duplicated. `package` could still report success.
+- Issue
+  [#102](https://github.com/rolling-codes/better-skill-creator/issues/102),
+  fixed in
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113):
+  `activation.required: false` in `review.yaml` stayed valid after every
+  later edit, including edits under `scripts/`. The gate, the test suite, and
+  packaging all passed.
+- Found in review of
+  [#99](https://github.com/rolling-codes/better-skill-creator/pull/99),
+  and fixed there: blind transcript grading put the skill name on the
+  identity screen. A real `Skill` tool call contains that name, so every
+  expectation became `UNDETERMINED` and the judge was never called. Words
+  such as `baseline`, `candidate`, and a bare model alias did the same to
+  ordinary task text. Files under `dist/` or `runs/`, and files named
+  `metrics.json` or `timing.json`, were dropped from the evidence with no
+  note.
+- Found in review of
+  [#99](https://github.com/rolling-codes/better-skill-creator/pull/99),
+  and fixed there: a case with no assertions still produced a benchmark row
+  at a 0% pass rate.
+
+### Why change now
+
+- Issue
+  [#105](https://github.com/rolling-codes/better-skill-creator/issues/105)
+  /
+  [#111](https://github.com/rolling-codes/better-skill-creator/pull/111):
+  re-run `check` on anything you packaged with v3.7.3. Open the archive and
+  confirm every referenced file is inside it. If a skill references
+  `secrets.*`, `credentials`, or `*.key`, rename the file and update the
+  reference before the next package.
+- Issue
+  [#106](https://github.com/rolling-codes/better-skill-creator/issues/106)
+  /
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113):
+  if you generated a skill and have not replaced the `TODO` description,
+  `check` will now fail. Replace the description and the HTML-comment
+  placeholders before you share it.
+- Issue
+  [#103](https://github.com/rolling-codes/better-skill-creator/issues/103)
+  /
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113):
+  if `package` rewrote `SKILL.md` on v3.7.3, compare the archive with your
+  source. Example headings inside fences may have been deleted.
+- Issue
+  [#102](https://github.com/rolling-codes/better-skill-creator/issues/102)
+  /
+  [#113](https://github.com/rolling-codes/better-skill-creator/pull/113):
+  if a review skip was recorded before this release, record it again against
+  the current source or run the review.
+- Pull request
+  [#99](https://github.com/rolling-codes/better-skill-creator/pull/99):
+  re-grade any paired run or transcript you scored on the blind-judging path
+  in this development line. A score from an empty rubric, or from a judge
+  that did not see the skill call or the output files, is not a result.
+- Pull request
+  [#109](https://github.com/rolling-codes/better-skill-creator/pull/109):
+  model notes for Claude Fable 5.2 (`claude-fable-5-2`), including the
+  request patterns that now return 400, are in this release. Use them before
+  you pin a skill to that model.
+
+### Added
+
+- Blind judging for residual assertions and optional pairwise comparison.
+  Identity-bearing evidence is screened before a judge call.
+  Pull request
+  [#99](https://github.com/rolling-codes/better-skill-creator/pull/99).
+- Offline `text_line` checks for one exact UTF-8 line, beside `json_value`
+  and `csv_rows`.
+  Pull request
+  [#99](https://github.com/rolling-codes/better-skill-creator/pull/99).
+- Preflight dispatch counts, per-case reviewed and residual coverage, and
+  `--max-dispatches`.
+  Pull request
+  [#99](https://github.com/rolling-codes/better-skill-creator/pull/99).
+- An offline package-preview workflow builds `skill-creator.skill` on pull
+  requests that touch the packager.
+  Pull request
+  [#101](https://github.com/rolling-codes/better-skill-creator/pull/101).
+
+### Documentation
+
+- Model guidance covers Claude Fable 5.2, released 9 November 2026. The
+  behavior matrix lists what Anthropic documents and what that means for a
+  skill. The model table corrects Haiku 5.5 pricing and adds default effort
+  for each model.
+  Pull request
+  [#109](https://github.com/rolling-codes/better-skill-creator/pull/109).
+- `docs/MODEL_BEHAVIOR.md` records the Fable 5.2 behaviors that can change
+  results between model versions.
+  Pull request
+  [#109](https://github.com/rolling-codes/better-skill-creator/pull/109).
+- `docs/BLIND_JUDGING.md` explains what a blind judge sees and how to read
+  the cost report.
+  Pull request
+  [#99](https://github.com/rolling-codes/better-skill-creator/pull/99).
+
+### Maintenance
+
+- GitHub Actions dependencies were bumped.
+  Pull request
+  [#110](https://github.com/rolling-codes/better-skill-creator/pull/110).
+
+### License
+
+- The repository license is Better Skill Creator License 1.1. It does not
+  include any other license text. A same-product copy is one of these: a
+  release `.skill` or plugin zip, a checkout of this repository, the names
+  Better Skill Creator, better-skill-creator, or skill-creator-local, 40 or
+  more copied words in a row, 20 or more copied source lines in a row, a
+  fork, translation, or other edit, a tree that still shares 70 percent of
+  the lines in `SKILL.md` and in 5 files under `scripts/`, or an installer
+  that extracts those files. A product that fails every test, with new
+  source files and a different name, may be sold.
+- The v3.7.4 release includes this license. `LICENSE` is in the plugin zip
+  and the source archive. `LICENSE.txt` is in `skill-creator-3.7.4.skill`.
+
+## [3.7.3] - 2026-11-06
+
+A skill is a folder of instructions the model may load. Packaging copies that
+folder into a shareable archive. Grading runs one task with the skill and one
+baseline, then checks the saved files. This release clears two stalls in that
+path. Install commands and flags are unchanged.
+
+### Fixed
+
+- The packager skipped secret filenames only when the spelling matched exactly.
+  A trailing space or dot, a leading dot on a key name (`.id_rsa`), an invisible
+  character, or a compatibility letter (`İD_RSA`) still entered the archive.
+  On Windows the system ignores trailing dots and spaces, so the lookalike can
+  be the real secret. Names are folded before the same skip list is applied.
+  `.git.` and `dist.` fold into the excluded directories `.git` and `dist`.
+  A component that folds into `..` is skipped. Ordinary names such as
+  `guide.md` stay. Rename a file only when you meant to ship it and its folded
+  name is now excluded. This repository had no file in that set.
+
+### Documentation
+
+- v3.7.2 added offline grading for paired runs, and the guides people copy
+  from still listed trigger tests and trigger-result comparison. A plan that
+  called `authoring_eval.py` had no command to run. The agent guide and user
+  guide now name `python -m scripts.authoring_eval` from `skills/skill-creator/`:
+  `preflight` checks the plan, `prepare` reserves a run and does not write
+  `eval_metadata.json`, `check` grades reviewed file assertions, and `merge`
+  writes `grading.json`. Pass leftover reviewer grades only when `check` still
+  has some. Keep a reviewer's earlier grade in `reference-grades.json`, because
+  the next merge replaces `grading.json`. That grade's run id and model must
+  match the prepared run. This repository had no saved grade to move.
+  ([#91](https://github.com/rolling-codes/better-skill-creator/issues/91))
+
+### Changed
+
+- The skill's own review record uses a narrow skip after the schema example
+  and the filename filter changed. The previous reports stay in `review.yaml`
+  as history. Other skills that still require a review are unchanged.
+
+## [3.7.2] - 2026-11-05
+
+### Added
+
+- Added offline preflight and grading for paired authoring evaluations
+  (`scripts/authoring_eval.py`). Reviewed JSON and CSV checks grade saved outputs
+  locally; an independent grader covers residual assertions. Each case still needs
+  fresh candidate and baseline runs.
+  ([#89](https://github.com/rolling-codes/better-skill-creator/pull/89))
+
+### Fixed
+
+- Reject saved evaluation rows with zero successful runs, incomplete executions
+  marked as passed, or pass flags that disagree with the recorded trigger threshold.
+- Reject out-of-range metrics, contradictory run counts and rates, incomplete
+  summaries, and reports with conflicting raw and nested result payloads.
+- Require explicit model identities in matrix rows and live baseline preflight.
+  Legacy raw single-pair comparisons retain support for unknown model identities.
+- Declare the Apache-2.0 license in Python package metadata and link bundled
+  release-history pointers to the canonical changelog.
 
 ## [3.7.1] - 2026-10-25
 
@@ -856,7 +1224,8 @@ actually shipping on `main`. The earlier `v1.0.0`–`v1.6.0` tags were cut from 
 earlier packaging of this same project on a since-reinitialized git history, so
 they share no commit ancestor with the current tree even though they carry the
 same project's version numbers — the content history those numbers refer to is
-the set of entries below, plus `skills/skill-creator/CHANGELOG.md`. No functional
+the set of entries below. Releases 1.2.0 and 1.3.0 were written in the skill
+changelog of that earlier packaging and are included here. No functional
 changes over 1.4.0.
 
 ### Changed
@@ -978,6 +1347,59 @@ Repository consistency and linter-signal fixes. No change to skill behaviour.
 - `SKILL.md` is 500 lines, exactly on the progressive-disclosure guidance
   boundary rather than comfortably under it. The README claim of 463 lines was
   stale and has been corrected to the true figure.
+
+---
+
+## [1.3.0] - 2026-07-12
+
+Recorded in the skill changelog of the earlier packaging of this project, when
+the manual Skill Architect checks were being replaced by a compile pipeline.
+Brought into this ledger so that history is not only in the archived repository.
+
+### Added
+
+- `CompilerContext` dataclass — shared mutable state passed through all pipeline
+  stages, carrying `skill_spec`, `diagnostics`, `repairs`, `applied_fixes`,
+  `score`, and `output_path` (`scripts/compiler_context.py`).
+- `RepairProposal` dataclass — a deferred repair closure that separates fix
+  planning from filesystem mutation.
+- `StageRegistry` — executes registered `PipelineStage` implementations in order,
+  with `run_all()` and `run_until()` entry points (`scripts/pipeline.py`).
+- `PipelineStage` protocol — structural interface all stage wrappers satisfy.
+- Seven concrete pipeline stages in `scripts/stages/`: `LintStage`,
+  `SemanticStage`, `DependencyStage`, `RepairStage`, `ApplyRepairsStage`,
+  `ScoreStage`, `PackageStage`.
+- `RepairStage` builds repair proposals without touching disk;
+  `ApplyRepairsStage` is the sole filesystem-writing stage.
+- Five regression tests for the compiler pipeline in `tests/test_pipeline.py`.
+
+### Changed
+
+- `package_skill.py` now orchestrates the pipeline via `CompilerContext` and stage
+  instances rather than direct function calls; all observable behaviour preserved.
+- `.pytest_cache` excluded from packaged `.skill` archives.
+
+### Architecture note
+
+v1.2.0 created skills. v1.3.0 compiles them. The stage and registry model
+separates what work happens from what performs it. Later stages, including
+review, were added on that same registry.
+
+## [1.2.0] - 2026-07-07
+
+Recorded in the skill changelog of the earlier packaging. These are the tools
+that draft a skill from a written intent and score it before packaging.
+
+### Added
+
+- `scripts/spec.py` — pre-generation SkillSpec intent record; writes `spec.yaml`.
+- `scripts/confidence.py` — requirement coverage and ambiguity score.
+- `scripts/semantic_analysis.py` — contradiction, duplicate-section, and
+  inconsistent-terminology checks.
+- `scripts/repair.py` — deterministic auto-fix loop for known lint errors.
+- `scripts/score.py` — architecture scoring rubric (7 dimensions, 0–100 each).
+- `scripts/generate_tests.py` — generates edge-case and malformed-input test scenarios.
+- All six scripts wired into the `package_skill.py` compile pipeline.
 
 ---
 
@@ -1106,7 +1528,12 @@ the full lifecycle of building, testing, and iteratively refining other skills.
   infrastructure; `skill-creator` covers the same quality goals with measurable,
   repeatable benchmarks.
 
-[Unreleased]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.1...HEAD
+[Unreleased]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.6...HEAD
+[3.7.6]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.5...v3.7.6
+[3.7.5]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.4...v3.7.5
+[3.7.4]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.3...v3.7.4
+[3.7.3]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.2...v3.7.3
+[3.7.2]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.1...v3.7.2
 [3.7.1]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.0...v3.7.1
 [3.7.0]: https://github.com/rolling-codes/better-skill-creator/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/rolling-codes/better-skill-creator/compare/v3.5.1...v3.6.0

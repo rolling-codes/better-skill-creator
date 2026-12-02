@@ -11,28 +11,232 @@ import fnmatch
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
+import re
 import stat
+import unicodedata
+from urllib.parse import unquote
 
 EXCLUDED_DIRS = {'.git', '.hg', '.svn', '.venv', 'venv', 'node_modules',
                  '__pycache__', '.pytest_cache', '.pytest-tmp', 'runs', 'dist', '.ssh', '.aws', '.azure', '.gnupg', '.kube'}
+CREDENTIAL_DIRS = {'.ssh', '.aws', '.azure', '.gnupg', '.kube'}
 SECRET_PATTERNS = ('.env', '.env.*', '*.pem', '*.key', 'id_rsa*', 'id_ed25519*',
                    '.npmrc', '.pypirc', '.netrc', 'credentials', 'credentials*.json', 'secrets.*',
                    '*.pfx', '*.p12', '*.jks', '*.keystore', 'id_dsa*', 'id_ecdsa*', '.git-credentials')
 MAX_FILE_BYTES = 20 * 1024 * 1024
 MAX_TREE_BYTES = 100 * 1024 * 1024
+_PROTOCOL_RELATIVE_HOST = re.compile(
+    r'(?=[A-Za-z0-9.-]*[A-Za-z])[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?'
+    r'(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+\.?$'
+)
+_URI_SCHEME = re.compile(r'^[a-z][a-z0-9+.-]*://', re.I)
+
+
+def defensive_path(reference: str) -> str:
+    """Produce a security-only path view; never use this spelling to read files.
+
+    Percent decoding and Unicode folding are repeated to a fixed point. Separator
+    lookalikes and invisible marks cannot disguise parent components. The literal
+    path is checked separately so normalization never authorizes an unsafe read.
+    """
+    text = reference.strip()
+    for _ in range(len(text) + 1):
+        folded = unicodedata.normalize('NFKC', unquote(text))
+        folded = ''.join(ch for ch in folded if unicodedata.category(ch) not in {'Cf', 'Mn'})
+        folded = folded.translate(str.maketrans({'\\': '/', '\u2215': '/', '\u2044': '/', '\u29f8': '/'}))
+        if folded == text:
+            return text
+        text = folded
+    raise ValueError('Reference normalization did not converge')
+
+
+def is_protocol_relative_url(reference: str) -> bool:
+    """True for ``//host/path`` network URLs, not ``///`` roots or ``//../`` escapes.
+
+    Classified on the *literal* spelling: only a reference that starts with ``//``
+    qualifies, so ``\\\\server\\share`` UNC paths and encoded ``/%2f...`` forms
+    (which ``defensive_path`` would fold to ``//``) stay local. The host must look
+    like a DNS name (a letter and at least one dot) once any ``:port`` and
+    ``?query`` / ``#fragment`` are stripped; empty authority, parent segments, and
+    ``//.aws/...`` stay local. Only path segments — not query text — are scanned
+    for ``.`` / ``..``.
+    """
+    raw = reference.strip()
+    if not raw.startswith('//') or raw.startswith('///'):
+        return False
+    view = defensive_path(reference)
+    if not view.startswith('//') or view.startswith('///'):
+        return False
+    authority, _, remainder = view[2:].partition('/')
+    host = authority.split('?', 1)[0].split('#', 1)[0].split(':', 1)[0]
+    if not host:
+        return False
+    path_only = remainder.split('?', 1)[0].split('#', 1)[0]
+    if any(seg in {'.', '..'} for seg in path_only.split('/') if seg):
+        return False
+    return _PROTOCOL_RELATIVE_HOST.fullmatch(host) is not None
+
+
+def is_external_reference(reference: str) -> bool:
+    """True for Markdown anchors, ``scheme://`` URLs, and protocol-relative network URLs.
+
+    The protocol-relative check receives the raw ``reference`` so that a folded
+    UNC or percent-encoded spelling is not misread as a network URL.
+    """
+    view = defensive_path(reference)
+    return view.startswith('#') or bool(_URI_SCHEME.match(view)) or is_protocol_relative_url(reference)
+
+
+def _collapsed_posix_parts(path_text: str) -> tuple[str, ...]:
+    """Drop ``.`` / root markers and resolve ``..`` lexically for exclusion matching."""
+    collapsed: list[str] = []
+    for part in PurePosixPath(path_text).parts:
+        if part in {'.', '/', '//'}:
+            continue
+        if part == '..':
+            if collapsed:
+                collapsed.pop()
+            else:
+                collapsed.append('..')
+            continue
+        collapsed.append(part)
+    return tuple(collapsed)
+
+
+def reference_is_absolute(reference: str) -> bool:
+    """Recognize drive-qualified and rooted paths in the defensive view on any OS."""
+    text = defensive_path(reference)
+    return bool(PureWindowsPath(text).anchor) or PurePosixPath(text).is_absolute()
+
+
+def reference_contained(root: Path, reference: str) -> bool:
+    """Check literal and defensive containment without changing legitimate filenames.
+
+    Absolute paths inside the root remain supported for dependency/eval callers.
+    Cross-platform absolute shapes and normalized parent escapes are rejected.
+    """
+    try:
+        base = root.resolve()
+        for spelling in (reference, defensive_path(reference)):
+            path = Path(spelling)
+            if (PureWindowsPath(spelling).anchor or PurePosixPath(spelling).is_absolute()) and not path.is_absolute():
+                return False
+            (base / path).resolve().relative_to(base)
+        return True
+    except (ValueError, OSError, RuntimeError):
+        return False
+
+
+def _exclusion_key(name: str) -> str:
+    """Fold one path component so secret lookalikes use the same name as the real file."""
+    text = unicodedata.normalize('NFKC', name).casefold()
+    text = ''.join(ch for ch in text if unicodedata.category(ch) not in {'Cf', 'Mn'})
+    text = text.strip()
+    while text.endswith('.') or text.endswith(' '):
+        text = text[:-1].rstrip()
+    return text
+
+
+def matching_secret_pattern(relative: Path) -> str | None:
+    """Return the secret-file pattern that excludes this filename, if any.
+
+    Directory and generated-file exclusions are not secret-name matches.
+    The comparison uses the same folded filename as ``excluded``.
+    """
+    if not relative.parts:
+        return None
+    name = _exclusion_key(relative.name)
+    if not name:
+        return None
+    bare = name[1:] if name.startswith('.') else name
+    for pattern in SECRET_PATTERNS:
+        if fnmatch.fnmatch(name, pattern) or fnmatch.fnmatch(bare, pattern):
+            return pattern
+    return None
+
+
+def secret_exclusion_message(reference: str) -> str | None:
+    """Sentence for a referenced path the secret-name policy will not ship.
+
+    The reference is shown with forward slashes. ``None`` means neither the
+    filename nor any directory component matches a secret-file pattern.
+    Matching uses the defensive view so percent-encoded names, ``?query``, and
+    ``#fragment`` still name the underlying file. ``..`` components are collapsed
+    so ``.aws/../notes.md`` is not treated as a credential-store path.
+    """
+    shown = reference.replace('\\', '/').strip()
+    if not shown or is_external_reference(shown):
+        return None
+    view = defensive_path(shown)
+    path_text = view.split('?', 1)[0].split('#', 1)[0]
+    if not path_text:
+        return None
+    parts = _collapsed_posix_parts(path_text)
+    if not parts:
+        return None
+    for part in parts:
+        key = _exclusion_key(part)
+        if key not in EXCLUDED_DIRS:
+            continue
+        kind = 'a credential store' if key in CREDENTIAL_DIRS else 'an excluded directory'
+        return (
+            f"`{shown}` is excluded from packages because `{part}` is {kind}; "
+            f"move the file outside to ship it."
+        )
+    pattern = matching_secret_pattern(Path(*parts))
+    if pattern is None:
+        return None
+    return (
+        f"`{shown}` is excluded from packages because its name matches "
+        f"the secret-file pattern `{pattern}`; rename it to ship it."
+    )
 
 
 def excluded(relative: Path, *, review=False) -> bool:
     """Return whether a relative source path is excluded; review mode includes evals."""
-    if any(p.lower() in EXCLUDED_DIRS for p in relative.parts):
+    for part in relative.parts:
+        key = _exclusion_key(part)
+        if not key or key in {'.', '..'} or key in EXCLUDED_DIRS:
+            return True
+    if not review and relative.parts and _exclusion_key(relative.parts[0]) == 'evals':
         return True
-    name = relative.name.lower()
+    name = _exclusion_key(relative.name)
     if name in {'.ds_store'} or name.endswith(('.pyc', '.pyo', '.skill')):
         return True
-    if not review and relative.parts[0].lower() == 'evals':
-        return True
-    return any(fnmatch.fnmatch(name, pattern) for pattern in SECRET_PATTERNS)
+    return matching_secret_pattern(relative) is not None
+
+
+def excluded_paths(root: Path, *, review: bool = False) -> list[str]:
+    """List paths the packaging policy skips, without reading file bytes.
+
+    An excluded directory is one entry with a trailing slash and is not walked.
+    Symlinks are not followed. Names keep their on-disk spelling. ``review``
+    matches ``excluded``: the archive omits ``evals/`` unless review mode is set.
+    """
+    root = Path(root)
+    found: list[str] = []
+
+    def visit(directory: Path, relative: Path) -> None:
+        try:
+            entries = list(os.scandir(directory))
+        except OSError:
+            return
+        for entry in sorted(entries, key=lambda item: item.name):
+            rel = relative / entry.name
+            if excluded(rel, review=review):
+                suffix = '/' if entry.is_dir(follow_symlinks=False) else ''
+                found.append(rel.as_posix() + suffix)
+                continue
+            try:
+                if entry.is_symlink():
+                    continue
+                if entry.is_dir(follow_symlinks=False):
+                    visit(directory / entry.name, rel)
+            except OSError:
+                continue
+
+    visit(root, Path())
+    return found
 
 
 @dataclass(frozen=True)

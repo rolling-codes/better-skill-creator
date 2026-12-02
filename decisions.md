@@ -1,6 +1,6 @@
 # Project decisions
 
-Updated 25 October 2026. This record explains decisions behind the v3.7.0 implementation, its CI repair, and the completed documentation. It records rationale and consequences; it does not replace the [user guide](docs/USER_GUIDE.md), [changelog](CHANGELOG.md), or executable validation contracts.
+Updated 13 November 2026. This record explains decisions behind the eval workflow, its CI checks, and the supporting documentation. See the [user guide](docs/USER_GUIDE.md) for usage and the [changelog](CHANGELOG.md) for release history.
 
 ## 1. Keep proposed test labels outside the measured suite
 
@@ -126,7 +126,19 @@ Updated 25 October 2026. This record explains decisions behind the v3.7.0 implem
 
 **Consequence:** Shared maintainer instructions are mirrored. They describe evidence at a known commit, not an evergreen claim that CI passes. They retain the distinction between local files and external publication; completing documentation does not itself authorize a new release or deployment.
 
-## 13. Omit an unmeasured benchmark delta instead of reporting a fabricated zero
+## 13. Keep paid PR smoke an explicit maintainer decision
+
+**Decision.** Allow a write-authorized maintainer to request smoke for an exact commit on an open same-repository PR. Run the four trusted Haiku cases and discovery control from a workflow on `main` with a five-call cap.
+
+**Alternatives.** Run smoke automatically for eligible PRs or rely on the scheduled and release canary alone.
+
+**Reason.** Maintainers can investigate trigger changes before merge when the evidence is worth the cost. Binding the run to a commit preserves traceability, and using trusted workflow code keeps the credential away from PR code.
+
+**Consequence.** Automatic PR checks make zero model calls. Paid smoke requires the protected `pr-smoke` environment and explicit enablement. Release drift reporting compares inputs offline.
+
+**Evidence.** The [manual workflow](.github/workflows/smoke-live.yml), [setup guide](.github/manual-pr-smoke.md), and [offline safety tests](tests/test_smoke_live.py) cover authorization, stale commits, and the call cap.
+
+## 14. Omit an unmeasured benchmark delta instead of reporting a fabricated zero
 
 **Decision:** In `aggregate_benchmark.aggregate_results`, emit a `delta` entry for a metric only when both configurations measured it (`n > 0`); otherwise omit the key.
 
@@ -134,22 +146,94 @@ Updated 25 October 2026. This record explains decisions behind the v3.7.0 implem
 
 **Reason:** The rest of the aggregator is careful to distinguish a real measured zero (`n > 0`, `mean == 0`) from "not measured" (`n == 0`). The delta computation ignored `n`, so a metric measured in neither config — or a single-config run with no baseline — reported a confident `+0.00`/`+0`. That is a made-up default presented as a measurement, the same failure class the not-measured instrumentation exists to prevent.
 
-**Consequence:** `benchmark.json`'s `delta` object now carries only the metrics with a real comparison; the viewer and markdown already fall back to "not measured" / "—" on a missing key, so no consumer change was needed. A genuinely measured, equal metric still reports `+0.00`. This narrows the `delta` schema from always-three-keys to present-only-when-measured.
+**Consequence:** `benchmark.json`'s `delta` object now carries only the metrics with a real comparison. A genuinely measured, equal metric still reports `+0.00`. The markdown report and the viewer summary render a stat with `n == 0` as "—", and a missing time delta does not gain an "s" suffix. This narrows the `delta` schema from always-three-keys to present-only-when-measured.
 
-**Evidence:** `aggregate_benchmark.py` `aggregate_results`, and `test_aggregate_benchmark.py::test_unmeasured_metrics_report_no_fabricated_delta` / `::test_measured_equal_metric_keeps_zero_delta`.
+**Evidence:** `aggregate_benchmark.py` `aggregate_results` and `generate_markdown`, `eval-viewer/viewer.html` `fmtStat`, and `test_aggregate_benchmark.py::test_unmeasured_metrics_report_no_fabricated_delta` / `::test_measured_equal_metric_keeps_zero_delta`.
 
-## 14. Report the uncalled pairing guard rather than wire it silently
+## 15. Run the pairing guard for authoring plans, not for every plain aggregation
 
-**Decision:** Record that `aggregate_benchmark.validate_benchmark_pairing` is defined, tested, and documented in `references/benchmark-methodology.md` but is not invoked by any production path, and leave wiring it to an explicit maintainer decision.
+**Decision:** Keep `validate_benchmark_pairing` on the authoring-plan path. `validate_authoring_plan` calls it, and `generate_benchmark` runs that check when `--authoring-plan` is set. A plain aggregation still does not call the guard.
 
-**Alternative considered:** Call it from `aggregate_benchmark.main()` and fold its errors into the exit code as part of this change.
+**Alternative considered:** Call the guard from every `aggregate_benchmark` invocation and fold its errors into the exit code.
 
-**Reason:** Unlike its wired sibling `compare_eval.validate_comparison`, this guard never runs, so mismatched comparisons are aggregated without the rejection the methodology describes. But the methodology's "still required before live trials" caveats (model recording before the model dimension is a hard error) suggest the guard is deliberately staged, and wiring it changes `aggregate_benchmark`'s output and exit behavior — a CLI contract change that should be a conscious choice, not a drive-by fix.
+**Reason:** Paired authoring already rejects mismatched comparisons before a benchmark is written. Wiring the guard into every plain aggregation would change the CLI's exit behavior for existing benchmark directories that are not authoring plans. That contract change stays a separate decision.
 
-**Consequence:** The gap is visible and carries a concrete fix direction (invoke in `main()`, surface errors/warnings, reflect errors in the exit code). No behavior changed in this pass.
+**Consequence:** Callers who aggregate without an authoring plan still invoke `validate_benchmark_pairing` themselves before trusting a comparison. `references/benchmark-methodology.md` states that split.
 
-**Evidence:** `aggregate_benchmark.py:197` (definition), `references/benchmark-methodology.md` item 3, `test_aggregate_benchmark.py` pairing-guard cases; no caller outside tests.
+**Evidence:** `aggregate_benchmark.py` (`validate_benchmark_pairing`, `validate_authoring_plan`, `generate_benchmark`, `main`) and `references/benchmark-methodology.md` item 3.
 
 ## Maintaining this record
 
 Add a decision when the alternatives change behavior, compatibility, evidence quality, authorization, or maintenance cost. Include the choice, credible alternatives, reason, consequences, and relevant evidence. If a decision changes, mark it superseded and explain the new choice rather than silently rewriting history. Routine formatting and typo edits do not need individual entries.
+
+## Budget paired authoring before dispatch
+
+**Decision.** Count executions and worst-case grading for the optional ceiling. Report a separate projection from reviewed verifier coverage. Use exact UTF-8 line checks for objective text requirements.
+
+**Reason.** The projection can fall short when outputs are missing or unreadable. The worst-case count leaves room to grade residual assertions while keeping both executions. Exact line matching can check structural requirements such as a required heading.
+
+**Evidence.** Offline paired replay fixtures preserve assertion outcomes and benchmark deltas. A fully covered pair projects two execution dispatches and zero grader dispatches. These tests measure dispatch decisions with fixtures.
+
+## A recorded review skip waives the reviewer-agent file check
+
+**Decision.** When `review.yaml` records `activation.required: false` with a reason, `review_gate` no longer requires `agents/*.md` in the skill under review. The reason, source binding, and staleness checks still run. A skip without a reason, a required review, and a malformed record keep the agent check. `review.yaml` is parsed once.
+
+**Alternatives.** Ship copies of the toolkit's reviewer agents in every skill, which adds files no review will use. Waive the check for any `activation.required: false`, which lets a half-written record pass quietly; independent review rejected that.
+
+**Reason.** The agent files are instructions for running a review. With no review there is nothing to run, and recording the skip made a passing skill fail. The review-agent-unwired warning is dropped under a skip for the same reason.
+
+**Evidence.** Regression tests in `skills/skill-creator/tests/test_open_issues.py` cover a valid skip, a skip without a reason, a stale skip, a malformed record, and `scripts.validate` end to end. Reported by @chaser940428-pixel.
+
+## Slash-command skip uses a strict pattern, not component count
+
+**Decision.** In `_iter_referenced_paths`, skip a backtick-quoted absolute path only when it matches `^/[a-z][a-z0-9-]*$`. The previous `len(components) <= 1` guard also skipped `/..` and `/%2e%2e` (single non-empty component after splitting), which are path-traversal attempts, not Claude Code slash commands.
+
+**Alternatives.** Keep the component-count guard and add a separate `..` check before it. That adds a second condition whose interaction is easy to get wrong.
+
+**Reason.** The strict regex makes the intent unambiguous: only paths that look like Claude Code slash commands are permitted. Everything else, including encoded traversal, falls through to the absolute-path and parent-segment checks.
+
+**Evidence.** `test_slash_traversal_not_skipped_as_slash_command` covers `/..` and `/%2e%2e`. Reported in PR #135 review by cursor[bot].
+
+## Protocol-relative URLs are classified on the literal spelling, not the defensive view
+
+**Decision.** `is_protocol_relative_url` qualifies a reference only when the **literal** spelling starts with `//` (and not `///`). The host is then matched against a DNS name (a letter and at least one dot) after stripping any `:port` and `?query` / `#fragment`, and only the path segments — not the query — are scanned for `.` / `..`. `is_external_reference` and the three `_iter_referenced_paths` call sites pass the raw token so the classification sees the literal spelling. `_URI_SCHEME` requires `://` (an authority), so a bare `scheme:` such as `file:secrets.pem` is not treated as external and still runs the secret/containment checks. Do not skip `///etc/passwd`, `//../outside`, `\\server\share` UNC paths, encoded `/%2f...` forms (which `defensive_path` would fold to `//`), IPv4 UNC paths, or `//.aws/...`.
+
+**Alternatives.** Classify on `defensive_path(reference)` (the earlier PR #136/#137 approach). Because `defensive_path` folds `\\`→`/` and decodes `%2f`→`/`, a `\\server\share` UNC path or a `/%2fcdn.example.com/...` escape became `//host/...` and was dropped as a network URL — the exact skip holes Sourcery, Cursor and Bugbot flagged on #137. Matching bare `scheme:` as external likewise dropped `file:` paths before the secret check ran.
+
+**Reason.** A network URL is a *literal* `//host/...` or `scheme://...`; a backslash or percent-encoded form is a filesystem spelling and must stay subject to containment. Classifying on the raw spelling closes the UNC/encoded folding holes while keeping the packaging false-positive fix for genuine `//cdn.example.com/lib.js` CDN URLs, including ones with an explicit port or query.
+
+**Evidence.** `test_protocol_relative_external_links_do_not_block_packaging` (now covers port/query), `test_double_slash_local_paths_are_not_skipped_as_protocol_relative` (now covers UNC + encoded DNS hosts), `test_bare_scheme_reference_still_runs_the_secret_name_check`, and `test_external_reference_classifier_does_not_reopen_containment_holes`. Reported in PR #136 and #137 reviews.
+
+## secret_exclusion_message matches the defensive view and excluded directories
+
+**Decision.** Match secret names and excluded directories on the defensive path after stripping `?query` and `#fragment`, including the final component so `.aws` itself is reported. Collapse `.` / `..` before the directory check so `.aws/../notes.md` is not a credential-store hit. Describe credential dirs (`.aws`, `.ssh`, `.azure`, `.gnupg`, `.kube`) as credential stores and other `EXCLUDED_DIRS` entries as excluded directories. Keep treating `#` / `?` suffixes as URL punctuation even on backtick spellings, so `credentials#setup` still names `credentials`.
+
+**Alternatives.** Match the raw spelling and only parent components; skip every `//` prefix. That missed encoded names, query strings, and directory-only references, and it also skipped `//.aws/credentials`.
+
+**Reason.** Authors need the same check-time error packaging already applies via `excluded()`, without blocking a path that lexically mentions `.aws` only as a `..` hop.
+
+**Evidence.** `test_secret_filename_with_fragment_is_still_blocked`, `test_credential_store_directory_reference_is_blocked`, and `test_parent_escape_out_of_excluded_directory_is_not_a_secret_name`. Reported in PR #136 reviews.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3654cb466f4af10187e6fb970cdb340082294ca19dabbf06e9b244bca8288701 -->
+
+## A self-recorded skip cannot waive release review
+
+**Decision.** Development accepts a recorded, source-bound activation skip. Release validation and packaging require a passing review. A behavioral waiver would require grading provenance tied to the skill manifest and verified independently of the author; no trusted verifier is configured.
+
+**Reason.** A scaffolding-only skill scored 87/100 because scoring is structural. A minimum word count would also penalize legitimately terse skills. The existing evidence checks compare the skill manifest digest and check transcript metadata, PASS rows, and summary consistency. They do not authenticate the evidence or establish that a grader ran.
+
+**Consequence.** Narrow edits can still record a bound skip for development. A release needs a current passing review record. The maintainer must still verify reviewer reports. Editing the toolkit's own reviewed source invalidates its shipped review record until a fresh review is recorded.
+
+**Evidence.** `review_gate._check_behavior_evidence`, `review_gate.analyze(release=…)`, `validate.validate(release=…)`, and the release gate regression tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+## Transcript markers, evidence paths, and the pre-release script
+
+**Decision.** A text transcript is complete only for a `$` prompt, a decorated POSIX prompt (`user@host:~$`), or a PowerShell prompt (`PS C:\...>`), each with a command after it, or a code fence at the start of a line. JSONL is complete only with agent or tool activity and a terminal event. Behavioral evidence must stay inside the skill, be a regular file, and be at most 20 MiB. `grade_behavior` digests the skill before the judge runs and writes no evidence if that digest changes. `PackageStage` archives the snapshot taken at the start of `ReviewStage`. `validate_all.sh` passes `--release` when the target is the toolkit or already has `review.yaml`.
+
+**Reason.** Speaker labels, a blockquote, inline backticks, and a lone `{"type":"result"}` let fabricated transcripts keep PASS rows. An absolute evidence path was read with no size cap. The digest was computed after judging. A direct pipeline caller could change files between review and packaging. `validate_all.sh` is also the CI check for `examples/release-notes`, which has no review record, so `--release` cannot be unconditional.
+
+**Evidence.** `test_superficial_text_markers_are_incomplete`, `test_decorated_shell_prompts_count_as_activity`, `test_result_only_jsonl_is_incomplete`, `test_evidence_path_must_stay_inside_the_skill`, `test_skill_change_during_grading_writes_no_evidence`, `test_package_stage_keeps_the_reviewed_bytes`, and `test_validate_all_release_rejects_a_bound_skip`.

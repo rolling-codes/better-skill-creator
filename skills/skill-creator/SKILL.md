@@ -144,7 +144,7 @@ During the design interview, ask: "What model will this skill primarily run on?"
 
 **Fallback when `target_model` is absent:** treat as `sonnet`. Do not ask again if the user already said "any" or "doesn't matter."
 
-**When spawning the grader:** include `target_model: <value>` in the grader subagent's spawn prompt so it grades to the right tier's standard.
+**When judging:** Use the same task rubric for both runs. Keep the executor tier and condition private.
 
 ### Skill Writing Guide
 
@@ -273,7 +273,15 @@ Put results in `<skill-name>-workspace/` as a sibling to the skill directory, or
 
 ### Step 1: Spawn all runs (with-skill AND baseline) in the same turn
 
-For each test case, spawn two subagents in the same turn — one with the skill, one without. Don't spawn with-skill first and come back for baselines later.
+For an existing skill, snapshot the baseline before preflight. Before spawning, use `scripts/authoring_eval.py` to check the suite, fixtures, and baseline. Pass `--max-dispatches` if the user gave a dispatch ceiling. Save `authoring-plan.json` and report execution and worst-case grading dispatches. The projected grading count applies only to the current rubric and assumes reviewed checks have usable outputs. Verify model availability and resolve preflight errors before spawning.
+
+For each test case and selected model, spawn a candidate and baseline in the same turn with identical prompts, fixtures, and model. For a multi-model run, use a separate iteration directory under a distinct model workspace for each model and aggregate each separately. Don't spawn with-skill first and come back for baselines later.
+
+Before each dispatch, use `scripts.authoring_eval prepare` to reserve a fresh
+run directory and record the execution model and unique run ID. If either
+execution fails or is interrupted, stop before grading the pair. If the user
+elects to retry, run both sides in fresh directories and grade only after both
+executions finish successfully.
 
 **With-skill run:**
 
@@ -282,14 +290,14 @@ Execute this task:
 - Skill path: <path-to-skill>
 - Task: <eval prompt>
 - Input files: <eval files if any, or "none">
-- Save outputs to: <workspace>/iteration-<N>/eval-<ID>/with_skill/outputs/
+- Save outputs to: <workspace>/iteration-<N>/eval-<ID>/with_skill/run-1/outputs/
 - Outputs to save: <what the user cares about — e.g., "the .docx file", "the final CSV">
-- target_model: <value from skill's metadata.target_model, or "sonnet" if absent>
+- target_model: <model selected for this pair; default to skill metadata.target_model or sonnet>
 ```
 
 **Baseline run** (same prompt, baseline depends on context):
-- **Creating a new skill**: no skill at all. Same prompt, no skill path, save to `without_skill/outputs/`.
-- **Improving an existing skill**: the old version. Snapshot it first (`cp -r <skill-path> <workspace>/skill-snapshot/`), then point the baseline at the snapshot. Save to `old_skill/outputs/`.
+- **Creating a new skill**: no skill at all. Same prompt, no skill path, save to `without_skill/run-1/outputs/`.
+- **Improving an existing skill**: the old version. Snapshot it first (`cp -r <skill-path> <workspace>/skill-snapshot/`), then point the baseline at the snapshot. Save to `old_skill/run-1/outputs/`.
 
 Write an `eval_metadata.json` for each test case. Give each eval a descriptive name — not just "eval-0":
 
@@ -297,14 +305,14 @@ Write an `eval_metadata.json` for each test case. Give each eval a descriptive n
 {
   "eval_id": 0,
   "eval_name": "descriptive-name-here",
-  "prompt": "The user's task prompt",
+  "prompt": "Original task as executed",
   "assertions": []
 }
 ```
 
 ### Step 2: While runs are in progress, draft assertions
 
-Draft quantitative assertions for each test case and explain them to the user. Good assertions are objectively verifiable; subjective dimensions (writing style, design quality) are better evaluated qualitatively. Update `eval_metadata.json` and `evals/evals.json` with the assertions.
+Draft quantitative assertions for each test case and explain them to the user. Good assertions are objectively verifiable. Evaluate subjective dimensions such as writing style and design quality qualitatively. Update `eval_metadata.json` and `evals/evals.json` with the assertions. Before grading, refresh preflight with the same case IDs, models, baseline, and any dispatch ceiling. Report the finalized projection and which assertions still need a grader.
 
 ### Step 3: As runs complete, capture timing data
 
@@ -318,17 +326,19 @@ Each task notification includes `total_tokens` and `duration_ms`. Save immediate
 
 Once all runs are done:
 
-1. **Grade each run** — spawn a grader subagent reading `agents/grader.md`. Save to `grading.json`. The `expectations` array must use fields `text`, `passed`, and `evidence` (the viewer requires these exact names). Use scripts for programmatic assertions — faster and reusable. When you have a saved transcript instead of live subagent runs, grade a skill's `tests/expected_behavior.yaml` behavior assertions by running, from the skill-creator directory, `python -m scripts.skill_test <skill> --grade-only --grade-transcript <transcript>` — `--grade-only` skips the live trigger/baseline loop and grades the transcript with a single grader model call. The report defaults to `<transcript-filename>.grading.json` beside the transcript (so runs sharing a directory don't overwrite each other); pass `--grade-output` with a path ending in `grading.json` inside the run directory when step 2 or the viewer must read it — they only read a file named exactly `grading.json`. This grades *behavior* ("did the skill do the task correctly?"), separate from the trigger tests in `should_trigger.yaml` / `should_not_trigger.yaml` ("should the skill activate?").
+1. **Grade each paired run.** Finalize a nonempty rubric and rerun preflight. Copy the task, assertions, and reviewed verifiers into `eval_metadata.json` and run the offline check on both completed runs. Use the blind judge in `scripts/authoring_eval.py` for residual assertions, with both producer names as local screening terms and the same judge settings. Merge locally and resolve human-review rows before benchmarking. See [paired grading commands](references/schemas.md#paired-authoring-eval-preflight-and-offline-grading).
 
-2. **Aggregate into benchmark** — from the skill-creator directory:
+2. **Grade one saved transcript.** From the toolkit directory, run `python -m scripts.skill_test <skill> --grade-only --grade-transcript <transcript>`. Use `--grade-output` to choose the report path. This is separate from the paired check above.
+
+3. **Aggregate into benchmark** — rerun preflight with the finalized assertions and save the updated plan, then aggregate from the skill-creator directory:
    ```bash
-   python -m scripts.aggregate_benchmark <workspace>/iteration-N --skill-name <name>
+   python -m scripts.aggregate_benchmark <workspace>/iteration-N --skill-name <name> --authoring-plan <path>/authoring-plan.json --model <execution-model>
    ```
-   Put each `with_skill` version before its baseline. See `references/schemas.md` for the benchmark.json schema.
+   Run this once per model. The command rejects incomplete pairs or mismatched models and rubrics. See `references/schemas.md` for the benchmark.json schema.
 
-3. **Do an analyst pass** — surface patterns the aggregate stats hide. See `agents/analyzer.md` for what to look for: non-discriminating assertions (always pass in both configs), high-variance evals (possibly flaky), time/token tradeoffs.
+4. **Do an analyst pass** — surface patterns the aggregate stats hide. See `agents/analyzer.md` for what to look for: non-discriminating assertions (always pass in both configs), high-variance evals (possibly flaky), time/token tradeoffs.
 
-4. **Launch the viewer:**
+5. **Launch the viewer:**
    ```bash
    nohup python <skill-creator-path>/eval-viewer/generate_review.py \
      <workspace>/iteration-N \
@@ -340,7 +350,7 @@ Once all runs are done:
    For iteration 2+, add `--previous-workspace <workspace>/iteration-<N-1>`.
    In headless environments, use `--static <output_path>` for a standalone HTML file.
 
-5. Tell the user: "I've opened the results in your browser — 'Outputs' tab for per-case feedback, 'Benchmark' for the quantitative comparison. Let me know when you're done."
+6. Tell the user: "I've opened the results in your browser — 'Outputs' tab for per-case feedback, 'Benchmark' for the quantitative comparison. Let me know when you're done."
 
 ### Step 5: Read the feedback
 
@@ -385,9 +395,9 @@ Keep going until:
 
 ## Advanced: Blind comparison
 
-For situations where you want a more rigorous comparison between two versions of a skill (e.g., the user asks "is the new version actually better?"), there's a blind comparison system. Read `agents/comparator.md` and `agents/analyzer.md` for the details. The basic idea is: give two outputs to an independent agent without telling it which is which, and let it judge quality. Then analyze why the winner won.
+When a pairwise verdict would add evidence, use the blind compare command in scripts/authoring_eval.py. It randomizes A/B order and saves the mapping locally. Use --swap-audit for an explicitly budgeted second judgment in reverse order. Skip pairwise calls when rubric grades already answer the question.
 
-This is optional, requires subagents, and most users won't need it. The human review loop is usually sufficient.
+This is optional. The human review loop is usually sufficient.
 
 ---
 
@@ -431,6 +441,8 @@ The core loop is the same everywhere, but Claude.ai has no subagents and Cowork 
 - `scripts/quick_validate.py` (structural gate), `scripts/validate.py` (unified structural + lint + static-analysis gate; `--commit` is the pre-commit subset), and `scripts/validate_all.sh` (shell runner for all checks) — validate a skill before shipping.
 - `scripts/run_eval.py` runs trigger/behavior evals, `scripts/generate_report.py` renders the report, and `scripts/skill_test.py` grades behavior transcripts.
 - `scripts/compare_eval.py` compares candidate and baseline eval results with oriented deltas; `scripts/aggregate_benchmark.py` aggregates cross-model benchmark metrics.
+- scripts/blind_judging.py builds text evidence for isolated judges.
+- scripts/authoring_eval.py validates planned paired runs and combines reviewed offline checks with independent grades. See `references/schemas.md` for commands and verifier fields.
 - `scripts/dependency_graph.py` builds the script dependency map (see `references/dependency-graph.md`); `scripts/migrate_skill.py` and `scripts/migrations/` migrate older skills to the current schema.
 - `scripts/doc_sync.py` verifies documented commands, options, and links against parser AST; `scripts/claims_check.py` checks behavioral claim registrations; `scripts/source_rules.py` enforces AST encoding and error-handling rules.
 - `scripts/generate_tests.py` generates candidate trigger test sets; `assets/eval_review.html` provides the interactive review template.

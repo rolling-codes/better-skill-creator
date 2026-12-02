@@ -157,6 +157,17 @@ def test_skill_test_by_path_imports_stdlib_types():
     assert result.returncode == 2
 
 
+def _offline_env():
+    """Drop live Claude launchers so validate_all stays on the offline checks."""
+    names = ("claude", "claude.exe", "claude.cmd", "claude.bat")
+    env = os.environ.copy()
+    env["PATH"] = os.pathsep.join(
+        entry for entry in env.get("PATH", "").split(os.pathsep)
+        if entry and not any((Path(entry) / name).exists() for name in names)
+    )
+    return env
+
+
 def test_validate_all_sh_is_executable_and_checks_other_skills():
     script = SKILL / "scripts" / "validate_all.sh"
     listed = subprocess.check_output(
@@ -164,22 +175,33 @@ def test_validate_all_sh_is_executable_and_checks_other_skills():
         cwd=ROOT, text=True,
     )
     assert listed.startswith("100755"), listed
-    env = os.environ.copy()
-    # shutil.which is PATHEXT-aware: on Windows `claude` resolves to claude.exe,
-    # which a bare `(Path(entry) / "claude").exists()` check would miss, leaving
-    # the real CLI on PATH so validate_all.sh runs a live eval instead of skipping.
-    env["PATH"] = os.pathsep.join(
-        entry for entry in env.get("PATH", "").split(os.pathsep)
-        if entry and not shutil.which("claude", path=entry)
-    )
     result = subprocess.run(
         [BASH, str(script), str(ROOT / "examples" / "release-notes")],
-        cwd=ROOT, capture_output=True, text=True, env=env,
+        cwd=ROOT, capture_output=True, text=True, env=_offline_env(),
     )
     output = result.stdout + result.stderr
     assert "No module named" not in output
     assert "Skill is valid" in result.stdout
     assert result.returncode == 0, output
+
+
+def test_validate_all_release_rejects_a_bound_skip(tmp_path):
+    from scripts.file_policy import source_manifest
+    from scripts.review import ReviewRecord
+
+    root = tmp_path / "release-notes"
+    shutil.copytree(ROOT / "examples" / "release-notes", root)
+    ReviewRecord(
+        source_manifest=source_manifest(root),
+        activation_required=False,
+        activation_reason="Docs only.",
+    ).write(root)
+    result = subprocess.run(
+        [BASH, str(SKILL / "scripts" / "validate_all.sh"), str(root)],
+        cwd=ROOT, capture_output=True, text=True, env=_offline_env(),
+    )
+    assert result.returncode != 0
+    assert "review-evidence-missing" in result.stdout
 
 
 def test_release_notes_example_grants_read_only_git_inspection():

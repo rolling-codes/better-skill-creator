@@ -13,6 +13,7 @@ from scripts.aggregate_benchmark import (
     aggregate_results,
     validate_benchmark_pairing,
     generate_benchmark,
+    generate_markdown,
 )
 
 
@@ -292,6 +293,39 @@ def test_unmeasured_metrics_report_no_fabricated_delta():
     assert delta["pass_rate"] == "+0.50"   # measured in both -> real delta kept
     assert "time_seconds" not in delta      # unmeasured -> omitted, not "+0.0"
     assert "tokens" not in delta
+    markdown = generate_markdown({
+        "metadata": {"skill_name": "demo", "executor_model": "test", "timestamp": "t",
+                     "evals_run": [1], "runs_per_configuration": 1},
+        "run_summary": aggregate_results(results),
+        "notes": [],
+    })
+    assert "| Time | — | — | — |" in markdown
+    assert "| Tokens | — | — | — |" in markdown
+    assert "0.0s" not in markdown
+    assert "—s" not in markdown
+
+
+def test_schema_summary_without_n_still_renders_the_mean():
+    """The published benchmark example has mean and stddev and no n. That is a
+    measured summary, not the explicit n == 0 unmeasured case."""
+    summary = {
+        "with_skill": {"pass_rate": {"mean": 0.85, "stddev": 0.05},
+                       "time_seconds": {"mean": 45.0, "stddev": 12.0},
+                       "tokens": {"mean": 3800, "stddev": 400}},
+        "without_skill": {"pass_rate": {"mean": 0.35, "stddev": 0.08},
+                          "time_seconds": {"mean": 32.0, "stddev": 8.0},
+                          "tokens": {"mean": 2100, "stddev": 300}},
+        "delta": {"pass_rate": "+0.50", "time_seconds": "+13.0", "tokens": "+1700"},
+    }
+    markdown = generate_markdown({
+        "metadata": {"skill_name": "demo", "executor_model": "test", "timestamp": "t",
+                     "evals_run": [1], "runs_per_configuration": 1},
+        "run_summary": summary,
+        "notes": [],
+    })
+    assert "| Pass Rate | 85% ± 5% | 35% ± 8% | +0.50 |" in markdown
+    assert "| Time | 45.0s ± 12.0s | 32.0s ± 8.0s | +13.0s |" in markdown
+    assert "| Tokens | 3800 ± 400 | 2100 ± 300 | +1700 |" in markdown
 
 
 def test_measured_equal_metric_keeps_zero_delta():

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Better Skill Creator: check your setup, try an example, and package a skill."""
+"""Better Skill Creator - build, test, and package Claude Code skills.
+
+Run 'python bsc.py <command> --help' for details on each command.
+Typical order: doctor -> new -> check -> eval -> package"""
 from __future__ import annotations
 import argparse
 import contextlib
@@ -18,7 +21,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parent
 TOOLKIT = ROOT / 'skills' / 'skill-creator'
-VERSION = '3.7.1'
+VERSION = '3.7.6'
 sys.path.insert(0, str(TOOLKIT))
 
 
@@ -222,18 +225,40 @@ def _install_hooks(result):
     return 0
 
 
+_CMD_HELP = {
+    'doctor':  'Check that your environment is ready (Python, Claude Code, billing)',
+    'new':     'Scaffold a new skill from an example template',
+    'check':   'Validate a skill folder: structure, lint, and review',
+    'eval':    'Test whether the skill loads at the right time (and optionally how well it performs)',
+    'package': 'Bundle the skill into a .skill file for sharing or upload',
+    'compare': 'Compare two eval result files to see if a change improved the skill',
+    'hooks':   'Install a pre-commit check that runs validation before each commit',
+}
+_CMD_DESC = {
+    'doctor':  'Runs five checks: Python version, PyYAML, Claude Code, plugin manifests, and billing reminder. Fix any failures before running eval --live.',
+    'new':     'Copies the release-notes example into a new skill folder with the name you provide. Edit the scaffolded SKILL.md, then run check.',
+    'check':   'Runs structure validation, lint, static analysis, and (if applicable) the independent review gate. Fix any "failed" items before packaging.',
+    'eval':    'Without --live: estimates cost and shows the test cases. With --live: sends real Claude calls and reports how often the skill loads on each test prompt.',
+    'package': 'Validates the skill one final time and writes a .skill zip that Claude Code can install.',
+    'compare': 'Loads two eval result JSON files and reports which queries changed, the aggregate delta, and whether the candidate is better or worse.',
+    'hooks':   'Writes scripts/hooks/pre-commit into the .git/hooks directory of the current repository.',
+}
+
+
 def build_parser():
     parser=Parser(description=__doc__)
     parser.add_argument('--version',action='version',version=VERSION)
     sub=parser.add_subparsers(dest='command',required=True,parser_class=Parser)
     for name in ('doctor','new','check','eval','package','compare','hooks'):
-        p=sub.add_parser(name)
-        p.add_argument('--runs-dir',type=Path,default=Path('runs'),help='Report directory relative to your current directory')
+        p=sub.add_parser(name,help=_CMD_HELP[name],description=_CMD_DESC[name])
+        p.add_argument('--runs-dir',type=Path,default=Path('runs'),help='Directory where run reports are saved (default: runs/)')
         if name=='new':
-            p.add_argument('name');p.add_argument('--example',choices=['release-notes'],required=True)
-            p.add_argument('--output',type=Path,default=Path('.'),help='Parent directory for the new skill')
+            p.add_argument('name',metavar='SKILL_NAME',help='Name for the new skill folder')
+            p.add_argument('--example',choices=['release-notes'],default='release-notes',
+                           help='Example template to copy (default: release-notes)')
+            p.add_argument('--output',type=Path,default=Path('.'),help='Parent directory for the new skill (default: current directory)')
         elif name not in ('doctor','compare','hooks'):
-            p.add_argument('path',type=Path)
+            p.add_argument('path',type=Path,metavar='SKILL_PATH',help='Path to the skill folder')
         if name=='compare':
             p.add_argument('--candidate',type=Path,required=True,
                            help='Eval result JSON from the candidate run (skill under test)')
@@ -246,17 +271,37 @@ def build_parser():
             p.add_argument('--strict',action='store_true',
                            help='Validate without Claude Code extensions (upload/API-compat); rejects the model: key')
         if name=='package':
-            p.add_argument('--output',type=Path,default=Path('dist'))
+            p.add_argument('--output',type=Path,default=Path('dist'),
+                           help='Directory to write the .skill archive (default: dist/)')
         if name=='eval':
-            p.add_argument('--live',action='store_true');p.add_argument('--model')
+            p.add_argument('--live',action='store_true',
+                           help='Send real Claude API calls; without this flag the command previews cost and skips model calls')
+            p.add_argument('--model',help='Claude model for this run, e.g. haiku, sonnet, opus')
             p.add_argument('--models',help='Comma-separated models to run the trigger eval on, e.g. haiku,sonnet,opus')
-            p.add_argument('--workers',type=int,default=1);p.add_argument('--runs',type=int,default=1)
-            p.add_argument('--retries',type=int,default=0);p.add_argument('--timeout',type=float,default=60)
-            p.add_argument('--max-calls',type=int,default=20);p.add_argument('--threshold',type=float,default=0.5)
-            p.add_argument('--save-transcripts',action='store_true')
-            p.add_argument('--grade-transcript',type=Path);p.add_argument('--outputs-dir',type=Path)
-            p.add_argument('--grade-timeout',type=float,default=600,help='Timeout in seconds for the grading call (default 600)')
-            p.add_argument('--baseline',type=Path,help='Prior eval result JSON to compare candidate results against')
+            p.add_argument('--workers',type=int,default=1,
+                           help='Parallel Claude calls per test case (default: 1)')
+            p.add_argument('--runs',type=int,default=1,
+                           help='Times to run each test case; more runs = more reliable results at higher cost (default: 1)')
+            p.add_argument('--retries',type=int,default=0,
+                           help='Extra retry attempts for a failed call before marking it failed (default: 0)')
+            p.add_argument('--timeout',type=float,default=60,
+                           help='Seconds to wait for each Claude call (default: 60)')
+            p.add_argument('--max-calls',type=int,default=20,
+                           help='Hard cap on total Claude API calls for this run; prevents runaway cost (default: 20)')
+            p.add_argument('--threshold',type=float,default=0.5,
+                           help='Fraction of runs that must trigger for a test case to pass, 0-1 (default: 0.5)')
+            p.add_argument('--save-transcripts',action='store_true',
+                           help='Write full Claude transcripts to files in the run directory')
+            p.add_argument('--grade-transcript',type=Path,
+                           help='Score a saved transcript against expected behavior instead of making new calls')
+            p.add_argument('--outputs-dir',type=Path,
+                           help='Directory of output files to grade (use with --grade-transcript)')
+            p.add_argument('--behavior-case',
+                           help='Exact prompt of the expected_behavior.yaml case to grade; required when the file has multiple cases')
+            p.add_argument('--grade-timeout',type=float,default=600,
+                           help='Timeout in seconds for the grading call (default: 600)')
+            p.add_argument('--baseline',type=Path,
+                           help='Prior eval result JSON to compare candidate results against')
     return parser
 
 
@@ -267,7 +312,7 @@ def write_report(run, result):
     if result.get('sample_size_caution'):
         lines += [f'> **Caution:** {result["sample_size_caution"]}', '']
     for row in result.get('checks',[]):
-        lines.append(f'- **{row["check"]} — {row["status"]}:** {row.get("message", "")}')
+        lines.append(f'- **{row["check"]} -{row["status"]}:** {row.get("message", "")}')
         if row.get('status')=='failed' and row.get('remedy'):
             lines.append('  '+row['remedy'])
         for f in row.get('findings',[]):
@@ -284,6 +329,12 @@ def write_report(run, result):
         lines += ['', '## Baseline comparison', '']
         if cmp_data.get('report'):
             lines += [cmp_data['report']]
+    if 'excluded_files' in result:
+        lines += ['', '## Files excluded by packaging policy', '']
+        if result['excluded_files']:
+            lines += [f'- `{name}`' for name in result['excluded_files']]
+        else:
+            lines.append('None.')
     if result.get('artifact'):
         lines+=['','Artifact: '+result['artifact']]
     if result.get('repairs'):
@@ -357,12 +408,15 @@ def main(argv=None):
                 code=compare_code
             else:
                 target=args.path.resolve()
-                source_files={}
-                if args.command=='package':
-                    from scripts.file_policy import snapshot
-                    source_files=snapshot(target,review=True)
                 if not (target/'SKILL.md').is_file():
                     raise InputError('Target must be a skill directory containing SKILL.md.')
+                source_files={}
+                if args.command=='package':
+                    from scripts.file_policy import excluded_paths, snapshot
+                    source_files=snapshot(target,review=True)
+                    if 'SKILL.md' not in source_files:
+                        raise InputError('Target must be a skill directory containing SKILL.md.')
+                    result['excluded_files']=excluded_paths(target)
                 result['target']=str(target)
                 result['source_sha256']=hashlib.sha256(source_files['SKILL.md'].data if args.command=='package' else (target/'SKILL.md').read_bytes()).hexdigest()
                 if args.command=='check':
@@ -403,7 +457,10 @@ def main(argv=None):
                     from scripts.tests_loader import load_trigger_suite
                     from scripts.run_eval import run_eval,validate_options,sample_size_caution
                     from scripts.claude_process import model_args
+                    from scripts.skill_ir import Skill as _Skill
                     cases=load_trigger_suite(target/'tests')
+                    _skill=_Skill.from_path(target)
+                    skill_name=_skill.name or target.name
                     validate_options(args.workers,args.timeout,args.runs,args.threshold,args.retries)
                     if args.models and args.model:
                         raise InputError('Use --model or --models, not both.')
@@ -422,7 +479,7 @@ def main(argv=None):
                             raise InputError(f'--baseline file not found: {base_path}')
                         from scripts.compare_eval import validate_baseline
                         try:
-                            baseline_models = validate_baseline(base_path, models, skill_name=target.name, cases=cases,
+                            baseline_models = validate_baseline(base_path, models, skill_name=skill_name, cases=cases,
                                                                 trigger_threshold=args.threshold)
                         except Exception as exc:
                             raise InputError(f'Invalid baseline file: {exc}') from exc
@@ -446,8 +503,7 @@ def main(argv=None):
                             result['checks'].append({'check':'baseline input','status':'passed','message':f'Baseline result valid for comparison: {base_path.name}'})
                         result['next_action']='No model calls made. Verify account allowance and paid-overage settings, then add --live if you want to run these checks.'
                     else:
-                        from scripts.skill_ir import Skill as _Skill
-                        skill_desc=_Skill.from_path(target).description or ''
+                        skill_desc=_skill.description or ''
                         from scripts.call_budget import CallBudget
                         budget=CallBudget(args.max_calls)
                         by_model={}
@@ -456,7 +512,7 @@ def main(argv=None):
                             if args.save_transcripts:
                                 safe_m=re.sub(r'[<>:"/\\|?*]','-',m or 'default')
                                 tdir=run/'transcripts'/safe_m if len(models)>1 else run/'transcripts'
-                            by_model[m or 'default']=run_eval(cases,target.name,skill_desc,args.workers,args.timeout,args.runs,args.threshold,m,
+                            by_model[m or 'default']=run_eval(cases,skill_name,skill_desc,args.workers,args.timeout,args.runs,args.threshold,m,
                                       max_retries=args.retries,max_calls=args.max_calls,transcript_dir=tdir,budget=budget)
                         if len(models)==1:
                             result['trigger']=next(iter(by_model.values()))
@@ -466,7 +522,7 @@ def main(argv=None):
                         code=1 if any(x['infrastructure_failed'] for x in summaries) else 2 if any(x['failed'] for x in summaries) else 0
                         if args.grade_transcript and code!=1:
                             from scripts.skill_test import grade_behavior
-                            grade_code=grade_behavior(target,args.grade_transcript,args.outputs_dir,run/'grading.json',timeout=args.grade_timeout,model=models[0],budget=budget)
+                            grade_code=grade_behavior(target,args.grade_transcript,args.outputs_dir,run/'grading.json',behavior_case=args.behavior_case,timeout=args.grade_timeout,model=models[0],budget=budget)
                             result['behavior_status']={0:'passed',1:'incomplete',2:'failed'}[grade_code]
                             code=1 if 1 in (code,grade_code) else max(code,grade_code)
                         if baseline_models is not None:
@@ -488,9 +544,19 @@ def main(argv=None):
                             if compare_code!=0:
                                 code=1
                         result['call_budget']=budget.report()
+                        result['attempt_usage']=budget.usage_report()
                         result['next_action']='Inspect trigger, behavior, and baseline comparison results separately.' if args.baseline else 'Inspect trigger and behavior results separately. Resolve incomplete runs before tuning descriptions.'
             if any(r['status']=='failed' for r in result['checks']) and code==0:
                 code=2
+    except InputError as exc:
+        code=1
+        result['error']=str(exc)
+        detail=str(exc).strip()
+        if detail and detail[-1] not in '.!?':
+            detail += '.'
+        if detail:
+            detail += ' '
+        result['next_action']=f'InputError: {detail}Correct this issue and retry.'
     except Exception as exc:
         code=1;result['error']=str(exc);result['next_action']=_failure_next_action(exc)
     if code:

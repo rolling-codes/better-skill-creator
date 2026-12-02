@@ -1,13 +1,13 @@
 {
   "name": "skill-creator",
-  "version": "3.7.1",
+  "version": "3.7.6",
   "description": "Fork of Anthropic's skill-creator (upstream: anthropics/anthropic-quickstarts). Creates, tests, and iteratively improves Claude Code skills via eval loops, benchmarking, blind A/B agents, and description optimization. Audited fork: orphaned references wired in, environments split to references/, trigger tests expanded (10 pos/9 neg), --grade-transcript mode added.",
   "author": {
     "name": "RollingCodes",
     "url": "https://github.com/rolling-codes"
   },
   "repository": "https://github.com/rolling-codes/better-skill-creator",
-  "license": "Apache-2.0",
+  "license": "LicenseRef-BSC-No-Resale-1.0",
   "keywords": [
     "meta-skill",
     "skill-builder",

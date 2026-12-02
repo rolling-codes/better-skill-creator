@@ -1,6 +1,6 @@
 # What's new in Better Skill Creator
 
-Updated 25 October 2026. This document summarizes the **published v3.7.0 release**, including PR #78 and the release-organization work in PR #79. It is a feature overview, not a substitute for the [changelog](../CHANGELOG.md), which records version history; the [user guide](USER_GUIDE.md) explains the entire toolkit.
+Release metadata on this branch is **v3.7.6** (2 December 2026). The published tag remains **v3.7.5** until v3.7.6 is tagged. The breakdown is in the [changelog](../CHANGELOG.md). This page remains the feature overview for the **published v3.7.0 release**, including PR #78 and the release-organization work in PR #79. It is not a substitute for the changelog; the [user guide](USER_GUIDE.md) explains the entire toolkit.
 
 ## Reviewable near-miss test cases
 

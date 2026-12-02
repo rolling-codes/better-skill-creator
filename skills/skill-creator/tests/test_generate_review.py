@@ -107,6 +107,12 @@ def test_viewer_html_escapes_quotes_and_benchmark_values():
     # implicit, so escape defensively in case the field ever carries a string).
     assert "escapeHtml(metadata.runs_per_configuration" in html
     assert "escapeHtml(run.run_number)" in html
+    assert "escapeHtml(delta.pass_rate)" in html or "fmtDelta(delta.pass_rate)" in html
+    assert "escapeHtml(r.passed == null ? \"—\" : r.passed)" in html
+    assert "escapeHtml(r.errors == null ? \"—\" : r.errors)" in html
+    assert "escapeHtml(summary.passed == null ? \"—\" : summary.passed)" in html
     # The old unescaped insertions are gone.
     assert '"<td>" + configLabel + "</td>"' not in html
+    assert '"<td>" + run.run_number' not in html
     assert '+= (metadata.runs_per_configuration' not in html
+    assert "stat.n === 0" in html

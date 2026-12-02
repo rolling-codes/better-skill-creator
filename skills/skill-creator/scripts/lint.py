@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 from typing import List
 
+from scripts.file_policy import reference_contained
 from scripts.skill_ir import Skill
 from scripts.finding_types import Finding, _cap
 from scripts.analysis_config import EXEMPT_LIBRARY_MODULES
@@ -40,6 +41,7 @@ def lint(skill: Skill) -> List[Finding]:
 
     # Content — SKILL.md quality checks; skip if body is structurally broken.
     content = _run_layer(skill, [
+        _check_placeholder_description,
         _check_description_length,
         _check_description_trigger,
         _check_description_boundary,
@@ -88,6 +90,7 @@ def _check_unknown_ignore(skill: Skill) -> List[Finding]:
     _KNOWN_RULES = {
         "empty-body", "unknown-lint-ignore",
         "description-length", "description-no-trigger", "description-no-boundary",
+        "placeholder-description",
         "token-budget", "missing-example",
         "missing-reference-section", "unwired-dependency", "invalid-tool-name",
         "workflow-no-output", "invalid-target-model", "eval-file-missing",
@@ -113,6 +116,26 @@ def _check_empty_body(skill: Skill) -> List[Finding]:
             severity="error",
             rule="empty-body",
             message="SKILL.md has no content after frontmatter. Add instructions for Claude.",
+        )]
+    return []
+
+
+def _check_placeholder_description(skill: Skill) -> List[Finding]:
+    """error: description is still a generator TODO or template."""
+    description = skill.description.strip()
+    folded = description.casefold()
+    template = re.fullmatch(
+        r"todo: describe what .+ does, when to trigger it, and what it does not cover\.?",
+        folded,
+    )
+    if folded.startswith("todo") or template:
+        return [Finding(
+            severity="error",
+            rule="placeholder-description",
+            message=(
+                "Description is still a placeholder. Replace the TODO text with what the "
+                "skill does, when it triggers, and what it does not cover."
+            ),
         )]
     return []
 
@@ -338,10 +361,8 @@ def _check_eval_files(skill: Skill) -> List[Finding]:
     findings: List[Finding] = []
     for eval_entry in data.get("evals") or []:
         for file_ref in eval_entry.get("files") or []:
-            resolved = (skill.skill_path / file_ref).resolve()
-            try:
-                resolved.relative_to(skill.skill_path)
-            except ValueError:
+            resolved = skill.skill_path / file_ref
+            if not reference_contained(skill.skill_path, file_ref):
                 findings.append(Finding(
                     severity="warning",
                     rule="eval-file-missing",
