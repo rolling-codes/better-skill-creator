@@ -17,6 +17,31 @@ from scripts.aggregate_benchmark import (
 )
 
 
+def test_cli_rejects_unpaired_benchmarks_without_overwriting_reports(tmp_path, monkeypatch, capsys):
+    from scripts.aggregate_benchmark import main
+    _write_grading(tmp_path, "eval-1", "with_skill", 1, model="sonnet")
+    _write_grading(tmp_path, "eval-2", "without_skill", 1, model="sonnet")
+    for suffix in ("json", "md"):
+        (tmp_path / f"benchmark.{suffix}").write_text("original", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["aggregate_benchmark", str(tmp_path)])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 1
+    assert "Invalid benchmark pairing" in capsys.readouterr().err
+    for suffix in ("json", "md"):
+        assert (tmp_path / f"benchmark.{suffix}").read_text(encoding="utf-8") == "original"
+
+
+def test_markdown_time_delta_suffix_only_for_measured_values(tmp_path):
+    for config in ("with_skill", "without_skill"):
+        _write_raw(tmp_path, "eval-1", config, 1,
+                   {"summary": {"pass_rate": 1, "passed": 1, "failed": 0, "total": 1},
+                    "timing": {"total_duration_seconds": 2.0}})
+    report = generate_markdown(generate_benchmark(tmp_path))
+    row = next(line for line in report.splitlines() if line.startswith("| Time |"))
+    assert row.endswith("| +0.0s |")
+
+
 @pytest.mark.parametrize("legacy", [False, True])
 def test_malformed_run_numbers_are_skipped(tmp_path, capsys, legacy):
     root = tmp_path / "runs" if legacy else tmp_path

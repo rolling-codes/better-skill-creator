@@ -158,9 +158,9 @@ Updated 13 November 2026. This record explains decisions behind the eval workflo
 
 **Reason:** Paired authoring already rejects mismatched comparisons before a benchmark is written. Wiring the guard into every plain aggregation would change the CLI's exit behavior for existing benchmark directories that are not authoring plans. That contract change stays a separate decision.
 
-**Consequence:** Callers who aggregate without an authoring plan still invoke `validate_benchmark_pairing` themselves before trusting a comparison. `references/benchmark-methodology.md` states that split.
+**Consequence:** Callers who aggregate without an authoring plan used to invoke `validate_benchmark_pairing` themselves. That split is superseded for report generation: a plain comparison with two or more conditions now runs the guard inside `generate_benchmark` and refuses to write reports when it returns errors. A single-condition summary still does not. Authoring plans still go through `validate_authoring_plan`.
 
-**Evidence:** `aggregate_benchmark.py` (`validate_benchmark_pairing`, `validate_authoring_plan`, `generate_benchmark`, `main`) and `references/benchmark-methodology.md` item 3.
+**Evidence:** `aggregate_benchmark.py` (`validate_benchmark_pairing`, `validate_authoring_plan`, `generate_benchmark`, `main`), `references/benchmark-methodology.md` item 3, and `test_aggregate_benchmark.py::test_cli_rejects_unpaired_benchmarks_without_overwriting_reports`.
 
 ## Maintaining this record
 

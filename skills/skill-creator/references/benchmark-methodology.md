@@ -195,9 +195,10 @@ observations.
    expected_conditions=…)` returns `(errors, warnings)` and rejects comparisons across
    mismatched task sets, missing/extra conditions, unequal per-eval run counts, and differing
    rubric (expectation-text) sets; model mismatch is enforced once models are recorded.
-   Paired authoring (`--authoring-plan`) runs this guard through `validate_authoring_plan`
-   before writing the benchmark. A plain aggregation does not; that caller invokes the
-   guard before trusting the comparison.
+   Paired authoring (`--authoring-plan`) runs this guard through `validate_authoring_plan`.
+   A plain comparison with two or more conditions also runs it inside `generate_benchmark`
+   before any report is written; pairing errors refuse the report. A single-condition
+   summary does not. Unrecorded models produce a warning.
 
 ### Methodology tests (offline, no live calls)
 

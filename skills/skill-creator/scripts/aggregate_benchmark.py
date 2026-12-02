@@ -409,6 +409,14 @@ def generate_benchmark(benchmark_dir: Path, skill_name: str = "", skill_path: st
         raise ValueError("Resolve undetermined grades before generating a benchmark")
     if authoring_plan is not None:
         validate_authoring_plan(results, authoring_plan, model)
+    elif len(results) >= 2:
+        # Plain comparisons are checked here. Authoring plans use the stricter
+        # check above. A single condition stays a summary and is not a comparison.
+        errors, warnings = validate_benchmark_pairing(results)
+        for warning in warnings:
+            print(f"Warning: {warning}", file=sys.stderr)
+        if errors:
+            raise ValueError("Invalid benchmark pairing: " + "; ".join(errors))
     run_summary = aggregate_results(results)
 
     # Build runs array for benchmark.json

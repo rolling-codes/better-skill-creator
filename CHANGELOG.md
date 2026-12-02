@@ -47,7 +47,8 @@ review-viewer session, Windows evaluation, or benchmark comparison.
   measured in neither configuration, or for a single-config run with no baseline.
   The delta key is omitted for unmeasured metrics, and the markdown report and viewer
   summary show "—" for a stat with no samples. A genuinely measured equal value
-  still produces a zero delta.
+  still produces a zero delta. A plain comparison with two or more conditions runs
+  the pairing guard before reports are written. A single-condition summary does not.
 - Offline tests detect Windows Claude launchers (`claude.exe`, `claude.cmd`,
   `claude.bat`) and a `python` fallback, so a local Claude install is not invoked
   during offline checks.

@@ -24,7 +24,7 @@ source_manifest:
   generators/python_skill.py: 8f78791b87fc3ea920772da3a25dff66966a97845faee0747ab812abdc224011
   generators/research_skill.py: 1cb417ccd5f59e6f11939b9748a8d62d57f78c57dba2c5b2f3044236267a5913
   lessons/fixes.md: d11d4f138da4625bcac0f7d1453712c9058dae8f3c715a3417543d670d93fc06
-  references/benchmark-methodology.md: be58d541d966a739baa6e89f858c558f904abcc80d10bab8a5dd4c7679e1f29a
+  references/benchmark-methodology.md: ecf80ef96b1bb0612284aebff69ebcd3d77ad3fb7662d5bb82719a752f6738ee
   references/claude-code-contracts.md: 46651b58be4b5a40c10a00a33422d3cac0837c83a8cb40a6c3afee6cc515b9bb
   references/dependency-graph.md: bbd4162a8053b8a091f641e2783309a7de32a95d6ceb23d9ca944344636641eb
   references/description-optimization.md: 670e5d9a634f1b34585ff3c47ed97f6cd5e84245f878511cc4d7f578c14e0dd6
@@ -37,7 +37,7 @@ source_manifest:
   references/token-economy.md: 61744c4341cfe1d5edfb6e80d9b6c80550071f7676521b30310f5cfd45d63a44
   references/trigger-confidence.md: e2fabab7973c5da57b2fa7ca273e07c01dbd69cb9805be2be54d48780eb2089a
   scripts/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  scripts/aggregate_benchmark.py: 76dea18e66b8f60d1db4a0fe6547fb83a5bf1a32ce375c012b7a274935883c42
+  scripts/aggregate_benchmark.py: d25523fc076fa14f547f3dc759a8d9bb79256bc2e0d1225b2008e4ffcb20c998
   scripts/analysis_config.py: 53434f6fa79ea67cde3941da43a1e2e0ea054a8c4111ba22a87c09251bc201bf
   scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
   scripts/blind_judging.py: ac4ddb762d2d6083854155e754e21f8f40a03c379cbd9ab77537d4dc95e86caa
@@ -108,7 +108,7 @@ source_manifest:
   tests/posix_shell.py: 1acb4f9e5a88223ce1cabdbe9b25a457b74a6764172a0ddc973b45fd82cb4aa2
   tests/should_not_trigger.yaml: c04a6c94bd0d49c4d849905c64e6b388afb5ce101a5d035100321e967c23b03d
   tests/should_trigger.yaml: b99aa50e3afe0bc6c1a8632decbdd36c937b25714c65a10502e58331f9722365
-  tests/test_aggregate_benchmark.py: 845e4f8e8d96ce0407fcd4480e35d32206a0bc3eb248ecb73810cf89117aedce
+  tests/test_aggregate_benchmark.py: de1775d1fa35ab297c98ac4d3a99428d2f9f709460d690429846754d11106736
   tests/test_authoring_eval.py: b48413d00ae69b132b9dec85c3cb60590265c5a9ad44b1fe27ff804e8ebd2497
   tests/test_blind_judging.py: 3a901547ea670c8358e7f91c6b9e098ec8c8238e45b3f1538cf4e96dd59858f2
   tests/test_bsc_check.py: 2ab73bcfb8f6a56d9468493654da60d0e5ac44b8306f9db286841bdf3e770b84
@@ -302,13 +302,14 @@ consolidated_decision:
   rejected_findings:
   - Do not bump past 3.7.6 and do not rewrite metadata back to the published 3.7.5
     tag.
-  - Do not invoke validate_benchmark_pairing on every benchmark directory.
+  - Do not run the pairing guard on a single-condition summary.
   - Do not treat a missing n as n == 0.
   chosen_interpretation: Ship an unpublished 3.7.6 patch on current main. Review pages
     escape embedded and interpolated run content. Windows eval text is UTF-8. Benchmark
     comparisons omit an unmeasured delta and show an em dash for explicit n == 0,
-    while a schema summary that only has mean and stddev still shows the mean. Plain
-    aggregation keeps its exit behavior. No tag and no release assets.
+    while a schema summary that only has mean and stddev still shows the mean. A plain
+    comparison with two or more conditions runs the pairing guard before reports are
+    written. No tag and no release assets.
 completion_adversary_report:
   role: completion-adversary
   verdict: complete
@@ -362,8 +363,10 @@ finding_disposition:
   rationale: Markdown and the viewer render explicit n == 0 as an em dash and still
     render a mean when n is absent.
 - finding_id: s4
-  disposition: accepted_limitation
-  rationale: The pairing guard stays on the authoring-plan path.
+  disposition: fixed
+  rationale: A plain comparison with two or more conditions now runs the guard before
+    reports are written. A single-condition summary does not. Authoring plans still
+    use validate_authoring_plan.
 - finding_id: p1
   disposition: fixed
   rationale: The benchmark table, delta strings, and grade counts go through escapeHtml.
@@ -379,8 +382,8 @@ finding_disposition:
 completion_gate_status: passed
 accepted_limitations:
 - This change does not create a git tag or a GitHub release.
-- Plain benchmark aggregation does not call validate_benchmark_pairing. Authoring
-  plans do.
+- A single-condition benchmark summary does not call validate_benchmark_pairing. Comparisons
+  with two or more conditions do.
 - A non-prepared grading summary that omits pass_rate still aggregates as 0.0.
 - The CLI pass-rate line says not measured for n == 0. Markdown uses an em dash.
 - Spreadsheet preview still uses the library HTML for xlsx cells.
