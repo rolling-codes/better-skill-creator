@@ -134,7 +134,7 @@ Updated 25 October 2026. This record explains decisions behind the v3.7.0 implem
 
 **Reason:** The rest of the aggregator is careful to distinguish a real measured zero (`n > 0`, `mean == 0`) from "not measured" (`n == 0`). The delta computation ignored `n`, so a metric measured in neither config — or a single-config run with no baseline — reported a confident `+0.00`/`+0`. That is a made-up default presented as a measurement, the same failure class the not-measured instrumentation exists to prevent.
 
-**Consequence:** `benchmark.json`'s `delta` object now carries only the metrics with a real comparison; the viewer and markdown already fall back to "not measured" / "—" on a missing key, so no consumer change was needed. A genuinely measured, equal metric still reports `+0.00`. This narrows the `delta` schema from always-three-keys to present-only-when-measured.
+**Consequence:** `benchmark.json`'s `delta` object now carries only the metrics with a real comparison; the viewer and markdown use their existing missing-value fallback on an absent key, so no consumer change was needed. A genuinely measured, equal metric still reports `+0.00`. This narrows the `delta` schema from always-three-keys to present-only-when-measured.
 
 **Evidence:** `aggregate_benchmark.py` `aggregate_results`, and `test_aggregate_benchmark.py::test_unmeasured_metrics_report_no_fabricated_delta` / `::test_measured_equal_metric_keeps_zero_delta`.
 
@@ -153,3 +153,12 @@ Updated 25 October 2026. This record explains decisions behind the v3.7.0 implem
 ## Maintaining this record
 
 Add a decision when the alternatives change behavior, compatibility, evidence quality, authorization, or maintenance cost. Include the choice, credible alternatives, reason, consequences, and relevant evidence. If a decision changes, mark it superseded and explain the new choice rather than silently rewriting history. Routine formatting and typo edits do not need individual entries.
+
+
+## PR #140 follow-up: enforce benchmark pairing
+
+Report generation now calls the existing pairing guard for comparisons with two
+or more conditions and refuses to write reports on errors. This supersedes the
+earlier decision to leave the guard caller-invoked only. Single-condition
+summaries remain supported without deltas; unknown models warn rather than
+pretending comparability was verified. This change addresses PR review feedback.

@@ -195,8 +195,9 @@ observations.
    expected_conditions=…)` returns `(errors, warnings)` and rejects comparisons across
    mismatched task sets, missing/extra conditions, unequal per-eval run counts, and differing
    rubric (expectation-text) sets; model mismatch is enforced once models are recorded.
-   It is a library function the benchmark caller invokes before trusting a comparison; the
-   `aggregate_benchmark` CLI (`main`) writes the reports but does not call it automatically.
+   `generate_benchmark` invokes it before aggregating two or more conditions; the CLI
+   refuses to write reports when pairing errors exist. Single-condition summaries remain
+   supported without comparative deltas. Unrecorded models produce a warning.
 
 ### Methodology tests (offline, no live calls)
 

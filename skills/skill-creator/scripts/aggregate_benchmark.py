@@ -333,6 +333,13 @@ def generate_benchmark(benchmark_dir: Path, skill_name: str = "", skill_path: st
     Generate complete benchmark.json from run results.
     """
     results = load_run_results(benchmark_dir)
+    # Single-condition summaries remain supported; comparisons must be balanced.
+    if len(results) >= 2:
+        errors, warnings = validate_benchmark_pairing(results)
+        for warning in warnings:
+            print(f"Warning: {warning}", file=sys.stderr)
+        if errors:
+            raise ValueError("Invalid benchmark pairing: " + "; ".join(errors))
     run_summary = aggregate_results(results)
 
     # Build runs array for benchmark.json
@@ -422,7 +429,8 @@ def generate_markdown(benchmark: dict) -> str:
     # Format time
     a_time = a_summary.get("time_seconds", {})
     b_time = b_summary.get("time_seconds", {})
-    lines.append(f"| Time | {a_time.get('mean', 0):.1f}s ± {a_time.get('stddev', 0):.1f}s | {b_time.get('mean', 0):.1f}s ± {b_time.get('stddev', 0):.1f}s | {delta.get('time_seconds', '—')}s |")
+    time_delta = f"{delta['time_seconds']}s" if "time_seconds" in delta else "—"
+    lines.append(f"| Time | {a_time.get('mean', 0):.1f}s ± {a_time.get('stddev', 0):.1f}s | {b_time.get('mean', 0):.1f}s ± {b_time.get('stddev', 0):.1f}s | {time_delta} |")
 
     # Format tokens
     a_tokens = a_summary.get("tokens", {})
@@ -475,7 +483,11 @@ def main():
         sys.exit(1)
 
     # Generate benchmark
-    benchmark = generate_benchmark(args.benchmark_dir, args.skill_name, args.skill_path)
+    try:
+        benchmark = generate_benchmark(args.benchmark_dir, args.skill_name, args.skill_path)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
 
     # Determine output paths
     output_json = args.output or (args.benchmark_dir / "benchmark.json")

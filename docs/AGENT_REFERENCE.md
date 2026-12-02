@@ -152,7 +152,15 @@ subclassing `Generator` and registering it in `generators/__init__.py`.
 **Agents** (`agents/*.md`) are subagent instruction files spawned during evals and reviews (grader,
 comparator, analyzer, the reviewers, the completion-adversary) — not executable code.
 
-## Work context — 25 October 2026
+## Current release context — 2 December 2026
+
+GitHub's latest published release is v3.7.5 (11 November 2026 UTC).
+This checkout is an older v3.7.1-based development branch; do not use its version
+metadata to select a release number. Reconcile with current main and complete
+validation and source-bound review before tagging. The following October notes
+are historical evidence, not the current publication status.
+
+## Historical work context — 25 October 2026
 
 ### Published v3.7.0 and validation
 

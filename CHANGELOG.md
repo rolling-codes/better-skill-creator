@@ -16,15 +16,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Evaluation diagnostics now use UTF-8 on stderr as well as stdout; offline
+  encoding tests mock the child process so installed Claude shims cannot make live calls.
+- Benchmark report generation rejects mismatched task sets, run counts, rubrics,
+  and recorded models before writing reports. Missing time deltas display `—`,
+  without an incorrect seconds suffix. Single-condition summaries remain supported.
+
 - `run_eval` now forces UTF-8 stdout, so a skill whose description or queries
   contain non-ASCII characters (for example an em-dash) no longer crashes
   `skill_test` on a non-UTF-8 Windows console. The child previously emitted the
   locale codepage (cp1252 byte `0x97`) while the parent decoded it as UTF-8.
 - `aggregate_benchmark` no longer reports a fabricated `+0.00` delta for a metric
   measured in neither configuration (or for a single-config run with no baseline).
-  The delta key is omitted for unmeasured metrics, so the viewer and reports show
-  "not measured" rather than a made-up zero — preserving the not-measured vs
-  measured-zero distinction.
+  The delta key is omitted for unmeasured metrics, so the viewer and Markdown reports show
+  an em dash (—) rather than a made-up zero — preserving the
+  not-measured vs measured-zero distinction.
 
 ### Security
 
@@ -32,9 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   benchmark content containing `</script>` can no longer close the page's script
   block and inject markup (stored XSS). Hardened the viewer's `escapeHtml` to also
   escape single and double quotes — it is interpolated into a `title=""` attribute —
-  and escaped the previously raw benchmark timestamp, eval-name, config-label,
-  runs-per-configuration, and per-run-number values before they are written into
-  the page.
+  and escaped every benchmark value written into constructed HTML, including
+  timestamps, labels, deltas, counts, and run numbers.
 
 ## [3.7.1] - 2026-10-25
 

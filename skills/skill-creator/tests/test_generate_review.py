@@ -1,10 +1,57 @@
 """Malformed optional inputs must not prevent review generation."""
 import importlib.util
 import io
+import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 
 import pytest
+
+
+def test_benchmark_renderer_escapes_malicious_values() -> None:
+    """Execute the shipped encoder and renderer, including tooltip attributes."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is required to execute the viewer JavaScript")
+    template = (Path(__file__).resolve().parent.parent / "eval-viewer/viewer.html").read_text(encoding="utf-8")
+    encoder = template.split("    function escapeHtml(text) {", 1)[1].split("    // ---- View switching", 1)[0]
+    renderer = template.split("    function renderBenchmark() {", 1)[1].split("    // ---- Start ----", 1)[0]
+    payload = '<img src=x onerror=alert(1)>" onmouseover="alert(2)\'&'
+    benchmark = {
+        "metadata": {"skill_name": payload, "timestamp": payload,
+                     "evals_run": [payload], "runs_per_configuration": payload},
+        "run_summary": {payload: {"time_seconds": {"mean": 1, "stddev": 0},
+                                  "tokens": {"mean": 10, "stddev": 0}}, "baseline": {},
+                        "delta": {"pass_rate": payload, "time_seconds": payload, "tokens": payload}},
+        "runs": [{"eval_id": 1, "eval_name": payload, "configuration": payload,
+                  "run_number": payload, "result": {"pass_rate": 1, "passed": payload,
+                  "total": payload, "errors": payload},
+                  "expectations": [{"text": payload, "passed": True, "evidence": payload}]},
+                 {"eval_id": 1, "configuration": "baseline", "run_number": 1,
+                  "result": {"pass_rate": 0, "time_seconds": 1, "errors": 1}}],
+        "notes": [payload],
+    }
+    # Supply only the DOM nodes used by renderBenchmark, keeping the real renderer.
+    code = (
+        "const elements = {}; const document = {getElementById: id => "
+        "elements[id] ||= {style: {}, innerHTML: ''}};\n"
+        + "const EMBEDDED_DATA = " + json.dumps({"benchmark": benchmark}) + ";\n"
+        + "function escapeHtml(text) {" + encoder
+        + "function renderBenchmark() {" + renderer
+        + "renderBenchmark(); console.log(JSON.stringify({html: elements['benchmark-content'].innerHTML, "
+        + "encoded: escapeHtml(\"&<>\\\"'\")}));"
+    )
+    proc = subprocess.run([node, "-e", code], capture_output=True, text=True,
+                          encoding="utf-8", timeout=15, check=True)
+    rendered = json.loads(proc.stdout)
+    assert rendered["encoded"] == "&amp;&lt;&gt;&quot;&#39;"
+    html = rendered["html"]
+    assert "<img" not in html
+    assert '" onmouseover="' not in html
+    assert "&lt;img src=x onerror=alert(1)&gt;&quot; onmouseover=&quot;alert(2)&#39;&amp;" in html
+    assert 'title="Run &lt;img' in html
 
 VIEWER = Path(__file__).resolve().parent.parent / "eval-viewer" / "generate_review.py"
 spec = importlib.util.spec_from_file_location("generate_review", VIEWER)
@@ -14,7 +61,7 @@ spec.loader.exec_module(viewer)
 
 
 @pytest.mark.parametrize("filename", ["eval_metadata.json", "transcript.md", "grading.json"])
-def test_invalid_utf8_run_input_uses_parent_or_transcript_fallback(tmp_path, capsys, filename):
+def test_invalid_utf8_run_input_uses_parent_or_transcript_fallback(tmp_path: Path, capsys: pytest.CaptureFixture[str], filename: str) -> None:
     """Malformed run inputs warn and fall back to parent metadata or transcripts."""
     run = tmp_path / "run-1"
     (run / "outputs").mkdir(parents=True)
@@ -32,7 +79,7 @@ def test_invalid_utf8_run_input_uses_parent_or_transcript_fallback(tmp_path, cap
     assert str(run / filename) in capsys.readouterr().err
 
 
-def test_invalid_utf8_previous_feedback_is_skipped(tmp_path, capsys):
+def test_invalid_utf8_previous_feedback_is_skipped(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Malformed prior feedback warns and leaves the run feedback empty."""
     (tmp_path / "run-1" / "outputs").mkdir(parents=True)
     (tmp_path / "feedback.json").write_bytes(b"\xff")
@@ -41,7 +88,7 @@ def test_invalid_utf8_previous_feedback_is_skipped(tmp_path, capsys):
     assert "skipping prior feedback" in capsys.readouterr().err
 
 
-def test_invalid_utf8_benchmark_static_generation_continues(tmp_path, capsys, monkeypatch):
+def test_invalid_utf8_benchmark_static_generation_continues(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
     """Static review export succeeds with a warning when benchmark UTF-8 is invalid."""
     (tmp_path / "run-1" / "outputs").mkdir(parents=True)
     benchmark = tmp_path / "benchmark.json"
@@ -56,7 +103,7 @@ def test_invalid_utf8_benchmark_static_generation_continues(tmp_path, capsys, mo
     assert "benchmark omitted" in capsys.readouterr().err
 
 
-def test_invalid_utf8_benchmark_http_generation_continues(tmp_path, capsys):
+def test_invalid_utf8_benchmark_http_generation_continues(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """The review handler serves HTML with a warning when benchmark UTF-8 is invalid."""
     benchmark = tmp_path / "benchmark.json"
     benchmark.write_bytes(b"\xff")
@@ -67,9 +114,12 @@ def test_invalid_utf8_benchmark_http_generation_continues(tmp_path, capsys):
     handler.previous = {}
     handler.benchmark_path = benchmark
     handler.wfile = io.BytesIO()
-    statuses = []
+    statuses: list[int] = []
     handler.send_response = statuses.append
-    handler.send_header = lambda *args: None
+    def send_header(keyword: str, value: str) -> None:
+        pass
+
+    handler.send_header = send_header
     handler.end_headers = lambda: None
     handler.do_GET()
     assert statuses == [200]
@@ -77,7 +127,7 @@ def test_invalid_utf8_benchmark_http_generation_continues(tmp_path, capsys):
     assert "benchmark omitted" in capsys.readouterr().err
 
 
-def test_embedded_data_escapes_script_breakout():
+def test_embedded_data_escapes_script_breakout() -> None:
     """Run-controlled content embedded in the <script> block must not be able to
     close the tag or break out of the JS string (stored XSS). json.dumps leaves
     '<', '>' and '&' literal, so '</script>' would otherwise pass through verbatim."""
@@ -90,10 +140,10 @@ def test_embedded_data_escapes_script_breakout():
     assert "pwn\\u003c/script\\u003e" in html
 
 
-def test_viewer_html_escapes_quotes_and_benchmark_values():
+def test_viewer_html_escapes_quotes_and_all_benchmark_values() -> None:
     """escapeHtml must neutralize quotes (it is interpolated inside a title=""
     attribute at the per-assertion evidence cell), and benchmark header/config
-    values that derive from eval, config and skill names must be escaped."""
+    values must be escaped before benchmark JSON can reach innerHTML."""
     html = (Path(VIEWER).parent / "viewer.html").read_text(encoding="utf-8")
     # escapeHtml escapes double and single quotes (attribute-context safety).
     assert "&quot;" in html
@@ -107,6 +157,17 @@ def test_viewer_html_escapes_quotes_and_benchmark_values():
     # implicit, so escape defensively in case the field ever carries a string).
     assert "escapeHtml(metadata.runs_per_configuration" in html
     assert "escapeHtml(run.run_number)" in html
+    # Benchmark JSON is untrusted input: escape all dynamically interpolated
+    # deltas and numeric-looking fields too, because manually prepared reports
+    # do not enforce the documented numeric types.
+    assert 'escapeHtml(delta.pass_rate || "—")' in html
+    assert 'escapeHtml(delta.time_seconds ? delta.time_seconds + "s" : "—")' in html
+    assert 'escapeHtml(delta.tokens || "—")' in html
+    assert 'escapeHtml(r.passed || 0)' in html
+    assert 'escapeHtml(r.total || 0)' in html
+    assert 'escapeHtml(r.errors || 0)' in html
     # The old unescaped insertions are gone.
     assert '"<td>" + configLabel + "</td>"' not in html
+    assert '"<td>" + run.run_number + "</td>"' not in html
+    assert ' + (delta.pass_rate || "—") +' not in html
     assert '+= (metadata.runs_per_configuration' not in html
