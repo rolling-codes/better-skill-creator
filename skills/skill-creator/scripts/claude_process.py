@@ -342,6 +342,7 @@ def call_claude_text(prompt: str, *, cwd: Path, timeout=60, model=None, budget=N
         receipt['effort'] = effort
     try:
         with model_environment() as (env, work):
+            # The CLI can overshoot while processing; this is a best-effort limit.
             cost_args = ['--max-budget-usd', str(remaining)] if remaining is not None else []
             effort_args = ['--effort', effort] if effort is not None else []
             cmd = claude_command("-p", "--output-format", "json" if json_mode else "text",
@@ -352,6 +353,7 @@ def call_claude_text(prompt: str, *, cwd: Path, timeout=60, model=None, budget=N
             receipt_callback(receipt)
         raise
     event = None
+    cost_error = None
     if json_mode:
         try:
             event = json.loads(result.stdout)
@@ -362,11 +364,8 @@ def call_claude_text(prompt: str, *, cwd: Path, timeout=60, model=None, budget=N
             if stage or budget.max_cost_usd is not None:
                 try:
                     budget.record_usage(attempt, receipt['usage'])
-                except ValueError:
-                    receipt['error'] = 'cost_unavailable_or_exhausted'
-                    if receipt_callback:
-                        receipt_callback(receipt)
-                    raise
+                except ValueError as exc:
+                    cost_error = exc
     if result.timed_out:
         receipt['error'] = 'timeout'
         if receipt_callback:
@@ -383,6 +382,11 @@ def call_claude_text(prompt: str, *, cwd: Path, timeout=60, model=None, budget=N
             if receipt_callback:
                 receipt_callback(receipt)
             raise RuntimeError("Claude did not return a successful JSON result")
+        if cost_error is not None:
+            receipt['error'] = 'cost_unavailable_or_exhausted'
+            if receipt_callback:
+                receipt_callback(receipt)
+            raise cost_error
         receipt.update(status='completed', is_error=False, error=None)
         if receipt_callback:
             receipt_callback(receipt)

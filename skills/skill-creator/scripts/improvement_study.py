@@ -6,9 +6,11 @@ No source instructions, source scripts, or external tools are executed.
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 import secrets
@@ -21,7 +23,7 @@ from scripts.claude_process import claude_command
 from scripts.credential_scan import scan_credentials
 from scripts.file_policy import SourceFile, copy_snapshot
 from scripts.improve_skill import MAX_RESPONSE_BYTES, _assertions, _edits, _evaluate, _no_regression, _static_errors, _strict_json, _suite_bytes, improve_skill, load_suite
-from scripts.skill_input import capture_skill, source_digest
+from scripts.skill_input import capture_skill, source_digest, study_source_digest
 
 ROOT = Path(__file__).resolve().parents[3]
 PIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]*")
@@ -39,15 +41,6 @@ def _hash(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def study_source_digest(files: dict[str, SourceFile]) -> str:
-    """Bind portable input bytes and executable intent, not host write bits.
-
-    Per-run candidate replay still uses full mode-sensitive source_digest.
-    """
-    return source_digest({name: SourceFile(item.data, 0o755 if item.mode & 0o111 else 0o644)
-                          for name, item in files.items()})
-
-
 def _read(path: Path) -> Any:
     raw = _bytes(path)
     return _strict_json(raw.decode('utf-8'))
@@ -57,11 +50,14 @@ def _bytes(path: Path) -> bytes:
     return _suite_bytes(path)
 
 
+def _json_bytes(value: Any) -> bytes:
+    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + '\n').encode('utf-8')
+
+
 def _write(path: Path, value: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('x', encoding='utf-8', newline='\n') as stream:
-        json.dump(value, stream, sort_keys=True, indent=2, allow_nan=False)
-        stream.write('\n')
+    with path.open('xb') as stream:
+        stream.write(_json_bytes(value))
 
 
 def _path(base: Path, name: str) -> Path:
@@ -97,9 +93,15 @@ def _models(manifest: dict) -> list[dict]:
             if (not isinstance(value, str) or not PIN.fullmatch(value) or value.lower() in ALIASES
                     or value.lower().endswith('-latest') or not re.search(r'\d', value)):
                 raise ValueError('Model aliases cannot establish reproducible identity')
-    if len({model['requested'] for model in models}) != 2:
+    if any(len({model[field] for model in models}) != 2 for field in ('requested', 'expected')):
         raise ValueError('Study models must be distinct')
     return models
+
+
+def corpus_identity(manifest: dict) -> list[dict]:
+    """Identify the frozen inputs independently of their preparation paths."""
+    fields = ('id', 'source_commit', 'source_digest', 'control_digest', 'suite_sha256', 'license_sha256', 'audit_cases')
+    return [{field: skill[field] for field in fields} for skill in manifest['skills']]
 
 
 def _manifest(path: Path, *, reviewed: bool) -> tuple[dict, list[dict]]:
@@ -140,11 +142,13 @@ def _manifest(path: Path, *, reviewed: bool) -> tuple[dict, list[dict]]:
         if _hash(_bytes(license_path)) != skill['license_sha256']:
             raise ValueError('License bytes changed')
         suite_path = _path(base, skill['suite_path'])
-        if _hash(_bytes(suite_path)) != skill['suite_sha256']:
-            raise ValueError('Acceptance suite bytes changed')
-        suite = _read(suite_path)
         if reviewed:
-            suite, _ = load_suite(suite_path)
+            suite, _ = load_suite(suite_path, expected_sha256=skill['suite_sha256'])
+        else:
+            raw = _bytes(suite_path)
+            if _hash(raw) != skill['suite_sha256']:
+                raise ValueError('Acceptance suite bytes changed')
+            suite = _strict_json(raw.decode('utf-8'))
         train = [case for case in suite.get('cases', []) if case.get('split') == 'train']
         final = [case for case in suite.get('cases', []) if case.get('split') == 'final']
         if len(train) != 3 or len(final) != 6 or any(not str(case.get('prompt', '')).strip() for case in train + final):
@@ -232,10 +236,27 @@ def _decision(original: dict, candidate: dict | None) -> str:
     return 'confirmed_gain' if candidate['passed'] > original['passed'] else 'no_confirmed_gain'
 
 
+def _claim_store() -> Path:
+    """All preparations under this operator account share one approval ledger."""
+    return Path.home() / '.bsc' / 'study-approval-claims'
+
+
+def _claim_path(approval: dict) -> Path:
+    approval_id = approval.get('approval_id')
+    if not isinstance(approval_id, str) or not re.fullmatch(r'[a-f0-9]{32}', approval_id):
+        raise ValueError('Approval requires a unique 32-character hexadecimal approval ID')
+    return _claim_store() / (approval_id + '.json')
+
+
+def _reservation(approval: dict, output: Path, prepared: Path) -> dict:
+    return {'output': str(output), 'prepared': str(prepared), 'approval_id': approval['approval_id'],
+            'approval_sha256': _hash(_json_bytes(approval))}
+
+
 def run(prepared: Path, output: Path, *, live: bool = False, approved_usd: float | None = None,
         approval_path: Path | None = None) -> dict:
     """Run each scheduled combination once; interrupted attempts are never resumed."""
-    prepared = prepared.absolute()
+    prepared = prepared.resolve()
     preparation = _read(prepared / 'prepared.json')
     if _hash(_bytes(prepared / 'manifest.json')) != preparation['manifest_sha256']:
         raise ValueError('Prepared manifest changed')
@@ -244,11 +265,12 @@ def run(prepared: Path, output: Path, *, live: bool = False, approved_usd: float
         raise ValueError('Study run requires --live and a recorded approved dollar ceiling')
     approval = _read(approval_path)
     approved_usd = approval.get('approved_usd')
+    claim_path = _claim_path(approval)
     reserved = approval.get('audit_reserved_usd')
     if (approval.get('approved') is not True or approval.get('manifest_sha256') != preparation['manifest_sha256']
             or approval.get('estimated_max_calls') != MAX_CALLS
             or any(not isinstance(approval.get(field), str) or not approval[field].strip()
-                   for field in ('approved_by', 'evidence', 'approved_at', 'pricing_source'))
+                   for field in ('approved_by', 'evidence', 'approved_at', 'pricing_source', 'spending_control_evidence'))
             or any(not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or value <= 0
                    for value in (approved_usd, reserved, approval.get('estimated_cost_usd')))
             or not reserved < approved_usd or approval['estimated_cost_usd'] > approved_usd):
@@ -261,11 +283,21 @@ def run(prepared: Path, output: Path, *, live: bool = False, approved_usd: float
     output = output.resolve()
     if output.is_relative_to(prepared) or prepared.is_relative_to(output):
         raise ValueError('Execution output must be separate from prepared inputs')
-    budget = CallBudget(CORE_CALLS, max_cost_usd=approved_usd - reserved)
+    budget = CallBudget(CORE_CALLS, max_cost_usd=float(Decimal(str(approved_usd)) - Decimal(str(reserved))))
+    for item in loaded:
+        _check_audit_export_bound(item['spec'], item['final'])
+    cli_version = subprocess.check_output(claude_command('--version'), text=True, encoding='utf-8', timeout=15).strip()
+    if not cli_version:
+        raise ValueError('Claude CLI did not report a version')
+    local_reservation = prepared / 'execution-reservation.json'
+    if local_reservation.exists():
+        raise FileExistsError('Preparation already reserved')
+    if output.exists():
+        raise FileExistsError('Execution output already exists')
+    reservation = _reservation(approval, output, prepared)
+    _write(claim_path, reservation)
+    _write(local_reservation, reservation)
     output.mkdir(parents=True, exist_ok=False)
-    _write(prepared / 'execution-reservation.json', {'output': str(output),
-           'approval_sha256': _hash(json.dumps(approval, sort_keys=True).encode('utf-8'))})
-    cli_version = subprocess.check_output(claude_command('--version'), text=True, encoding='utf-8').strip()
     _write(output / 'study-input.json', {'manifest': manifest, 'prepared_path': str(prepared),
                                       'manifest_sha256': preparation['manifest_sha256'],
                                       'framework': identity, 'cli_version': cli_version,
@@ -292,11 +324,14 @@ def run(prepared: Path, output: Path, *, live: bool = False, approved_usd: float
                 control = _path(prepared, spec['control_path'])
                 improvement = improve_skill(original, _path(prepared, spec['suite_path']), output=row_root / 'optimization',
                                             live=True, model=model['requested'], max_iterations=2,
-                                            budget=budget, **callbacks)
+                                            budget=budget, expected_source_digest=spec['source_digest'],
+                                            expected_suite_sha256=spec['suite_sha256'], **callbacks)
                 row['optimization'] = improvement
                 if improvement['status'] != 'completed':
                     raise ValueError('Optimization incomplete')
                 with capture_skill(original) as captured:
+                    if study_source_digest(captured.files) != spec['source_digest']:
+                        raise ValueError('Original bytes differ from the frozen study source')
                     baseline = _evaluate(captured.files, item['final'], cwd=captured.root, model=model['requested'],
                                          budget=budget, stage='confirmation:original', context_files=item['suite']['context_files'],
                                          trials=5, **callbacks)
@@ -313,6 +348,8 @@ def run(prepared: Path, output: Path, *, live: bool = False, approved_usd: float
                 row['confirmation_candidate'] = candidate
                 row['decision'] = _decision(baseline, candidate)
                 with capture_skill(control) as captured:
+                    if study_source_digest(captured.files) != spec['control_digest']:
+                        raise ValueError('Control bytes differ from the frozen study control')
                     control_results = _evaluate(captured.files, item['final'], cwd=captured.root, model=model['requested'],
                                                 budget=budget, stage='control:regression', context_files=item['suite']['context_files'],
                                                 trials=3, **callbacks)
@@ -328,7 +365,8 @@ def run(prepared: Path, output: Path, *, live: bool = False, approved_usd: float
             rows.append({'path': row_root.name + '/row.json', 'skill': spec['id'], 'model': model['requested']})
     unchanged = _identity() == identity
     try:
-        _manifest(prepared / 'manifest.json', reviewed=True)
+        current, _ = _manifest(prepared / 'manifest.json', reviewed=True)
+        unchanged = unchanged and current == manifest
     except (OSError, ValueError, KeyError, TypeError):
         unchanged = False
     result = {'schema_version': 1, 'rows': rows, 'source_unchanged': unchanged,
@@ -339,24 +377,46 @@ def run(prepared: Path, output: Path, *, live: bool = False, approved_usd: float
     return result
 
 
+def _audit_index(examples: list[dict]) -> dict:
+    return {'status': 'pending_independent_review',
+            'verdict_policy': 'pass means the positive criterion is satisfied; assess independently of string assertions',
+            'examples': examples}
+
+
+def _audit_entry(token: str, case: dict, digest: str) -> dict:
+    return {'id': token, 'case_id': case['id'], 'prompt': case['prompt'], 'rubric': AUDIT_RUBRIC,
+            'text_sha256': digest}
+
+
+def _check_audit_export_bound(spec: dict, cases: list[dict]) -> None:
+    # At most 20 fixed-shape index entries. Each separate response is already
+    # bounded by _capture to the same byte limit enforced by _bytes.
+    examples = [_audit_entry('0' * 32, case, '0' * 64)
+                for case in cases if case['id'] in spec['audit_cases'] for _ in range(10)]
+    if len(_json_bytes(_audit_index(examples))) > MAX_RESPONSE_BYTES:
+        raise ValueError('Frozen audit prompts exceed the bounded audit index')
+
+
 def _audit_export(root: Path, spec: dict, captures: list[dict], row: dict, cases: list[dict]) -> None:
-    """Export blinded condition labels; keep the mapping separate and private."""
+    """Export bounded, blinded response files and a shuffled index."""
     examples, mapping = [], []
+    sample = {case['id']: case for case in cases if case['id'] in spec['audit_cases']}
     for capture in captures:
-        for case_id in spec['audit_cases']:
-            for condition in ('original', 'candidate'):
-                prefix = f'confirmation:{condition}:{case_id}:'
-                if capture['stage'].startswith(prefix):
-                    token = secrets.token_hex(16)
-                    case = next(case for case in cases if case['id'] == case_id)
-                    examples.append({'id': token, 'case_id': case_id, 'prompt': case['prompt'],
-                                     'rubric': AUDIT_RUBRIC,
-                                     'text': _bytes(root / capture['path']).decode('utf-8')})
-                    mapping.append({'id': token, 'condition': condition, 'stage': capture['stage']})
+        stage, _, _trial = capture['stage'].rpartition(':')
+        phase, _, condition_case = stage.partition(':')
+        condition, _, case_id = condition_case.partition(':')
+        if phase != 'confirmation' or condition not in {'original', 'candidate'} or case_id not in sample:
+            continue
+        token = secrets.token_hex(16)
+        data = _bytes(root / capture['path'])
+        response = root / 'audit-responses' / (token + '.txt')
+        response.parent.mkdir(exist_ok=True)
+        with response.open('xb') as stream:
+            stream.write(data)
+        examples.append(_audit_entry(token, sample[case_id], _hash(data)))
+        mapping.append({'id': token, 'condition': condition, 'stage': capture['stage']})
     secrets.SystemRandom().shuffle(examples)
-    _write(root / 'audit-inputs.json', {'status': 'pending_independent_review',
-                                     'verdict_policy': 'pass means the positive criterion is satisfied; assess independently of string assertions',
-                                     'examples': examples})
+    _write(root / 'audit-inputs.json', _audit_index(examples))
     _write(root / 'private-audit-mapping.json', mapping)
     row['semantic_usefulness'] = 'unverified_pending_blind_review_and_human_adjudication'
 
@@ -385,18 +445,22 @@ def _replay(root: Path, result: dict, cases: list[dict], stage: str, captures: l
 
 def report(output: Path, *, audited: bool = True) -> dict:
     """Reconstruct descriptive results from bytes, not a supplied success label."""
+    output = output.resolve()
     inputs = _read(output / 'study-input.json')
     prepared = Path(inputs['prepared_path'])
     preparation = _read(prepared / 'prepared.json')
     reservation = _read(prepared / 'execution-reservation.json')
-    if reservation != {'output': str(output.resolve()),
-                       'approval_sha256': _hash(json.dumps(inputs['approval'], sort_keys=True).encode('utf-8'))}:
+    if (reservation != _reservation(inputs['approval'], output, prepared)
+            or reservation != _read(_claim_path(inputs['approval']))):
         raise ValueError('Execution is not the reserved approved attempt')
     if (inputs['framework'] != preparation['framework'] or _identity() != inputs['framework']
             or inputs['runner_sha256'] != preparation['runner_sha256']
             or inputs['runner_sha256'] != _hash(Path(__file__).read_bytes())):
         raise ValueError('Framework identity or study runner changed')
-    if _hash(_bytes(prepared / 'manifest.json')) != inputs['manifest_sha256']:
+    if (_hash(_bytes(prepared / 'manifest.json')) != inputs['manifest_sha256']
+            or inputs['manifest_sha256'] != preparation['manifest_sha256']
+            or inputs['manifest_sha256'] != inputs['approval']['manifest_sha256']
+            or inputs['approved_usd'] != inputs['approval']['approved_usd']):
         raise ValueError('Frozen inputs changed')
     manifest, loaded = _manifest(prepared / 'manifest.json', reviewed=True)
     if manifest != inputs['manifest']:
@@ -435,23 +499,33 @@ def report(output: Path, *, audited: bool = True) -> dict:
                 raise ValueError('Completed study row contains incomplete optimization')
             if (row['confirmation_candidate'] is not None) != bool(optimization.get('candidate_path')):
                 raise ValueError('Confirmation candidate does not match optimization selection')
+            required_stages: list[str] = []
+
+            def replay(result: dict, cases: list[dict], stage: str, trials: int) -> None:
+                _replay(row_path.parent, result, cases, stage, row['captures'], trials)
+                required_stages.extend(f'{stage}:{case["id"]}:{trial + 1}'
+                                       for case in cases for trial in range(trials))
+
             baseline_train = _read(row_path.parent / 'optimization/baseline-train.json')
-            _replay(row_path.parent, baseline_train, item['train'], 'baseline:train', row['captures'], 3)
+            replay(baseline_train, item['train'], 'baseline:train', 3)
             with capture_skill(_path(prepared, item['spec']['source_path'])) as original:
                 best_files = dict(original.files)
                 baseline_errors = _static_errors(original.root)
-                if optimization.get('source_digest') != original.digest:
+                if (study_source_digest(original.files) != item['spec']['source_digest']
+                        or optimization.get('source_digest') != original.digest
+                        or optimization.get('suite_digest') != item['spec']['suite_sha256']):
                     raise ValueError('Optimization source differs from frozen original')
             best_train = baseline_train
             kept_iterations = []
             iterations = optimization.get('iterations', [])
-            if len(iterations) > 2:
+            if not 1 <= len(iterations) <= 2:
                 raise ValueError('Study exceeded its frozen two-iteration protocol')
             for expected_number, iteration in enumerate(iterations, 1):
                 number = iteration['iteration']
                 if number != expected_number:
                     raise ValueError('Optimization iterations are not sequential')
                 proposal = next((entry for entry in row['captures'] if entry['stage'] == f'proposal:{number}'), None)
+                required_stages.append(f'proposal:{number}')
                 if proposal is None:
                     raise ValueError('Optimization iteration lacks its captured proposal')
                 hypothesis, proposed_files = _edits(_bytes(_path(row_path.parent, proposal['path'])).decode('utf-8'),
@@ -472,10 +546,11 @@ def report(output: Path, *, audited: bool = True) -> dict:
                     raise ValueError('Candidate digest or static analysis differs from measured proposal')
                 if iteration['baseline'] != best_train:
                     raise ValueError('Optimization training baseline was substituted')
-                _replay(row_path.parent, iteration['candidate'], item['train'], f'candidate:{number}:train', row['captures'], 3)
+                replay(iteration['candidate'], item['train'], f'candidate:{number}:train', 3)
                 gain = (_no_regression(iteration['candidate'], iteration['baseline'])
                         and iteration['candidate']['passed'] > iteration['baseline']['passed'])
-                if (iteration['decision'] == 'provisional_keep') != gain:
+                if (iteration['decision'] != ('provisional_keep' if gain else 'revert')
+                        or iteration['reason'] != ('training_gain' if gain else 'no_protected_training_gain')):
                     raise ValueError('Optimization decision differs from measured training results')
                 if gain:
                     best_train = iteration['candidate']
@@ -483,14 +558,16 @@ def report(output: Path, *, audited: bool = True) -> dict:
                     kept_iterations.append(number)
                 elif number != len(iterations):
                     raise ValueError('Optimization continued after rejecting a candidate')
+            if len(iterations) < 2 and iterations[-1]['decision'] != 'revert':
+                raise ValueError('Optimization stopped before the frozen protocol allowed')
             if optimization.get('final_evaluation'):
                 for condition, key in [('original', 'baseline'), ('candidate', 'candidate')]:
-                    _replay(row_path.parent, optimization['final_evaluation'][key], item['final'],
-                            f'baseline:final' if condition == 'original' else 'candidate:final', row['captures'], 3)
+                    replay(optimization['final_evaluation'][key], item['final'],
+                           'baseline:final' if condition == 'original' else 'candidate:final', 3)
                 final_evaluation = optimization['final_evaluation']
                 accepted = (_no_regression(final_evaluation['candidate'], final_evaluation['baseline'])
                             and final_evaluation['candidate']['passed'] > 0)
-                if (optimization.get('decision') == 'keep') != accepted or bool(optimization.get('candidate_path')) != accepted:
+                if optimization.get('decision') != ('keep' if accepted else 'revert') or bool(optimization.get('candidate_path')) != accepted:
                     raise ValueError('Optimization final decision was substituted')
                 if not kept_iterations:
                     raise ValueError('Final candidate lacks a measured training gain')
@@ -505,10 +582,12 @@ def report(output: Path, *, audited: bool = True) -> dict:
                         raise ValueError('Selected candidate bytes changed')
                 if candidate_path != row_path.parent / 'optimization' / f'iteration-{kept_iterations[-1]}' / 'candidate':
                     raise ValueError('Selected candidate is not the last measured training selection')
-            _replay(row_path.parent, row['confirmation_original'], item['final'], 'confirmation:original', row['captures'], 5)
+            replay(row['confirmation_original'], item['final'], 'confirmation:original', 5)
             if row['confirmation_candidate'] is not None:
-                _replay(row_path.parent, row['confirmation_candidate'], item['final'], 'confirmation:candidate', row['captures'], 5)
-            _replay(row_path.parent, row['control'], item['final'], 'control:regression', row['captures'], 3)
+                replay(row['confirmation_candidate'], item['final'], 'confirmation:candidate', 5)
+            replay(row['control'], item['final'], 'control:regression', 3)
+            if required_stages != receipt_stages:
+                raise ValueError('Paid stage sequence differs from the frozen optimization and evaluation protocol')
             decision = _decision(row['confirmation_original'], row['confirmation_candidate'])
             control_baseline = _prefix(row['confirmation_original'], 3)
             rejected = _decision(control_baseline, row['control']) == 'rejected'
@@ -531,36 +610,42 @@ def report(output: Path, *, audited: bool = True) -> dict:
         raise ValueError('Missing, duplicated or excessive charged attempts')
     costs = [receipt.get('usage', {}).get('cost_usd') for receipt in all_receipts]
     known = [cost for cost in costs if type(cost) in {int, float} and math.isfinite(cost) and cost >= 0]
-    reported_cost = sum(known)
+    reported_cost = sum((Decimal(str(cost)) for cost in known), Decimal(0))
+    approved_cost = Decimal(str(inputs['approved_usd']))
+    core_limit = approved_cost - Decimal(str(inputs['approval']['audit_reserved_usd']))
     budget = execution['budget']
     if (budget['used'] != len(attempts) or budget['remaining'] != CORE_CALLS - len(attempts)
             or budget['limit'] != CORE_CALLS
-            or budget['max_cost_usd'] != inputs['approved_usd'] - inputs['approval']['audit_reserved_usd']
-            or not math.isclose(budget['reported_cost_usd'], reported_cost, abs_tol=1e-8)
+            or budget['max_cost_usd'] != float(core_limit)
+            or budget['reported_cost_usd'] != float(reported_cost)
             or budget['unknown_cost_attempts'] != len(costs) - len(known)):
         raise ValueError('Stored budget differs from actual call receipts')
-    if reported_cost > inputs['approved_usd']:
-        raise ValueError('Study exceeded its approved dollar ceiling')
-    complete = (not budget['unknown_cost_attempts'] and execution['source_unchanged']
+    over_budget = reported_cost > approved_cost
+    complete = (reported_cost <= core_limit and not budget['unknown_cost_attempts'] and execution['source_unchanged']
                 and all(row['status'] == 'completed' for row in rows))
     result = {'schema_version': 1, 'status': 'completed' if complete else 'incomplete', 'rows': rows,
             'framework': inputs['framework'], 'cli_version': inputs['cli_version'], 'budget': execution['budget'],
-            'assertion_study_complete': complete, 'semantic_usefulness_verified': False,
+            'corpus': corpus_identity(manifest),
+            'assertion_study_complete': complete, 'over_budget': over_budget, 'semantic_usefulness_verified': False,
             'independent_audit_complete': False,
             'human_adjudication_complete': False,
             'audit_allowance': {'max_calls': MAX_CALLS - CORE_CALLS,
-                               'remaining_total_usd': inputs['approved_usd'] - reported_cost,
+                               'remaining_total_usd': float(max(Decimal(0), approved_cost - reported_cost)),
                                'instructions': 'One bounded independent CLI audit session; no unrecorded model probes or retries.'},
             'limitations': ['Three skills are a descriptive pilot, not a population estimate.',
                             'Trials are not independent skills; no significance claim is made.',
                             'Text assertions do not establish tool or integration correctness.',
                             'Local receipts are not cryptographic provider authentication.']}
-    if audited and (output / 'audit-import').exists():
-        result['audit'] = _audit_results(output)
-        result['semantic_usefulness_verified'] = result['audit']['semantic_usefulness_verified']
-        result['independent_audit_complete'] = result['audit']['independent_audit_complete']
-        result['human_adjudication_complete'] = result['audit'].get('status') == 'completed'
+    if complete and audited and (output / 'audit-import').exists():
+        _add_audit(result, _audit_results(output))
     return result
+
+
+def _add_audit(result: dict, audit: dict) -> None:
+    result['audit'] = audit
+    result['semantic_usefulness_verified'] = audit['semantic_usefulness_verified']
+    result['independent_audit_complete'] = audit['independent_audit_complete']
+    result['human_adjudication_complete'] = audit['status'] == 'completed'
 
 
 def _audit_examples(output: Path) -> tuple[dict, dict, dict]:
@@ -571,7 +656,8 @@ def _audit_examples(output: Path) -> tuple[dict, dict, dict]:
         for model_index in range(2):
             root = output / f'row-{index}-{model_index}'
             path = root / 'audit-inputs.json'
-            audit = _read(path)
+            index_bytes = _bytes(path)
+            audit = _strict_json(index_bytes.decode('utf-8'))
             row = _read(root / 'row.json')
             captures = {entry['stage']: entry for entry in row['captures']}
             mapping = _read(root / 'private-audit-mapping.json')
@@ -581,22 +667,28 @@ def _audit_examples(output: Path) -> tuple[dict, dict, dict]:
             expected_stages = {f'confirmation:{condition}:{case}:{trial}' for condition in ('original', 'candidate')
                                if condition == 'original' or row.get('confirmation_candidate') is not None
                                for case in spec['audit_cases'] for trial in range(1, 6)}
-            if {entry['stage'] for entry in mapping} != expected_stages:
+            if len(mapping) != len(expected_stages) or {entry['stage'] for entry in mapping} != expected_stages:
                 raise ValueError('Blind audit does not cover all frozen sample trials')
-            suite = _read(_path(Path(inputs['prepared_path']), spec['suite_path']))
+            suite, _ = load_suite(_path(Path(inputs['prepared_path']), spec['suite_path']),
+                                  expected_sha256=spec['suite_sha256'])
             cases = {case['id']: case for case in suite['cases']}
             for example in audit['examples']:
-                label = mapped[example['id']]
+                example_id = example['id']
+                if not isinstance(example_id, str) or not re.fullmatch(r'[a-f0-9]{32}', example_id):
+                    raise ValueError('Invalid blind example ID')
+                label = mapped[example_id]
                 capture = captures[label['stage']]
-                expected_stage = f'confirmation:{label["condition"]}:{example["case_id"]}:'
-                if (not label['stage'].startswith(expected_stage) or example['id'] in examples
-                        or example['text'] != _bytes(_path(root, capture['path'])).decode('utf-8')
+                text = _bytes(_path(root, f'audit-responses/{example_id}.txt'))
+                expected_stage = f'confirmation:{label["condition"]}:{example["case_id"]}'
+                if (label['stage'].rpartition(':')[0] != expected_stage or example_id in examples
+                        or _hash(text) != example['text_sha256']
+                        or text != _bytes(_path(root, capture['path']))
                         or example['prompt'] != cases[example['case_id']]['prompt']
                         or example['rubric'] != AUDIT_RUBRIC):
                     raise ValueError('Blind audit content differs from frozen measured output')
-                examples[example['id']] = example
-                labels[example['id']] = dict(label, row=f'row-{index}-{model_index}', case=example['case_id'])
-            hashes[path.relative_to(output).as_posix()] = _hash(_bytes(path))
+                examples[example_id] = dict(example, text=text.decode('utf-8'))
+                labels[example_id] = dict(label, row=f'row-{index}-{model_index}', case=example['case_id'])
+            hashes[path.relative_to(output).as_posix()] = _hash(index_bytes)
     return examples, labels, hashes
 
 
@@ -605,12 +697,16 @@ def _audit_verdicts(findings: Any, examples: dict) -> dict:
         raise ValueError('Audit must assess every frozen example')
     assessed = {}
     for finding in findings:
+        if not isinstance(finding, dict):
+            raise ValueError('Audit findings must be objects')
         key = finding.get('id')
-        if key not in examples or key in assessed:
+        if not isinstance(key, str) or key not in examples or key in assessed:
             raise ValueError('Audit example IDs must match exactly')
         criteria = finding.get('criteria')
         if (not isinstance(criteria, list) or len(criteria) != 4
-                or {criterion.get('criterion') for criterion in criteria} != {1, 2, 3, 4}):
+                or any(not isinstance(criterion, dict) or type(criterion.get('criterion')) is not int
+                       for criterion in criteria)
+                or {criterion['criterion'] for criterion in criteria} != {1, 2, 3, 4}):
             raise ValueError('Audit must assess all four criteria')
         for criterion in criteria:
             empty_failure = (examples[key]['text'] == '' and criterion.get('evidence') == ''
@@ -639,7 +735,7 @@ def _audit_results(output: Path, import_root: Path | None = None) -> dict:
     independent = _audit_verdicts(review.get('findings'), examples)
     for finding in review['findings']:
         shortcoming = finding.get('assertion_shortcoming', {})
-        if (shortcoming.get('kind') not in {'false_accept', 'false_reject', 'none', 'undetermined'}
+        if (not isinstance(shortcoming, dict) or shortcoming.get('kind') not in {'false_accept', 'false_reject', 'none', 'undetermined'}
                 or not isinstance(shortcoming.get('rationale'), str) or not shortcoming['rationale'].strip()):
             raise ValueError('Independent audit must assess potential assertion shortcomings')
     transcript = _read(root / 'claude-transcript.json')
@@ -666,8 +762,8 @@ def _audit_results(output: Path, import_root: Path | None = None) -> dict:
     execution = _read(output / 'execution.json')
     inputs = _read(output / 'study-input.json')
     combined_calls = execution['budget']['used'] + len(calls)
-    combined_cost = execution['budget']['reported_cost_usd'] + cost
-    if combined_calls > MAX_CALLS or combined_cost > inputs['approved_usd']:
+    combined_cost = Decimal(str(execution['budget']['reported_cost_usd'])) + Decimal(str(cost))
+    if combined_calls > MAX_CALLS or combined_cost > Decimal(str(inputs['approved_usd'])):
         raise ValueError('Combined study and audit exceed approved limits')
     # Assessing every criterion completes the independent review, even when its
     # honest uncertainty needs later human adjudication. Preserve that uncertainty.
@@ -679,7 +775,7 @@ def _audit_results(output: Path, import_root: Path | None = None) -> dict:
                 'review_sha256': _hash(review_bytes), 'independent_audit_complete': independent_complete,
                 'independent_uncertain_examples': uncertain,
                 'semantic_usefulness_verified': False, 'preserved_independent_findings': review['findings'],
-                'combined_calls': combined_calls, 'combined_reported_cost_usd': combined_cost}
+                'combined_calls': combined_calls, 'combined_reported_cost_usd': float(combined_cost)}
     adjudication = _read(root / 'human-adjudication.json')
     if (adjudication.get('schema_version') != 1 or adjudication.get('review_sha256') != _hash(review_bytes)
             or not isinstance(adjudication.get('by'), str) or not adjudication['by'].strip()
@@ -710,7 +806,7 @@ def _audit_results(output: Path, import_root: Path | None = None) -> dict:
     return {'status': 'completed' if complete else 'undetermined', 'examples': len(examples),
             'independent_audit_complete': independent_complete,
             'independent_uncertain_examples': uncertain,
-            'combined_calls': combined_calls, 'combined_reported_cost_usd': combined_cost,
+            'combined_calls': combined_calls, 'combined_reported_cost_usd': float(combined_cost),
             'review_sha256': _hash(review_bytes), 'adjudication_sha256': _hash(_bytes(root / 'human-adjudication.json')),
             'preserved_disagreements': dissent, 'per_case_semantic_successes': totals,
             'supported_gain_rows': gains, 'semantic_usefulness_verified': complete and bool(gains),
@@ -720,21 +816,27 @@ def _audit_results(output: Path, import_root: Path | None = None) -> dict:
 def import_audit(output: Path, review: Path | None, adjudication: Path | None, transcript: Path | None,
                  audit_receipts: Path | None = None) -> dict:
     """Preserve original independent review before importing separate human decisions."""
-    if report(output, audited=False)['status'] != 'completed':
+    output = output.resolve()
+    result = report(output, audited=False)
+    if result['status'] != 'completed':
         raise ValueError('Complete the measured study before semantic audit import')
     root = output / 'audit-import'
     existing = root.exists()
     if not existing and (review is None or transcript is None or audit_receipts is None):
         raise ValueError('Initial audit import requires original independent review and transcript')
-    if existing and ((root / 'human-adjudication.json').exists() or adjudication is None):
+    installed_human = root / 'human-adjudication.json'
+    human_exists = installed_human.exists()
+    if human_exists and adjudication is None:
         raise ValueError('Adjudicated audit is immutable; create a new study version')
-    target = 'audited-report.json' if adjudication is not None else 'independent-audited-report.json'
-    if (output / target).exists():
+    target = output / ('audited-report.json' if adjudication is not None else 'independent-audited-report.json')
+    if target.exists():
         raise ValueError('Audit report already exists')
-    # Validate extracted protocol files without committing a malformed import.
-    # The accepted initial independent assessment remains immutable afterward.
+    # Build the report before installing evidence. If installing the report fails,
+    # a retry can publish it using the already accepted, byte-identical evidence.
     with tempfile.TemporaryDirectory(prefix='.audit-validation-', dir=output) as temporary:
-        staged = Path(temporary)
+        staging = Path(temporary)
+        staged = staging / 'evidence'
+        staged.mkdir()
         for name, source in [('independent-review.json', review), ('claude-transcript.json', transcript),
                              ('audit-receipts.json', audit_receipts)]:
             if existing:
@@ -747,15 +849,18 @@ def import_audit(output: Path, review: Path | None, adjudication: Path | None, t
                 raise ValueError('Missing independent audit evidence')
             (staged / name).write_bytes(data)
         if adjudication is not None:
-            (staged / 'human-adjudication.json').write_bytes(_bytes(adjudication))
-        _audit_results(output, staged)
-        if existing:
-            with (root / 'human-adjudication.json').open('xb') as stream:
-                stream.write(_bytes(staged / 'human-adjudication.json'))
-        else:
+            data = _bytes(adjudication)
+            if human_exists and data != _bytes(installed_human):
+                raise ValueError('Human adjudication cannot be replaced after import')
+            (staged / installed_human.name).write_bytes(data)
+        _add_audit(result, _audit_results(output, staged))
+        staged_report = staging / target.name
+        _write(staged_report, result)
+        if not existing:
             staged.rename(root)
-    result = report(output)
-    _write(output / target, result)
+        elif adjudication is not None and not human_exists:
+            os.link(staged / installed_human.name, installed_human)
+        os.link(staged_report, target)
     return result
 
 

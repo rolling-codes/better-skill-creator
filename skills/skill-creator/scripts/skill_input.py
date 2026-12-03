@@ -177,6 +177,15 @@ def _check_archive_directory(stream) -> None:
     stream.seek(0)
 
 
+def study_source_digest(files: dict[str, SourceFile]) -> str:
+    """Bind portable input bytes and executable intent, not host write bits.
+
+    Per-run candidate replay still uses full mode-sensitive source_digest.
+    """
+    return source_digest({name: SourceFile(item.data, 0o755 if item.mode & 0o111 else 0o644)
+                          for name, item in files.items()})
+
+
 @contextmanager
 def capture_skill(path: Path | str) -> Iterator[CapturedSkill]:
     """Yield a private immutable-input copy; never run supplied skill code."""

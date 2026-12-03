@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import hashlib
+import subprocess
 from pathlib import Path
 import zipfile
 
@@ -15,17 +16,43 @@ evidence = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(evidence)
 
 
-@pytest.mark.parametrize('complete,same_source', [(False, True), (True, False), (True, True)])
-def test_publication_requires_complete_study_from_release_source(tmp_path, monkeypatch, complete, same_source):
+@pytest.mark.parametrize('mutation', [None, 'incomplete', 'framework', 'independent_audit_complete',
+                                      'human_adjudication_complete', 'id', 'source_commit', 'source_digest',
+                                      'control_digest', 'suite_sha256', 'license_sha256', 'audit_cases'])
+def test_publication_requires_complete_study_from_release_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str | None
+) -> None:
     import sys
     sys.path.insert(0, str(ROOT / 'skills/skill-creator'))
     from scripts import improvement_study
 
-    source = {'commit': 'a' * 40, 'tree': 'b' * 40, 'clean': True}
-    monkeypatch.setattr(improvement_study, 'verify', lambda path: {'status': 'passed' if complete else 'incomplete'})
-    monkeypatch.setattr(improvement_study, 'report', lambda path: {'framework': source if same_source else {}})
-    with pytest.raises(ValueError, match='complete, matching live study'):
-        evidence.verify_study(tmp_path, source)
+    source = evidence.identity(ROOT)
+    source['clean'] = True
+    actual = {'framework': source, 'independent_audit_complete': True, 'human_adjudication_complete': True}
+    manifest = json.loads(subprocess.check_output(
+        ['git', 'show', 'HEAD:studies/v381/manifest.json'], cwd=ROOT))
+    for skill in manifest['skills']:
+        for field in ('source_path', 'suite_path', 'license_path', 'control_path'):
+            skill[field] = f"prepared/{skill['id']}/{field}"
+    failure = None
+    if mutation in actual:
+        actual.pop(mutation)
+        failure = 'complete, matching live study'
+    elif mutation == 'incomplete':
+        failure = 'complete, matching live study'
+    elif mutation is not None:
+        manifest['skills'][0][mutation] = 'substituted'
+        failure = 'committed v3.8.1 corpus'
+
+    actual['corpus'] = improvement_study.corpus_identity(manifest)
+    monkeypatch.setattr(improvement_study, 'verify',
+                        lambda path: {'status': 'incomplete' if mutation == 'incomplete' else 'passed'})
+    monkeypatch.setattr(improvement_study, 'report', lambda path: actual)
+    if failure is None:
+        assert evidence.verify_study(tmp_path, source) == actual
+    else:
+        with pytest.raises(ValueError, match=failure):
+            evidence.verify_study(tmp_path, source)
 
 
 def report_fixture(tmp_path):

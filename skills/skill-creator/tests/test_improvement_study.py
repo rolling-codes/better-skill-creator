@@ -1,9 +1,13 @@
 """Replayable study evidence must reflect frozen inputs and actual responses."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
+from collections.abc import Iterator
 
 import pytest
 
@@ -19,6 +23,7 @@ def dump(path: Path, value: dict) -> None:
 @pytest.fixture
 def manifest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(study, '_identity', lambda: {'commit': 'a' * 40, 'tree': 'b' * 40, 'clean': True})
+    monkeypatch.setattr(study, '_claim_store', lambda: tmp_path / 'shared-claims')
     base = tmp_path / 'sources'
     base.mkdir()
     skills = []
@@ -62,37 +67,21 @@ def fake_runtime(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(study, 'claude_command', lambda *args: ['mock-claude', *args])
     monkeypatch.setattr(study.subprocess, 'check_output', lambda *args, **kwargs: '2.1.318')
 
-    def evaluate(files: dict, cases: list[dict], *, budget: study.CallBudget, stage: str,
-                 receipt_callback, response_callback, model: str, trials: int = 3, **kwargs) -> dict:
-        text = 'BAD' if files['SKILL.md'].data.endswith(b'BAD') else 'OK'
-        rows = []
-        for case in cases:
-            outcomes = []
-            for number in range(trials):
-                label = f'{stage}:{case["id"]}:{number + 1}'
-                attempt = budget.consume(label)
-                budget.record_usage(attempt, {'cost_usd': 0.001})
-                receipt_callback({'attempt': attempt, 'stage': label, 'requested_model': model,
-                                  'observed_models': [model], 'status': 'completed', 'effort': 'medium',
-                                  'usage': {'cost_usd': 0.001}})
-                response_callback(label, text)
-                outcomes.append({'passed': study._assertions(text, case), 'response_sha256': study._hash(text.encode())})
-            rows.append({'id': case['id'], 'passed': sum(item['passed'] for item in outcomes), 'trials': trials, 'outcomes': outcomes})
-        return {'cases': rows, 'trials': trials * len(cases), 'passed': sum(row['passed'] for row in rows)}
+    from scripts import improve_skill as engine
 
-    def improve(path: Path, suite_path: Path, *, output: Path, budget, model, receipt_callback, response_callback, **kwargs) -> dict:
-        output.mkdir()
-        suite, _ = study.load_suite(suite_path)
-        with study.capture_skill(path) as captured:
-            digest = captured.digest
-            result = evaluate(captured.files, [case for case in suite['cases'] if case['split'] == 'train'],
-                              budget=budget, stage='baseline:train', model=model,
-                              receipt_callback=receipt_callback, response_callback=response_callback)
-        dump(output / 'baseline-train.json', result)
-        return {'status': 'completed', 'source_digest': digest, 'decision': 'no_improvement', 'iterations': [], 'candidate_path': None}
+    def transport(prompt: str, *, budget: study.CallBudget, stage: str, model: str,
+                  receipt_callback, effort: str, **kwargs) -> str:
+        attempt = budget.consume(stage)
+        budget.record_usage(attempt, {'cost_usd': 0.001})
+        receipt_callback({'attempt': attempt, 'stage': stage, 'requested_model': model, 'observed_models': [model],
+                          'status': 'completed', 'effort': effort, 'usage': {'cost_usd': 0.001}})
+        if stage.startswith('proposal:'):
+            return json.dumps({'hypothesis': 'Clarify the requested output.',
+                               'edits': [{'path': 'SKILL.md', 'content':
+                                          '---\nname: study-sample\ndescription: Return text on request.\n---\nReturn OK.'}]})
+        return 'BAD' if stage.startswith('control:') else 'OK'
 
-    monkeypatch.setattr(study, '_evaluate', evaluate)
-    monkeypatch.setattr(study, 'improve_skill', improve)
+    monkeypatch.setattr(engine, 'call_claude_text', transport)
 
 
 def execute(manifest: Path, tmp_path: Path) -> Path:
@@ -106,7 +95,8 @@ def execute(manifest: Path, tmp_path: Path) -> Path:
 
 def approval(prepared: Path) -> Path:
     path = prepared.parent / 'approval.json'
-    dump(path, {'approved': True, 'manifest_sha256': study._hash((prepared / 'manifest.json').read_bytes()),
+    dump(path, {'approved': True, 'approval_id': 'a' * 32, 'spending_control_evidence': 'fixture cap',
+                'manifest_sha256': study._hash((prepared / 'manifest.json').read_bytes()),
                 'approved_usd': 2.0, 'audit_reserved_usd': 0.25, 'estimated_cost_usd': 1.5,
                 'estimated_max_calls': 900, 'approved_by': 'fixture user', 'evidence': 'fixture authorization',
                 'approved_at': '2026-12-03', 'pricing_source': 'fixture pricing'})
@@ -160,7 +150,7 @@ def test_changed_suite_is_rejected_before_dispatch(manifest: Path, tmp_path: Pat
         study.run(prepared, tmp_path / 'execution', live=True, approval_path=approval(prepared))
 
 
-@pytest.mark.parametrize('mutation', ['empty_prompt', 'alias', 'same_author', 'unknown_license'])
+@pytest.mark.parametrize('mutation', ['empty_prompt', 'alias', 'same_expected_model', 'same_author', 'unknown_license'])
 def test_invalid_study_inputs_cannot_prepare(manifest: Path, tmp_path: Path, mutation: str) -> None:
     value = study._read(manifest)
     if mutation == 'empty_prompt':
@@ -171,6 +161,8 @@ def test_invalid_study_inputs_cannot_prepare(manifest: Path, tmp_path: Path, mut
         value['skills'][0]['suite_sha256'] = study._hash(path.read_bytes())
     elif mutation == 'alias':
         value['models'][0]['requested'] = 'sonnet'
+    elif mutation == 'same_expected_model':
+        value['models'][1]['expected'] = value['models'][0]['expected']
     elif mutation == 'same_author':
         value['skills'][1]['author'] = value['skills'][0]['author']
     else:
@@ -299,6 +291,15 @@ def test_real_improvement_engine_selects_and_confirms_candidate(manifest: Path, 
     row = study._read(output / 'row-0-0/row.json')
     assert Path(row['optimization']['candidate_path']).is_dir()
     assert row['optimization']['decision'] == 'keep'
+    monkeypatch.chdir(tmp_path)
+    assert study.report(Path(output.name)) == result
+    row_path = output / 'row-0-0/row.json'
+    # A selected candidate cannot be relabeled as a final rejection.
+    rejected = dict(row['optimization'], decision='revert', candidate_path=None)
+    dump(row_path, dict(row, optimization=rejected, confirmation_candidate=None, decision='no_candidate'))
+    with pytest.raises(ValueError, match='final decision'):
+        study.report(output)
+    dump(row_path, row)
     candidate = Path(row['optimization']['candidate_path'])
     (candidate / 'SKILL.md').write_text((candidate / 'SKILL.md').read_text(encoding='utf-8') + '\nUnmeasured change.\n', encoding='utf-8')
     with study.capture_skill(candidate) as captured:
@@ -352,21 +353,25 @@ def test_study_input_identity_ignores_host_write_bits_but_binds_bytes_and_execut
     assert study.study_source_digest(linux) != study.study_source_digest({'SKILL.md': SourceFile(b'original', 0o755)})
 
 
+def sync_audit_review(review: Path, transcript: Path, receipts: Path, assessment: dict) -> None:
+    telemetry = study._read(transcript)
+    telemetry['result'] = json.dumps({key: value for key, value in assessment.items() if key != 'transcript_sha256'})
+    dump(transcript, telemetry)
+    assessment['transcript_sha256'] = study._hash(transcript.read_bytes())
+    dump(review, assessment)
+    ledger = study._read(receipts)
+    ledger['calls'][0]['transcript_sha256'] = assessment['transcript_sha256']
+    dump(receipts, ledger)
+
+
 def test_human_can_resolve_preserved_independent_uncertainty(manifest: Path, tmp_path: Path, fake_runtime: None) -> None:
     output = execute(manifest, tmp_path)
     review, human, transcript = audit_files(output, tmp_path)
     assessment = study._read(review)
     key = assessment['findings'][0]['id']
     assessment['findings'][0]['criteria'][0]['verdict'] = 'undetermined'
-    telemetry = study._read(transcript)
-    telemetry['result'] = json.dumps({name: value for name, value in assessment.items() if name != 'transcript_sha256'})
-    dump(transcript, telemetry)
-    assessment['transcript_sha256'] = study._hash(transcript.read_bytes())
-    dump(review, assessment)
     receipt_path = tmp_path / 'audit-receipts.json'
-    ledger = study._read(receipt_path)
-    ledger['calls'][0]['transcript_sha256'] = assessment['transcript_sha256']
-    dump(receipt_path, ledger)
+    sync_audit_review(review, transcript, receipt_path, assessment)
     adjudication = study._read(human)
     adjudication['review_sha256'] = study._hash(review.read_bytes())
     adjudication['findings'][0]['rationale'] = 'The human resolved the preserved uncertainty from the supplied task facts.'
@@ -390,8 +395,14 @@ def test_audit_keeps_original_review_and_separate_human_adjudication(manifest: P
     assert study.verify(output)['status'] == 'passed'
 
 
-@pytest.mark.parametrize('mutation', ['missing_id', 'wrong_quote', 'changed_audit'])
-def test_audit_rejects_incomplete_or_unbound_evidence(manifest: Path, tmp_path: Path, fake_runtime: None, mutation: str) -> None:
+@pytest.mark.parametrize('mutation,error', [
+    ('missing_id', 'every frozen example'), ('wrong_quote', 'actual measured response'),
+    ('changed_audit', 'provenance or frozen inputs'), ('bad_finding', 'findings must be objects'),
+    ('bad_criterion', 'all four criteria'),
+])
+def test_audit_rejects_incomplete_or_unbound_evidence(
+    manifest: Path, tmp_path: Path, fake_runtime: None, mutation: str, error: str
+) -> None:
     output = execute(manifest, tmp_path)
     review, human, transcript = audit_files(output, tmp_path)
     value = study._read(review)
@@ -399,11 +410,19 @@ def test_audit_rejects_incomplete_or_unbound_evidence(manifest: Path, tmp_path: 
         value['findings'].pop()
     elif mutation == 'wrong_quote':
         value['findings'][0]['criteria'][0]['evidence'] = 'never produced this response'
+    elif mutation == 'bad_finding':
+        value['findings'][0] = None
+    elif mutation == 'bad_criterion':
+        value['findings'][0]['criteria'][0] = None
     else:
         value['audit_inputs']['row-0-0/audit-inputs.json'] = '0' * 64
-    dump(review, value)
-    with pytest.raises(ValueError):
-        study.import_audit(output, review, human, transcript, tmp_path / 'audit-receipts.json')
+    receipts = tmp_path / 'audit-receipts.json'
+    sync_audit_review(review, transcript, receipts, value)
+    adjudication = study._read(human)
+    adjudication['review_sha256'] = study._hash(review.read_bytes())
+    dump(human, adjudication)
+    with pytest.raises(ValueError, match=error):
+        study.import_audit(output, review, human, transcript, receipts)
 
 
 def test_unresolved_human_verdict_cannot_verify_semantic_usefulness(manifest: Path, tmp_path: Path, fake_runtime: None) -> None:
@@ -444,20 +463,214 @@ def test_audit_cost_receipt_must_match_original_provider_telemetry(manifest: Pat
 
 
 def test_approval_reserves_one_execution_even_with_fresh_output(manifest: Path, tmp_path: Path, fake_runtime: None) -> None:
-    execute(manifest, tmp_path)
+    prepared = tmp_path / 'prepared'
+    study.prepare(manifest, prepared)
+    copied = tmp_path / 'copied'
+    shutil.copytree(prepared, copied)
+    issued = approval(prepared)
+    study.run(prepared, tmp_path / 'execution', live=True, approval_path=issued)
     with pytest.raises(FileExistsError):
-        study.run(tmp_path / 'prepared', tmp_path / 'second-execution', live=True,
-                  approval_path=tmp_path / 'approval.json')
+        study.run(copied, tmp_path / 'second-execution', live=True, approval_path=issued)
+    assert not (copied / 'execution-reservation.json').exists()
+    assert not (tmp_path / 'second-execution').exists()
 
 
 def test_bad_audit_extraction_does_not_poison_completed_study(manifest: Path, tmp_path: Path, fake_runtime: None) -> None:
     output = execute(manifest, tmp_path)
     review, human, transcript = audit_files(output, tmp_path)
     original = review.read_bytes()
-    review.write_text('{}', encoding='utf-8')
-    with pytest.raises(ValueError):
+    extracted = study._read(review)
+    extracted['findings'][0]['assertion_shortcoming']['rationale'] = 'Valid content but not what the transcript said.'
+    dump(review, extracted)
+    with pytest.raises(ValueError, match='differs from its original Claude transcript'):
         study.import_audit(output, review, human, transcript, tmp_path / 'audit-receipts.json')
     assert not (output / 'audit-import').exists()
     review.write_bytes(original)
     result = study.import_audit(output, review, human, transcript, tmp_path / 'audit-receipts.json')
     assert result['audit']['status'] == 'completed'
+
+
+def test_cli_version_timeout_leaves_approval_available(
+    manifest: Path, tmp_path: Path, fake_runtime: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    prepared = tmp_path / 'prepared'
+    study.prepare(manifest, prepared)
+    issued = approval(prepared)
+
+    def timeout(cmd: list[str], *, timeout: int, **kwargs) -> str:
+        assert 0 < timeout <= 30
+        raise subprocess.TimeoutExpired(cmd, timeout)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(study.subprocess, 'check_output', timeout)
+        with pytest.raises(subprocess.TimeoutExpired):
+            study.run(prepared, tmp_path / 'execution', live=True, approval_path=issued)
+    assert not (prepared / 'execution-reservation.json').exists()
+    assert not study._claim_store().exists()
+    assert study.run(prepared, tmp_path / 'execution', live=True, approval_path=issued)['status'] == 'completed'
+
+
+def test_extra_paid_stage_cannot_be_hidden_in_matching_capture_and_receipt(
+    manifest: Path, tmp_path: Path, fake_runtime: None
+) -> None:
+    output = execute(manifest, tmp_path)
+    path = output / 'row-0-0/row.json'
+    row = study._read(path)
+    row['captures'].append(dict(row['captures'][0], stage='candidate:2:train:train-0:1'))
+    row['receipts'].append(dict(row['receipts'][0], stage='candidate:2:train:train-0:1'))
+    dump(path, row)
+    with pytest.raises(ValueError, match='Paid stage sequence'):
+        study.report(output)
+
+
+def test_over_budget_attempt_is_saved_and_replayed(
+    manifest: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts import claude_process as process
+
+    monkeypatch.setattr(study, 'claude_command', lambda *args: ['mock-claude', *args])
+    monkeypatch.setattr(study.subprocess, 'check_output', lambda *args, **kwargs: '2.1.318')
+    monkeypatch.setattr(process, 'claude_command', lambda *args: ['mock-claude', *args])
+    launches = []
+
+    def run(command: list[str], prompt: str, **kwargs) -> process.ProcessResult:
+        launches.append(command)
+        return process.ProcessResult(returncode=0, stdout=json.dumps({'is_error': False, 'result': 'OK',
+                                     'modelUsage': {'claude-model-20261201-a': {}}, 'total_cost_usd': 2.01}))
+
+    monkeypatch.setattr(process, 'run_process', run)
+    prepared = tmp_path / 'prepared'
+    study.prepare(manifest, prepared)
+    output = tmp_path / 'execution'
+    result = study.run(prepared, output, live=True, approval_path=approval(prepared))
+    assert result['status'] == 'incomplete' and result['over_budget']
+    assert result['budget']['reported_cost_usd'] == 2.01
+    assert result['audit_allowance']['remaining_total_usd'] == 0
+    assert len(launches) == 1
+    assert study._read(output / 'report.json') == study.report(output) == result
+    assert study.verify(output)['status'] == 'incomplete'
+
+
+@pytest.mark.parametrize('initial', [True, False])
+def test_audit_report_publication_failure_allows_identical_retry(
+    manifest: Path, tmp_path: Path, fake_runtime: None, monkeypatch: pytest.MonkeyPatch, initial: bool
+) -> None:
+    output = execute(manifest, tmp_path)
+    review, human, transcript = audit_files(output, tmp_path)
+    receipts = tmp_path / 'audit-receipts.json'
+    if not initial:
+        study.import_audit(output, review, None, transcript, receipts)
+    real_link = study.os.link
+
+    def link(source: Path, target: Path) -> None:
+        if target.name == 'audited-report.json':
+            raise OSError('Injected report publication failure')
+        real_link(source, target)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(study.os, 'link', link)
+        with pytest.raises(OSError, match='publication failure'):
+            study.import_audit(output, review, human, transcript, receipts)
+
+    installed = output / 'audit-import/human-adjudication.json'
+    accepted = installed.read_bytes()
+    assert not (output / 'audited-report.json').exists()
+    changed = study._read(human)
+    changed['by'] = 'Different human'
+    changed_path = tmp_path / 'changed.json'
+    dump(changed_path, changed)
+    with pytest.raises(ValueError, match='cannot be replaced'):
+        study.import_audit(output, review, changed_path, transcript, receipts)
+    assert study.import_audit(output, review, human, transcript, receipts)['human_adjudication_complete']
+    assert installed.read_bytes() == accepted
+    assert study.verify(output)['status'] == 'passed'
+
+
+def test_blind_mapping_rejects_duplicate_stage_with_distinct_ids(
+    manifest: Path, tmp_path: Path, fake_runtime: None
+) -> None:
+    output = execute(manifest, tmp_path)
+    root = output / 'row-0-0'
+    index = study._read(root / 'audit-inputs.json')
+    mapping = study._read(root / 'private-audit-mapping.json')
+    entry = index['examples'][0]
+    label = next(label for label in mapping if label['id'] == entry['id'])
+    duplicate_id = '0' * 32
+    shutil.copyfile(root / 'audit-responses' / (entry['id'] + '.txt'),
+                    root / 'audit-responses' / (duplicate_id + '.txt'))
+    index['examples'].append(dict(entry, id=duplicate_id))
+    mapping.append(dict(label, id=duplicate_id))
+    dump(root / 'audit-inputs.json', index)
+    dump(root / 'private-audit-mapping.json', mapping)
+    with pytest.raises(ValueError, match='all frozen sample trials'):
+        study._audit_examples(output)
+
+
+def test_oversized_audit_index_fails_before_reservation(
+    manifest: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    spec = study._read(manifest)
+    skill = spec['skills'][0]
+    suite_path = manifest.parent / skill['suite_path']
+    suite = study._read(suite_path)
+    suite['cases'][3]['prompt'] = 'é' * 20_000
+    dump(suite_path, suite)
+    skill['suite_sha256'] = study._hash(suite_path.read_bytes())
+    dump(manifest, spec)
+    prepared = tmp_path / 'prepared'
+    study.prepare(manifest, prepared)
+
+    def unexpected(*args: str) -> list[str]:
+        pytest.fail('Audit export sizing must precede version checks and model calls')
+
+    monkeypatch.setattr(study, 'claude_command', unexpected)
+    with pytest.raises(ValueError, match='bounded audit index'):
+        study.run(prepared, tmp_path / 'execution', live=True, approval_path=approval(prepared))
+    assert not study._claim_store().exists()
+    assert not (prepared / 'execution-reservation.json').exists()
+
+
+
+def test_control_snapshot_is_checked_even_if_prepared_bytes_are_restored(
+    manifest: Path, tmp_path: Path, fake_runtime: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts.skill_input import CapturedSkill
+
+    prepared = tmp_path / 'prepared'
+    study.prepare(manifest, prepared)
+    control = prepared / 'inputs/skill-0/control_path'
+    target = control / 'SKILL.md'
+    real_capture = study.capture_skill
+    live = False
+    changed = False
+
+    def version(*args: object, **kwargs: object) -> str:
+        nonlocal live
+        live = True
+        return '2.1.318'
+
+    @contextmanager
+    def capture(path: Path) -> Iterator[CapturedSkill]:
+        nonlocal changed
+        if live and path == control and not changed:
+            changed = True
+            original = target.read_bytes()
+            target.write_bytes(original + b'\nUnfrozen control instruction.')
+            try:
+                with real_capture(path) as captured:
+                    target.write_bytes(original)
+                    yield captured
+            finally:
+                target.write_bytes(original)
+        else:
+            with real_capture(path) as captured:
+                yield captured
+
+    monkeypatch.setattr(study.subprocess, 'check_output', version)
+    monkeypatch.setattr(study, 'capture_skill', capture)
+    output = tmp_path / 'execution'
+    assert study.run(prepared, output, live=True, approval_path=approval(prepared))['status'] == 'incomplete'
+    assert changed
+    row = study._read(output / 'row-0-0/row.json')
+    assert row['confirmation_original']['passed'] == 30
+    assert not any(receipt['stage'].startswith('control:') for receipt in row['receipts'])

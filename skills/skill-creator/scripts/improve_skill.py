@@ -97,9 +97,12 @@ def _suite_bytes(path: Path) -> bytes:
     return raw
 
 
-def load_suite(path: Path) -> tuple[dict, str]:
+def load_suite(path: Path, *, expected_sha256: str | None = None) -> tuple[dict, str]:
     """Load a bounded, reviewed acceptance suite with separate train/final cases."""
     raw = _suite_bytes(path)
+    digest = hashlib.sha256(raw).hexdigest()
+    if expected_sha256 is not None and digest != expected_sha256:
+        raise ValueError('Acceptance suite bytes changed')
     if scan_credentials({'suite.json': SourceFile(raw, 0o644)}, high_confidence_only=True).findings:
         raise ValueError('Acceptance suite requires credential sanitization')
     suite = _strict_json(raw.decode('utf-8'))
@@ -153,7 +156,7 @@ def load_suite(path: Path) -> tuple[dict, str]:
             raise ValueError('Each case requires positive task evidence, not only forbidden text')
     if {case['split'] for case in cases} != {'train', 'final'}:
         raise ValueError('Require both training and final evaluation cases')
-    return suite, hashlib.sha256(raw).hexdigest()
+    return suite, digest
 
 
 def _write_json(path: Path, data: dict) -> None:
@@ -380,9 +383,10 @@ def improve_skill(path: Path, suite_path: Path | None = None, *, output: Path,
                   budget: CallBudget | None = None,
                   receipt_callback: Callable[[dict], None] | None = None,
                   response_callback: Callable[[str, str], None] | None = None,
-                  effort: str | None = None) -> dict:
+                  effort: str | None = None, expected_source_digest: str | None = None,
+                  expected_suite_sha256: str | None = None) -> dict:
     """Preview or evaluate isolated whole-skill candidates; never adopt into the input."""
-    from scripts.skill_input import capture_skill
+    from scripts.skill_input import capture_skill, study_source_digest
     if type(max_iterations) is not int or not 1 <= max_iterations <= 3:
         raise ValueError('max_iterations must be between 1 and 3')
     budget = budget if budget is not None else CallBudget(max_calls)
@@ -414,6 +418,8 @@ def improve_skill(path: Path, suite_path: Path | None = None, *, output: Path,
         if context_digest is not None:
             report['proposal_context_digest'] = context_digest
         with capture_skill(source) as captured:
+            if expected_source_digest is not None and study_source_digest(captured.files) != expected_source_digest:
+                raise ValueError('Original bytes differ from the frozen study source')
             report['source_digest'] = captured.digest
             if suite_path is None:
                 proposed = {'schema_version': 1, 'reviewed': False, 'context_sufficient': False,
@@ -440,7 +446,7 @@ def improve_skill(path: Path, suite_path: Path | None = None, *, output: Path,
                 report.update(status='pending_review', next_action='Review and freeze proposed train/final text cases before live improvement.',
                               proposed_suite=proposed)
                 return _finish(output, report, budget)
-            suite, suite_digest = load_suite(suite_path)
+            suite, suite_digest = load_suite(suite_path, expected_sha256=expected_suite_sha256)
             report['suite_digest'] = suite_digest
             report['context_files'] = suite['context_files']
             report['editable_files'] = suite['editable_files']

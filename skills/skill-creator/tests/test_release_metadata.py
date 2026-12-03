@@ -20,14 +20,18 @@ def test_release_version_agrees_across_manifests_and_readme():
     manifest = yaml.safe_load((SKILL_ROOT / "skill.yaml").read_text(encoding="utf-8"))
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     badge = re.search(
-        r"\[!\[Release v([^\]]+)\]\(https://img\.shields\.io/badge/release-v([^-]+)-blue\.svg\)\]"
-        r"\(https://github\.com/rolling-codes/better-skill-creator/releases/tag/v([^)]+)\)",
+        r"\[!\[Release candidate v([^\]]+)\]\(https://img\.shields\.io/badge/release_candidate-v([^-]+)-blue\.svg\)\]"
+        r"\(CHANGELOG\.md#([^)]+)\)",
         readme,
     )
 
     assert badge is not None, "README must expose the release badge and release link"
     assert plugin["version"] == manifest["version"] == bsc.VERSION
-    assert badge.groups() == (bsc.VERSION,) * 3
+    assert badge.groups()[:2] == (bsc.VERSION,) * 2
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    heading = re.search(rf"^## \[{re.escape(bsc.VERSION)}\] - (\d{{4}}-\d{{2}}-\d{{2}})$", changelog, re.MULTILINE)
+    assert heading is not None
+    assert badge.group(3) == bsc.VERSION.replace(".", "") + "---" + heading.group(1)
     current = re.search(r"^Current version: v(\d+\.\d+\.\d+)\.", readme, re.MULTILINE)
     assert current is not None, "README must state the current version under Release notes"
     assert current.group(1) == bsc.VERSION

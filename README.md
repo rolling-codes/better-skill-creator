@@ -1,6 +1,6 @@
 # Better Skill Creator
 
-[![Release v3.8.1](https://img.shields.io/badge/release-v3.8.1-blue.svg)](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.8.1)
+[![Release candidate v3.8.1](https://img.shields.io/badge/release_candidate-v3.8.1-blue.svg)](CHANGELOG.md#381---2026-12-03)
 [![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-Skill-blueviolet.svg)](https://claude.ai/code)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-green.svg)](#requirements)
 [![License](https://img.shields.io/badge/license-No%20resale-blue.svg)](LICENSE)
@@ -129,7 +129,7 @@ Start with a reproducible failure, make a focused change, and add regression cov
 
 ## Release notes
 
-Current version: v3.8.1. The study tooling extends v3.8.0's safe skill inspection, isolated text-task improvement, technique learning, and specialty generators. See the [release record](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.8.1) for execution status, measured results, validation, and downloads, and [CHANGELOG.md](CHANGELOG.md) for source changes. Publication requires complete live evidence and final release verification.
+Current version: v3.8.1. The study tooling extends v3.8.0's safe skill inspection, isolated text-task improvement, technique learning, and specialty generators. See the [study plan](docs/STUDY_V381.md) for execution and evidence requirements and [CHANGELOG.md](CHANGELOG.md) for source changes. Publication requires complete live evidence and final release verification.
 
 ## License
 

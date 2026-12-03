@@ -49,12 +49,16 @@ are permitted. Each row exports up to 20 responses (two cases, five trials, two
 conditions). Missing candidates leave candidate slots not applicable; original
 responses still require audit rather than being replaced with a different success.
 
-**Proposed monetary ceiling: USD 25, requiring explicit approval.** This is an
-operational cap, not a quote or predicted bill. Before execution, calculate a
-fresh model-price estimate against this manifest and the configured per-call
-limits, record it with the approval, and stop when the approved limit is reached.
-An inability to enforce the ceiling or unavailable usage telemetry blocks live
-eligibility. No provider calls have been authorized by this document.
+**Proposed spending ceiling: USD 25, requiring explicit approval.** The runner
+forwards the remaining core allowance to Claude Code's `--max-budget-usd`.
+This is a best-effort stop: an in-flight CLI call can exceed it, and receipt
+checks detect spend only after it is incurred. The runner does not provision or
+verify a hard ceiling. Before starting either the core run or the external
+audit, the operator must verify an independent provider-side control that
+enforces the combined ceiling, or establish and reserve a defensible maximum
+overage for both phases within that ceiling. Record the control and its
+verification or the overage calculation with the approval. If neither is
+available, do not run live. No provider calls are authorized by this document.
 
 As a planning example, 429 calls per model at 15,000 input and 1,000 output tokens
 per call imply about USD 18.02 before the reserved audit allowance, cache effects,
@@ -74,6 +78,7 @@ user's actual approval in a separate UTF-8 JSON file; do not manufacture it:
 ```json
 {
   "approved": true,
+  "approval_id": "<unique 32-character lowercase hexadecimal ID>",
   "manifest_sha256": "<from prepared.json>",
   "approved_usd": 25,
   "audit_reserved_usd": 3,
@@ -82,7 +87,8 @@ user's actual approval in a separate UTF-8 JSON file; do not manufacture it:
   "pricing_source": "<dated pricing and token assumptions>",
   "approved_by": "<actual user>",
   "approved_at": "<actual approval timestamp>",
-  "evidence": "<retained approval reference>"
+  "evidence": "<retained approval reference>",
+  "spending_control_evidence": "<verified combined provider limit or maximum overage and dispatch limits>"
 }
 ```
 
@@ -92,13 +98,20 @@ python -m scripts.improvement_study report ../../runs/v381-study
 python -m scripts.improvement_study verify ../../runs/v381-study
 ```
 
-The prepared allowance can be executed once. A failed attempt stays recorded;
-another run needs a separately frozen study version and fresh authorization.
+All preparations under the operator account share the approval claim ledger at
+`~/.bsc/study-approval-claims/`. Use the same account and ledger for every attempt
+and for replay; the ledger is local and does not coordinate independent hosts
+or accounts. Keep its winning claim alongside the preparation reservation and
+execution evidence. An unsuccessful CLI version check does not claim approval.
+Once claimed, a failed attempt stays recorded; another run needs a separately
+frozen study version and fresh authorization.
 Use explicitly configured provider credentials; interactive test-session login is
 not forwarded into evaluation children.
 
 Give the independent Claude reviewer only the shuffled `audit-inputs.json` files,
-their hashes, and success-oriented rubrics. Keep `private-audit-mapping.json`, scores,
+their hashes, and each row's `audit-responses/<example-id>.txt` files. The
+index includes a rubric and a digest for each response. The runner bounds each
+response and checks the worst-case index size before paid execution. Keep `private-audit-mapping.json`, scores,
 conditions, and prior conclusions hidden until the first report is preserved.
 The reviewer returns JSON with `schema_version: 1`, `reviewer: {kind: "claude",
 model: "<explicit ID>"}`, `blinded: true`, `condition_labels_seen: false`,
@@ -114,8 +127,9 @@ it can never supply positive evidence for `pass`.
 Retain the original successful CLI JSON transcript, then add its digest as
 `transcript_sha256` to the extracted independent report. Record its requested and
 observed models, `effort: "medium"`, actual `cost_usd`, and transcript digest in
-an audit ledger's `calls` array. Limit the external session to the reserved dollar
-allowance; import checks telemetry and combined ceilings, not merely declared cost.
+an audit ledger's `calls` array. Apply the same independently verified spending
+control to the external session, keeping its allowance within the combined
+ceiling. Import checks actual telemetry against the combined ceiling.
 
 ```bash
 python -m scripts.improvement_study report ../../runs/v381-study --audit-review ../../runs/audit-review.json --claude-transcript ../../runs/audit-session.json --audit-receipts ../../runs/audit-receipts.json

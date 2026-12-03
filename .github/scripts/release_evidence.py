@@ -179,7 +179,7 @@ def verify_report(path: Path, expected: dict, acceptance: str) -> dict:
 def verify_study(path: Path, source: dict) -> dict:
     """Require replayable pilot evidence from the same frozen release source."""
     sys.path.insert(0, str(ROOT / 'skills/skill-creator'))
-    from scripts.improvement_study import report, verify
+    from scripts.improvement_study import corpus_identity, report, verify
 
     result = verify(path)
     actual = report(path)
@@ -187,6 +187,10 @@ def verify_study(path: Path, source: dict) -> dict:
             or actual.get('independent_audit_complete') is not True
             or actual.get('human_adjudication_complete') is not True):
         raise ValueError('The frozen release lacks a complete, matching live study')
+    committed = json.loads(subprocess.check_output(
+        ['git', 'show', f"{source['commit']}:studies/v381/manifest.json"], cwd=ROOT))
+    if actual.get('corpus') != corpus_identity(committed):
+        raise ValueError('Live study does not match the committed v3.8.1 corpus')
     return actual
 
 
@@ -224,7 +228,7 @@ def main() -> int:
             raise ValueError('Both runners must verify the same canonical archive bytes')
         print('Dual-agent release evidence: passed')
         return 0
-    except (OSError, ValueError, KeyError, TypeError, ET.ParseError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, ET.ParseError, subprocess.SubprocessError) as exc:
         print('Release evidence: ' + type(exc).__name__ + '; inspect local evidence', file=sys.stderr)
         return 1
 

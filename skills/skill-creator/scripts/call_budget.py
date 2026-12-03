@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from threading import Lock
+from decimal import Decimal
 from math import isfinite
 
 DEFAULT_MAX_CALLS = 20
@@ -60,26 +61,26 @@ class CallBudget:
             if self.max_cost_usd is not None:
                 self._remaining_cost(allow_exhausted=True)
 
-    def _remaining_cost(self, *, allow_exhausted: bool = False) -> float:
+    def _remaining_cost(self, *, allow_exhausted: bool = False) -> Decimal:
         """Fail closed on unreported cost; caller holds the budget lock."""
         if self.max_cost_usd is None:
             raise ValueError('A dollar ceiling is required')
-        spent = 0.0
+        spent = Decimal(0)
         for row in self._attempts.values():
             usage = row['reported_usage']
             cost = usage.get('cost_usd') if isinstance(usage, dict) else None
             if not isinstance(cost, (int, float)) or isinstance(cost, bool) or not isfinite(cost) or cost < 0:
                 raise ValueError('Provider cost is unavailable; capped execution cannot continue')
-            spent += cost
-        remaining = float(self.max_cost_usd) - spent
+            spent += Decimal(str(cost))
+        remaining = Decimal(str(self.max_cost_usd)) - spent
         if remaining < 0 or (remaining == 0 and not allow_exhausted):
             raise ValueError('Model dollar budget exhausted')
         return remaining
 
     def remaining_cost_usd(self) -> float | None:
-        """Return a serial dispatch ceiling, refusing outstanding unknown charges."""
+        """Return a best-effort CLI budget, refusing outstanding unknown charges."""
         with self._lock:
-            return None if self.max_cost_usd is None else self._remaining_cost()
+            return None if self.max_cost_usd is None else float(self._remaining_cost())
 
     def usage_report(self) -> list[dict]:
         with self._lock:
@@ -93,6 +94,6 @@ class CallBudget:
                 costs = [(row.get('reported_usage') or {}).get('cost_usd') for row in self._attempts.values()]
                 known = [cost for cost in costs if isinstance(cost, (int, float))
                          and not isinstance(cost, bool) and isfinite(cost) and cost >= 0]
-                result.update(max_cost_usd=self.max_cost_usd, reported_cost_usd=sum(known),
+                result.update(max_cost_usd=self.max_cost_usd, reported_cost_usd=float(sum(Decimal(str(cost)) for cost in known)),
                               unknown_cost_attempts=len(costs) - len(known))
             return result
