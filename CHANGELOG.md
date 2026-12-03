@@ -7,23 +7,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### CI
+
+- Expand offline Windows/Ubuntu tests to Python 3.12 and 3.13. Preserve independent
+  matrix outcomes, run remaining validators after failures, and retain JUnit and
+  readable validator summaries as artifacts.
+- Independently verify built package contents, reviewed source hashes, and safety
+  policy before upload; retain verification evidence even after build failures.
+- Run workflow syntax/security checks when CI helpers and their tests change.
+
 ### Security
 
-<!-- coderabbit-ai-generated:v1 -->
+- Expand offline credential detection to provider-token formats, configuration
+  assignments, BOM-marked UTF-16/32, and ASCII tokens inside binary data. Findings
+  omit credential values. Final packaging rejects recognizable tokens and private-key
+  formats in selected archive bytes; heuristic assignments remain advisory.
+- Require sanitization before relocating examples excluded by credential filename
+  policy. Renaming a credential file is not remediation.
+- Bound subprocess stdout lines to 1 MiB and combined stdout/stderr to 4 MiB,
+  including runs with stdout capture disabled. Limit violations stop the child
+  and prevent unbounded transcript growth.
 
-<!-- coderabbit-ai-generated-section:v1:6b9659b50516e91ddf22fc2c6664a4fc6cec262d366d06dcc8a8829a39e0891b -->
+### Documentation
 
+- Add primary-source agent-security research and a prioritized hardening roadmap
+  with acceptance criteria in `docs/SECURITY_RESEARCH.md`.
+
+## [3.8.0] - 2026-12-02
+
+Feature release candidate; not published. Includes safe inspection, isolated whole-skill improvement, technique learning, specialty scaffolds, and the security/CI improvements below.
+
+### Added
+
+- `inspect`, `improve`, and `learn` commands with bounded inert snapshots, evidence labels, reviewed frozen suites, three-trial comparisons, isolated candidates and explicit call budgets.
+- MCP integration, content writing, code review, and workflow orchestration generators, strict archetype selection and specification-driven scaffolding.
+- Separate Codex/Claude release execution receipts, component coverage and canonical-archive verification; a labeled synthetic credential corpus.
+
+### Security
+
+- Escaped the embedded eval data in the review viewer so run, transcript, or
+  benchmark content containing `</script>` can no longer close the page's script
+  block and inject markup. `escapeHtml` also escapes single and double quotes,
+  and the benchmark timestamp, eval name, config label, runs-per-configuration,
+  and per-run number are escaped before they are written into the page.
 - Release validation and packaging require a current passing review. A source-bound
   activation skip still works in development. Grading JSON cannot waive release
   review without independently verifiable provenance tied to the skill manifest.
 - `validate` rejects combining `--commit` with `--release`. Use `--release` on its
   own to run the full release validation.
-
-<!-- /coderabbit-ai-generated:v1 -->
 - Behavioral grading on an incomplete transcript no longer counts positive PASS
-  verdicts. Every PASS is demoted to UNDETERMINED, not just negative assertions — the
-  judge cannot prove any assertion from a run it never fully saw. Output-only grading
-  (no transcript supplied) is unaffected.
+  verdicts. Every PASS is demoted to UNDETERMINED, not just negative assertions.
+  Output-only grading (no transcript supplied) is unaffected.
 - A text transcript is treated as complete only when it shows a shell prompt with
   a command (`$`, `user@host:~$`, or `PS C:\...>`) or a code fence at the start of
   a line. Speaker labels, blockquotes, and inline backticks do not count. A JSONL
@@ -35,21 +69,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   any skill that already has `review.yaml`. A skill with no review record stays on
   the development gate.
 
+### Fixed
+
+- `run_eval` forces UTF-8 stdout, so a skill whose description or queries contain
+  non-ASCII characters (for example an em dash) no longer crashes `skill_test` on
+  a non-UTF-8 Windows console.
+- `aggregate_benchmark` no longer reports a fabricated `+0.00` delta for a metric
+  measured in neither configuration, or for a single-config run with no baseline.
+  The delta key is omitted for unmeasured metrics, and the markdown report and viewer
+  summary show "—" for a stat with no samples. A genuinely measured equal value
+  still produces a zero delta. A plain comparison with two or more conditions runs
+  the pairing guard before reports are written. A single-condition summary does not.
+- Offline tests detect Windows Claude launchers (`claude.exe`, `claude.cmd`,
+  `claude.bat`) and a `python` fallback, so a local Claude install is not invoked
+  during offline checks.
+
+### Added
+
+- Restored the "Principle of Lack of Surprise" guidance in `SKILL.md`: skills must
+  not contain malware or exploit code, and their intent must not surprise the user.
+- Root `AGENTS.md` and `CLAUDE.md` are a short contributor entry point. The
+  detailed architecture and release reference is `docs/AGENT_REFERENCE.md`, updated
+  to the guidance that was current on `main`.
+
 ### Documentation
 
 - `docs/MODEL_BEHAVIOR.md` now has a Sonnet 5.5 table built from Anthropic's
-  own Sonnet 5.5 prompting guide (effort, `between_tools` thinking, early
-  stopping and verification, mid-turn messages, JSON tasks, and tool-call
-  handling). It also corrects the earlier text, which wrongly said that
-  Anthropic had published no Sonnet 5.5 guide, and records that no
-  peer-reviewed Sonnet 5.5 study was found. A new section summarizes what
-  two independent evaluators (Artificial Analysis and Vals.ai) report about
-  Sonnet 5.5, with the conditions each states.
-- `docs/MODEL_BEHAVIOR.md` covers all four current tiers. It has a tier
-  overview (model IDs, default effort, thinking mode) and per-behavior
-  tables for Opus 5.5, Sonnet 5, and Haiku 5.5 alongside the Fable 5.2
-  table, each linked to Anthropic's own pages. It also records a one-run
-  live trigger snapshot per alias.
+  own Sonnet 5.5 prompting guide, and it covers all four current tiers.
+- Benchmark methodology states that `--authoring-plan` runs the pairing guard and
+  a plain aggregation does not.
 
 ## [3.7.5] - 2026-11-10
 
@@ -1513,6 +1561,7 @@ the full lifecycle of building, testing, and iteratively refining other skills.
   repeatable benchmarks.
 
 [Unreleased]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.5...HEAD
+[3.8.0]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.5...v3.8.0
 [3.7.5]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.4...v3.7.5
 [3.7.4]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.3...v3.7.4
 [3.7.3]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.2...v3.7.3

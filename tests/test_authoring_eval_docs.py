@@ -108,3 +108,28 @@ def test_documented_authoring_eval_commands_parse():
     assert lines
     for line in lines:
         _parse(shlex.split(line)[3:])
+
+
+def test_authoring_headers_consistently_distinguish_paid_modes():
+    """All three command headers must expose which modes dispatch a model."""
+    headers = []
+    for path in (AGENTS, CLAUDE, ROOT / 'docs/AGENT_REFERENCE.md'):
+        header = next(line for line in path.read_text(encoding='utf-8').splitlines()
+                      if line.startswith('# Paired authoring evals'))
+        assert 'preflight/prepare/check/merge offline' in header
+        assert 'judge/compare dispatch models' in header
+        assert 'Not a bsc.py subcommand' in header
+        headers.append(header)
+    assert len(set(headers)) == 1
+
+
+def test_authoring_table_entries_disclose_model_calls_and_text_line():
+    """Neither public tool table may claim all authoring operations are offline."""
+    rows = [line for line in GUIDE.read_text(encoding='utf-8').splitlines()
+            if line.startswith('| `authoring_eval` |')]
+    assert len(rows) == 2
+    for row in rows:
+        call_cell = row.split('|')[-2]
+        assert all(f'`{mode}`' in call_cell for mode in SUBCOMMANDS)
+        assert 'offline' in call_cell and 'model calls' in call_cell
+    assert 'JSON' in rows[1] and 'CSV' in rows[1] and '`text_line`' in rows[1]

@@ -2,9 +2,9 @@ source_manifest:
   CHANGELOG.md: 1215a45ff589b28bea1d7c501e7c3e7b7c5c87fadd66c09869f34a7aaa51852e
   LICENSE.txt: 4d8e1a2835c77a9fa7bbbc768b1294718a652591dc2e4a60f5584101b07f94d9
   LIFECYCLE.md: a824f159757454f69abbfe9477961a18867e268f5f9cee4deeb6708aa07f7dcf
-  PERMISSIONS.md: d5dbee3daa295b729124889fd264c62b12b26dbd57c3a0b820ccce05fde355cc
+  PERMISSIONS.md: e104da5731c0470aecc6b42ac9e96ad8f8f9c616276eb28586cc703731e3f56c
   RELEASE_NOTES.md: babfe84328b4fe64d384ddadb9388cf3273e8639b30689efc36c9792aab8f530
-  SKILL.md: e4a7a0d56cd637877e05fb9a6d5505d8e9683682cdcc9dfd203d65e0776560aa
+  SKILL.md: b3b4b67c8b1226b293394edb93aeb47e0cd8ec3fdb18567ccb5d4e2cd49359fb
   agents/analyzer.md: bf68f4cac5a56c673a928c2e6d619586c5b93ea364026ab37547772cb45a663a
   agents/architecture-reviewer.md: d6e782e91a8c6ddd2cc73566b590c33532041c81fc0d6939c706d33b02deb9fd
   agents/comparator.md: fe1fc9787c495d864c5d6eada47396478572325fde1b33a96d78bf4b849b7a3e
@@ -14,47 +14,58 @@ source_manifest:
   agents/practices-reviewer.md: 81f0db035ac7dc0d0bdd33b8fbbcd87f78e8ff7975680024c8e712dfd35114a5
   agents/scope-adversary.md: 2f204b51b3e1de938e6f3446036038a372e865489b2d9cecdfdcc97685d06a4f
   assets/eval_review.html: ce477dcc74dc1c0d1d3352646a79167b5a63634e936b1019160025065974e452
-  claims.yaml: 20f06fa5c7ebe8e5d530755343e28c0d78888a60fa7730306dc6ec643b29285a
-  eval-viewer/generate_review.py: 373814605ab312b01995667e6f971f64c36901e69c523ec8947027eec54e0ea9
-  eval-viewer/viewer.html: a53213426ee1100441d701a3a0d49cda7a842f992d2c36463f4d3cc0258575fa
-  generators/__init__.py: a213779a6ad1ffbf17c20b91257bfcd07d7363bc2bc523d4fdefad72193bd55c
+  claims.yaml: 8e43cbd25899050c41e3b534df367d04458fa0c479d4162173f1051f9bdd0fbb
+  eval-viewer/generate_review.py: 98416b1358a22305526e18cf94cf0e92b5c0e97683677edb9e0d3191dcc1bd4b
+  eval-viewer/viewer.html: 2e9ea6e62bab66358e55728e7646b3c7563e712063db7d902d886376ca2a12c8
+  generators/__init__.py: d4b1e24fd17fbbccc3b9825f799777fb779627b0f7154967daad2b167be8f401
   generators/__main__.py: a946e5153914dbc2ac549f78e075a9aaed74dc29211c280d420dd09c597bfa21
-  generators/base.py: f8c65b8f0fcfb199151624cef8660d952a40ee88597e39e7e97ac1edde42633f
-  generators/default.py: c3dc863a747657d4b88932e8c866515abf2cfd59541867ef3da328860572dcd2
-  generators/python_skill.py: 8f78791b87fc3ea920772da3a25dff66966a97845faee0747ab812abdc224011
-  generators/research_skill.py: 1cb417ccd5f59e6f11939b9748a8d62d57f78c57dba2c5b2f3044236267a5913
+  generators/base.py: c4136b82227e5e1a235127ea6cfce6c81dd8ac9f96eaf8bad711a4827187b1b2
+  generators/code_review.py: 434114962ee5dd6a422c22f9b64f5c9bc2cd1ff9f206f52cb371a4144c85713f
+  generators/content_writing.py: a85a4b1009b2d72e42ad7ad1d0e9a3592a8fe1531deb2038b149f79d6a7b58d2
+  generators/default.py: 74c57541f72797c42f5afa01bb9a361f58ab00a2eb66b6955d7960f745f1ee37
+  generators/mcp_integration.py: bef7d66a92584fa4624025584161605fd812ee0af68b49306c75eaea081a0c5f
+  generators/python_skill.py: e9d2ebcb1b4dbac76a39d2fe74d83e6d596cbf409e199b357a2784f030803ef1
+  generators/research_skill.py: 196e5cf375396c18fa8e96760aa5cbec729eeba4efb112447329c5917b89c5e4
+  generators/specialty.py: 97c64a19638e1df1c09ae54a82c19cab167640fbd9895520602d1eaef0bf869d
+  generators/workflow_orchestration.py: 332e84b672514e789397242c1b54cf8906902708c6ec850b2de309e65eccf7a2
   lessons/fixes.md: d11d4f138da4625bcac0f7d1453712c9058dae8f3c715a3417543d670d93fc06
-  references/benchmark-methodology.md: 0af0ae63442df968ea8145e93e8f78082c57f5366f505e641925f0381653259d
+  references/benchmark-methodology.md: ecf80ef96b1bb0612284aebff69ebcd3d77ad3fb7662d5bb82719a752f6738ee
   references/claude-code-contracts.md: 46651b58be4b5a40c10a00a33422d3cac0837c83a8cb40a6c3afee6cc515b9bb
   references/dependency-graph.md: bbd4162a8053b8a091f641e2783309a7de32a95d6ceb23d9ca944344636641eb
   references/description-optimization.md: 670e5d9a634f1b34585ff3c47ed97f6cd5e84245f878511cc4d7f578c14e0dd6
   references/design-analysis.md: 2d08a164ace4f01833aaea286b61f548aad445f5bb434a175294acd31a1a7524
   references/development-practices.md: 57d817a0ab134923f2c8832df6f6ae05dcc9f3963ca7ce450f46146c47a9bdee
   references/environments.md: 0b23213ef8fc4550cf56b0dc3417c4a9c1947e03ab6d0a41bcbb9a9b00501a3d
-  references/independent-review.md: d92d3af5130bc1040d791a0d8d9851b769c3527c8cf8707702952422ded6709c
+  references/independent-review.md: ada2d9c37e8b8705c579f63708c60801b0949b7be1747643df53bda609759598
+  references/inspection-and-improvement.md: 00719b13fc256cb21a54b10ba0032888d7c83ce6ce3c701573c906c1fbe856a7
   references/model-guidance.md: 34e5f8c196a3affe3809a361a465daa5b461455fbd93b3eb84edbdaf24f706ea
-  references/schemas.md: 3cfd07ea7019b880ef40782ced8eca64c61e0796977bc3c17c4a69da70f3565b
+  references/schemas.md: 447c942a8c790e84be5e1a2a12419849dea0ebd9239d9fcb8600e5ba3f31216a
+  references/skill-specialties.md: 47d3d4ed63d1ac69e6a4f7e25ad6565be889354cd89403d4337e4d2fbc4caa9b
   references/token-economy.md: 61744c4341cfe1d5edfb6e80d9b6c80550071f7676521b30310f5cfd45d63a44
   references/trigger-confidence.md: e2fabab7973c5da57b2fa7ca273e07c01dbd69cb9805be2be54d48780eb2089a
   scripts/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  scripts/aggregate_benchmark.py: ce7202f00ca07252509819d2d1c6ec5975438fcf8f45fbb7d0742178c379ce54
+  scripts/aggregate_benchmark.py: a4d8facad23f7cc51bd75ae8647fc324f021335a4da3afc4a4feb2cd42768968
   scripts/analysis_config.py: 53434f6fa79ea67cde3941da43a1e2e0ea054a8c4111ba22a87c09251bc201bf
   scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
   scripts/blind_judging.py: ac4ddb762d2d6083854155e754e21f8f40a03c379cbd9ab77537d4dc95e86caa
   scripts/call_budget.py: f0f7b8709babd39a9de09577b5cfc267dbfeb8028680d3f9c43fa70c41075935
   scripts/claims_check.py: 247b21a7ebbba5e7594f46353043dc52ce09dfe43ee6677fa52480fea9aca794
-  scripts/claude_process.py: 7631aa4ee77ab7ee63dd828788f034e34efaef4a20e4363a9390b499448441d9
+  scripts/claude_process.py: 4491d2b5053dcc505e0c3f4a9ea8f92dc254b0833918c2426fdb9cb8846fc660
   scripts/compare_eval.py: 567eb6e93fe910c9be12ab7b4d0d38d7594c83f013ac957a7e3f6e089cfaff66
   scripts/compiler_context.py: e4f8c5798204879b15e6b7b5c4f4650369165cf828db9c236a52df0f4b2e9210
   scripts/confidence.py: c70a4920f19085a8f36995f8cd8d50b3c304712f87339c8f35d2a3c51adb843e
+  scripts/credential_scan.py: c6fa531f961799b2cc92385bcb4df1c022ea95969efce3aab98fde01872f4eca
   scripts/dependency_graph.py: ec1403517649b0e5a198fb73b6215ed4941dd104e158d7ce6830100c2e25c603
   scripts/doc_sync.py: ad04e277cb7dcd773f130cc5c1c5e32abafe058a5a77033fa0bde05e8d481186
-  scripts/file_policy.py: cc2f9b4882cb351ad09c961282480fa5d498815e7f08a85f80c04cc9ff40773c
+  scripts/file_policy.py: 3f96cc54c808c916f3d923b1098a66cb23b090d7c5e0a8fa0eb742c446cdb144
   scripts/finding_types.py: 51d422029cc372facec2d303ba33c3558fb6a46a393bd20f9dbdeedec7d7a871
   scripts/generate_report.py: 11d0db84a0bc64b1c84e77b8e12c17943358cdf85d5322bac3d79390e634dffc
   scripts/generate_tests.py: 6080b2f57ac413931f6a87e676c8e5fe2accc5ba0176c942d6847adaee997693
   scripts/hooks/pre-commit: 3fbff451f931b0c420e3143d2a277c4a6519381b96780cd2fa87c913dae1608c
   scripts/improve_description.py: 35a7610856b6c7db7c219752b9a8db1164254e244e7794357ca54187bb82d7f7
+  scripts/improve_skill.py: 85de04e3f1247f4664971916ef3bc5cd1bd0dda59b69a36def322e56ffae4875
+  scripts/inspect_skill.py: 26eb8216ef7d59d1d0210cca5dc92d950635781c712f378ebc4645d15494cb17
+  scripts/learn_from_skill.py: d702611bcbb721e2bc31639d8198d6d345e329ef67487b8db28e14e7feb15544
   scripts/lint.py: 05754612213bcb33e57087233908afc0bc37a81184215348bb98064ebbd2b4e4
   scripts/migrate_skill.py: 1f297de67cfc696e95dc142c14acacf4ed413ada6c98183ec3f99c0069b3db14
   scripts/migrations/__init__.py: 5351310d423396987524bad60400bd012541cbcddc37f7b05f2a2eb0088233d0
@@ -65,31 +76,32 @@ source_manifest:
   scripts/repair.py: 1e2396c6ded2e64c8837420f33441ccace7bfc8b8a25f84c1673fbdaa7936f27
   scripts/review.py: fd83e6bb2ad8e5fd1904b65cc23a99a8a31e2983b8a85bc415157b665c861843
   scripts/review_gate.py: cf7ccfba9289cd841f75c881f254881e1c7afb581a7fca6cbdbd4bb9236697c0
-  scripts/run_eval.py: b7c9921c2ad6bdff4ac1572c611745a4c0e958d650acc2c4a4f5f0b8fc07170e
+  scripts/run_eval.py: 51da38c5dfc0e85f8da045ac31ed9b350f969c25a9b690a9723a553f69c552ab
   scripts/run_loop.py: 214d21f7cdb30b98350a4013bc7916a99d0786fa96ffced094f32afd7919e885
   scripts/score.py: d881789d0fc5bf3ba9b2444116153ad7af1b8ad8dbd4d98dda525ac1b55e0f00
   scripts/semantic_analysis.py: d3ede2c25daddbb69dc67f1a72c934622c718492eb92305c15ffd2a5aeada325
+  scripts/skill_input.py: fb62484c3f115d2e926a6c384f127647028b47301b76714da22efbb51aab6026
   scripts/skill_ir.py: ba4e3567678f06aa7cccead548af6572610bf756be8b23badf3a282fff5e4bcb
   scripts/skill_md_utils.py: d471e1fbaa014bbd78778687cdba3c4e1bfd790aba887fdaa15277b4bf68466e
   scripts/skill_test.py: 690b420032f3e5baa9ceebaa32b71bd951e9f16d57c5907313d291c66db32e49
   scripts/source_rules.py: e8ad11e81afae9f86762571f2c3876d10cca328c45201f2a53938afecac82daa
-  scripts/spec.py: bb9f3419502d7b5f48364582792793adc5410af23ce0d63538047e6aa5657ef0
+  scripts/spec.py: f029a43c041135a82ef227262cbd786e45413b07ffe3b8004b7bd8af20cf6a66
   scripts/stages/__init__.py: f66b469e6e273f47858501e913e9289a699d77658f75f03fb1905f3fb54eddfc
   scripts/stages/apply_repairs_stage.py: 8cb3d5e35ec8322cf573aa2c62cb414c76c7625eb8a383bd3d0666441cddb451
   scripts/stages/dependency_stage.py: ddcd85eae72583be3b9d68f9b25e8b9388270a8c68d496994fc101a5d37adb8a
   scripts/stages/lint_stage.py: b070cfee98bbf8570cd92a7d4c02c39e0b399aed51acb4632ac553450a7eb3b3
-  scripts/stages/package_stage.py: 1fa352ee9a0567b0f0bbcb46573548d16ec83d1f41522cee0ec2b78c82b3856c
+  scripts/stages/package_stage.py: d046e97267b3596250903f30bfeafc9ccc60ec5a39d7e6c76bd7001b2512c4df
   scripts/stages/repair_stage.py: 71458ddb435d5a167483b8d63f9ced5e9726e99bd6a32cfa6e717f5dcbbdd857
   scripts/stages/review_stage.py: f6d85a1079092038fca61652e5b125b5ed16f71e62157913060164495d21baf5
   scripts/stages/score_stage.py: be12a9bbd3eb9e90a6375f6b5808bb9879afb9bd6e786892c0d68d5cbaf71c15
   scripts/stages/semantic_stage.py: f8114c6b71026e866f3f81ecf315f9af7b9bc226cfc7a7459ab9febfde28e39d
-  scripts/static_analysis.py: cfe8007508d65a2877cdc12c9110f7647359441a681918690d47a740c013af3a
+  scripts/static_analysis.py: 7cbf9d2817c0c985e80019a2c2ac1bd9c9af22b0216ed20a054694f62f4859ea
   scripts/structured_logging.py: c04f66967228f273a106b20cd484238f658ca6fb2261d8d349c4593cddf44b9a
   scripts/tests_loader.py: 5d9c599dc8ff80ee7f8ff5c644b27af7dcd44be38a4e72a7e300eddaa95bb0a7
   scripts/utils.py: e12947afe076f342143e94f20395c4ef2127d320be929affe417fad4c47f1cd8
   scripts/validate.py: 4ad38bf12f0c63f897c0def5dc095e3a65c0b732a1817315b5d02d5bb2aec42c
   scripts/validate_all.sh: a000db4f3e3cb1a365d675afecab33b49faf83f51d5f4973597c132287d0411b
-  skill.yaml: 0054468fb20cdf35bfea6fcd403a18330e63099a471af70564f74b2bb413b031
+  skill.yaml: 05ca7c3473c6d77a92d6057a8e9750cb04642d464b46dfdf6075a6ec26821b19
   tests/conftest.py: 2fcf8d490f56720d689608bd31a4423462cd1a4644c16fe02174471fa3855808
   tests/expected_behavior.yaml: f60f28d55db5b368ddfb63de8fcd58e011d473c792c521c936133c035f56b7e4
   tests/fixtures/H-ENCODING/bad/path_calls.py: 3d39466700144f6ff573786cadef132551d79d5ac991152b3b0423f13423c354
@@ -108,11 +120,11 @@ source_manifest:
   tests/posix_shell.py: 1acb4f9e5a88223ce1cabdbe9b25a457b74a6764172a0ddc973b45fd82cb4aa2
   tests/should_not_trigger.yaml: c04a6c94bd0d49c4d849905c64e6b388afb5ce101a5d035100321e967c23b03d
   tests/should_trigger.yaml: b99aa50e3afe0bc6c1a8632decbdd36c937b25714c65a10502e58331f9722365
-  tests/test_aggregate_benchmark.py: 67d40d5c22b5d6ffc6c35bb53c3744abb8bdaf92df0647d0f4d8736e856f086f
+  tests/test_aggregate_benchmark.py: 4fd74c2584a02abecc232f74f78ee148234e6e14588fd708127be28efa3579f9
   tests/test_authoring_eval.py: b48413d00ae69b132b9dec85c3cb60590265c5a9ad44b1fe27ff804e8ebd2497
   tests/test_blind_judging.py: 3a901547ea670c8358e7f91c6b9e098ec8c8238e45b3f1538cf4e96dd59858f2
-  tests/test_bsc_check.py: 2ab73bcfb8f6a56d9468493654da60d0e5ac44b8306f9db286841bdf3e770b84
-  tests/test_bsc_hooks.py: 675c9285d4103354ea71f9e4157c26f8499006ebdeb6bb3f9bad14a12988b6ff
+  tests/test_bsc_check.py: 87e8cd0c40e0b0b7e8b15d4a1995cb8479468d310e0d328ccc220479249a5eb4
+  tests/test_bsc_hooks.py: 91868b78e836341532235ebd61fe29c77257eba756e38714eb0cb1e78d3c3ebf
   tests/test_bsc_matrix.py: 319f22be64418de24d079404a4ed60222cf42a1b11d6c6f4e9cef9d49c9841fb
   tests/test_bsc_models.py: c587fe26f6cfdf14b798afad2249845d96ff87d34bdeb32d82c3f60b1260b69b
   tests/test_bug_prevention.py: 836a013058b7c86bb1af5ac0dcb9d510b2c93c511cf8ead4c7db22aa6f278f9c
@@ -120,25 +132,32 @@ source_manifest:
   tests/test_claims_check.py: 3a235adcb8e3d65b9f3122daf4b5654ef628b6a9e3345eeab03ba7dc2febceea
   tests/test_claude_runtime_contract.py: aa1bc3e4b271b7624ecdc687290841d104302150860f095ad44ce8526d7b1cb6
   tests/test_compare_eval.py: 0d07063fdc47a6e62f38880011d4a9da804b4fb7cfb7d1c56dbe779d670a9de4
+  tests/test_credential_scan.py: d300f7dbb86947d9c6f2d101f02460cc027b0f45bc7f285f7064c5f0df227f3d
   tests/test_doc_sync.py: e89641868190bd5be5f1303322ee768169493761e5b11146949735ee91f9d1d0
   tests/test_doctor_claude_flags.py: 7a720f7ba8389ddfd22cc9fd64bba9ea7574af71d1f69c69c95e7c8453cec7bc
   tests/test_eval_viewer_feedback.py: 9bddbef191544a68e8e0351cdbc8a38cf7ff7975695c89f36b157696211bc867
-  tests/test_generate_review.py: df997c0a5e438b06a35d1005e4d5a624e85c0a289c264473ba50f95c2149b27c
+  tests/test_generate_review.py: 365d24392910c29b9ae84c68f0be2bc8e3a0ef6bedfb7a58dc507bbfd23f8001
   tests/test_grade_transcript_documented.py: 8738f87b986c8b961d8a3b02193d6c605e3ec49e235db8b487ea81cb52c13f55
-  tests/test_hardening.py: 30277cecf29013d68c5c983f916f14b4985a778c542a8808aaaf3d0fe69ec187
+  tests/test_hardening.py: 4034b05d22018bfd758291fb90a75c21d74375d9e5148e8cc5d6cf782f341ac4
+  tests/test_improve_skill.py: 75f1566b7150325b96de345845978bab0cfb891a6fa4f31456922ae4c9910f75
   tests/test_infra_failure_diagnostics.py: 14ef97f0837aa8d77605612fd8705ae7c549ba4041f0b759c5ad7454337c317f
+  tests/test_inspect_skill.py: 60506095cab7b2f4a0f5da02ab60d88797addaab197373c9b1cf3e1ff8395efb
   tests/test_isolation_contract.py: 5984281b33fc626736829562f61c182b84e5e4a2992f16646730b82055ff5083
+  tests/test_learn_from_skill.py: 67e429df8b9e314b30961b343caa4d8823679e118440e14323f9f1a332335c54
   tests/test_library_exemption.py: de6a2603e203195d92440489430b0258ec5a702e8bb2bd78fda3ef541cd5520d
   tests/test_near_miss_candidates.py: eff23ced0ed175b1e615be2d1f486b5da8cda6d627ea7b522ded4e0bbb48f38d
   tests/test_open_issues.py: 9771bd632b1d2a44e2b4af0e81a3977784800c4eeab9534f8b2395e5cdcaf436
+  tests/test_package_credentials.py: 85e95e1bd87021287d119cf2b9e69cd89c8363aecb1f247e0452a8a63d8ae11e
   tests/test_path_containment.py: 6aa8e0ff3aa0b60a39847a0568524ede914d5417949d938ff4986be9bd174ff5
   tests/test_pipeline.py: c4fb5aa6ea0d23f985270d43935c3986d1c204877dff860f0a43187f3bd09a23
+  tests/test_process_output_limits.py: a2276818dc8335465c340d815b2662463457373fb201116f3e06b0ccc5b6c63d
   tests/test_quick_validate_generated.py: 98fd2783c8624bea6ce312eb51ae30157019b55efad57b3111ecec73b07be36f
   tests/test_readme.py: edc1ae6b97ef8234a022ed40168e6dbf63e27aed82cb218d9109e658ff603e07
   tests/test_release_metadata.py: 1dcd121667c4ab3bda9e980f9834df76ff7271b45eea55ce866800ce02d094a9
   tests/test_review_gate_verdict.py: 4e497d39411880ecdcda53d063b21b839f86b46271b363a5eb9a34ea404a3a49
   tests/test_review_regressions.py: 95ec4ab6c03651baed373355117fd6eccbf194f361dbb17d1fceb70757d8f0d6
   tests/test_run_eval_blank_prompts.py: b038df42d2c4429c62fa0b145238e85381cd3a6f099a05a3e43083bac8155c85
+  tests/test_run_eval_encoding.py: 83b616857f62641977242724982dc89ee5865ac7415ebb6dd6efd6977c09c9ba
   tests/test_run_eval_provenance.py: 6cec353142f1ecbb2f2ceff5ff1afa7ef541352c602d433e30edd3821b84d10f
   tests/test_run_eval_stream.py: 06f916a42c180126f37d489658f48f3428c33ab591f44c5ef024a0b69627ba78
   tests/test_run_loop_infra.py: 5e09ca72553c3d703917e75802b608759225c0750675fbb0c86941246603d651
@@ -146,73 +165,163 @@ source_manifest:
   tests/test_security_issue_one.py: b1cf12a376c13402025d44c58238ee4b02eeea48fe27f5e17eb4bc0124ac16af
   tests/test_skill_test_grader.py: edbd68eda971f68130b2785e06e294cf63d0f47b78db4944aa20e4dfbff57481
   tests/test_source_rules.py: 3c7fff37e5999e07cd6d9094b2e75f3c7e7376632b981079a4f1fdc15343a955
+  tests/test_spec_archetype.py: 686bd6c18ec275999a04c77a0eca6793f4f30f87f97712d68a0b45f762a7a515
   tests/test_spec_frontmatter.py: 78b15614c17737d0c2847fdf5ec21a32c8d62ddeaaa8c00c6d6158a23176c86f
+  tests/test_specialty_generators.py: 55bec44f56099cc5aa004ff8b2a6117f69ad4f0638f79624bdccb56d16636b98
   tests/test_tests_loader.py: 030b77d3631cc100e54dfa83d2dbdce8376e3158e3ef35838b7375fe2c487b50
   tests/test_three_way_split.py: 1424d802992d5b8a2c99d253ad755729bcd64f298c2384405047ceb2d4838298
   tests/test_validate.py: 85a6f14a43b2de51522eefe591e2a07ae80975445fa6067d25223bb465450fdd
 activation:
   required: true
-  reason: 'Gate-integrity follow-up on PR #138. Release still requires a passing review.
-    This pass closes the remaining transcript, evidence-path, digest, packaging-snapshot,
-    and validate_all holes from the review comments, then rebinds this record to the
-    current source.'
+  reason: Fresh narrow review after confirmed per-run rubric pairing defect and authoring-mode
+    documentation corrections.
 independent_findings:
-- role: architecture-reviewer
-  severity: low
-  area: snapshot
-  finding: ReviewStage stores a packaging snapshot and PackageStage zips those bytes,
-    so a later edit of the live tree is not what gets archived. analyze() still reads
-    the live tree during the stage, so a concurrent writer during that stage can make
-    the snapshot and the gate disagree.
-  evidence: scripts/stages/review_stage.py
 - role: outcome-analyst
-  severity: info
-  area: release-script
-  finding: validate_all.sh passes --release for the toolkit and for any skill that
-    already has review.yaml. A skill with no review record, including examples/release-notes,
-    stays on the development gate so that CI job can exit 0.
-  evidence: scripts/validate_all.sh
+  agent_task: /root/release_features_plan
+  phase: independent preimplementation audit
+  summary: Identified absent disassembly and general improvement engines; required
+    generic external-skill compatibility, evidence-labeled reports and source-safe
+    integration. These capabilities were implemented and then independently audited.
+  findings: []
 - role: scope-adversary
-  severity: low
-  area: transcript-shape
-  finding: 'The text-activity check is a line shape, not a proof of a real run. A
-    line that contains @ or : and later a $ or # command matches the decorated-prompt
-    pattern. Speaker labels, blockquotes, inline backticks, and a JSONL stream of
-    only {"type":"result"} do not.'
-  evidence: scripts/skill_test.py
+  agent_task: /root/release_security_plan
+  phase: independent preimplementation audit
+  summary: Preserve existing security controls; implement bounded adversarial coverage
+    and actual separate Codex/Claude release execution evidence. Do not claim OS containment
+    or cryptographic reviewer identity.
+  findings: []
+- role: architecture-reviewer
+  agent_task: /root/release_validation_plan
+  phase: independent preimplementation audit
+  summary: Reuse current evaluation and packaging machinery, bind source/task/runtime
+    identities, retain separate immutable agent receipts and correct stale documentation.
+  findings: []
 - role: practices-reviewer
-  severity: info
-  area: evidence-read
-  finding: An evidence path is rejected before it is opened unless reference_contained
-    says it stays in the skill, the file is regular, and it is at most 20 MiB. The
-    read itself is capped at that size.
-  evidence: scripts/review_gate.py
+  agent_task: /root/rubric_practices
+  phase: fresh-context source audit and adversarial reproductions
+  summary: Fresh independent narrow review found no remaining issues;60 focused tests
+    passed. Validated per-run expectation sets, aligned order/duplicates, unrecorded-model
+    warnings, report preservation and documentation. Prior full feature audit and
+    resolved findings remain recorded.
+  findings:
+  - id: PRAC-001
+    severity: high
+    finding: Unselected source filenames could leak credentials into model inventory.
+  - id: PRAC-002
+    severity: medium
+    finding: Excluded credential-shaped filenames could leak into inspection reports.
+  - id: PRAC-003
+    severity: high
+    finding: Release evidence trusted claimed component coverage instead of checking
+      actual artifacts.
+  - id: PRAC-004
+    severity: high
+    finding: Redacting private-key headers did not remove key bodies from model context.
+  - id: RUNTIME-001
+    severity: medium
+    finding: Unfinished stdout bytes were omitted from the combined stdout/stderr
+      limit until queued.
+  - id: RUBRIC-001
+    severity: medium
+    finding: The user-reported union of expectation sets concealed differing rubrics
+      across runs; three failing regressions confirmed the issue before the fix.
+  practices_clean:
+  - trust-boundaries
+  - api-verification
+  - cross-platform
+  - concurrency-toctou
+  - optional-state
+  - version-drift
+  - perishable-facts
+  - blind-spots
+  - root-cause-discipline
 disagreements: []
 consolidated_decision:
   accepted_findings:
-  - The in-stage snapshot race and the prompt-shape check are accepted limitations.
+  - PRAC-001
+  - PRAC-002
+  - PRAC-003
+  - PRAC-004
+  - CA-01
+  - RUNTIME-001
+  - RUBRIC-001
   rejected_findings: []
-  chosen_interpretation: Keep release and packaging on a current passing review. Do
-    not treat speaker labels, a blockquote, inline backticks, or a terminal-only JSONL
-    event as a complete transcript. Bind grading to the pre-judge skill digest, refuse
-    evidence paths outside the skill, package the reviewed snapshot, and run validate_all's
-    review gate in release mode when a review record exists or the target is the toolkit.
+  chosen_interpretation: Read-only external inspection; explicitly reviewed text-only
+    candidate improvement and evidence-cited technique learning; incomplete templates
+    and partial behavior stay labeled. Dual-engine execution evidence gates release
+    independently of author-supplied skill review.
 completion_adversary_report:
   role: completion-adversary
+  agent_task: /root/rubric_completion
   verdict: complete
-  summary: 'After this record was bound, pytest in skills/skill-creator passed the
-    shipped-review test. A full run is 1196 passed, 9 skipped, and 1 failed: test_installed_hook_validates_in_one_process
-    still asserts shutil.which(''python3''), which is None on this Windows machine
-    and was already called out on the PR. source_rules and doc_sync were clean. python
-    bsc.py package skills/skill-creator passed.'
-  findings: []
+  summary: Fresh independent completion review passed with60 focused tests and no
+    findings. Confirmed per-run comparisons, matching headers, corrected tables and
+    text_line coverage. Existing stdout accounting fix was verified rather than modified.
+    New frozen-commit Codex/Claude execution remains required.
+  findings:
+  - id: CA-01
+    severity: medium
+    finding: Learning originally compared fixed structural labels without studying
+      relevant source techniques.
+  probes:
+  - Novel workflow extraction with tools/test parity
+  - Final-holdout failure and partial verification labels
+  - Credential-bearing source/gap blocked before calls
+  - Private key bodies absent from inspection reports
+  - Strict citations and frozen candidate test oracle
+  - Combined overflow with unfinished stdout in both capture modes
+  - Exact shared output limit without double counting
+  - Per-run rubric drift with equal condition unions
+  - Aligned expectation order and duplicate insensitivity
+  - Existing report bytes survive rejected comparisons
+  - Authoring mode call disclosure across headers and tables
 adversarial_findings: []
-finding_disposition: []
+finding_disposition:
+- finding_id: PRAC-001
+  disposition: fixed
+  note: Removed unselected inventory; selected context and paths are bounded and credential-checked
+    before dispatch.
+- finding_id: PRAC-002
+  disposition: fixed
+  note: Global report sanitization covers excluded names, dictionary keys and provenance;
+    complete private-key blocks/body lines are scrubbed.
+- finding_id: PRAC-003
+  disposition: fixed
+  note: Release verifier recomputes actual JUnit coverage, checks frozen commands/logs,
+    validates archive metadata and independently inspects actual archive bytes.
+- finding_id: PRAC-004
+  disposition: fixed
+  note: High-confidence credentials in selected raw source files/names or gap block
+    extraction before any charged call; original reproduction now produces zero calls.
+- finding_id: CA-01
+  disposition: fixed
+  note: Live extraction studies bounded passages, produces gap-relevant technique
+    summaries with validated source-line citations, and supplies summaries only to
+    candidate generation.
+- finding_id: RUNTIME-001
+  disposition: fixed
+  note: Both reader threads charge raw bytes to one lock-protected counter before
+    buffering; removed queue-side double accounting. Both original overflow repros
+    now fail promptly on byte limit; exact-limit output succeeds.
+- finding_id: RUBRIC-001
+  disposition: fixed
+  note: Compare every run against the eval reference rubric before aggregation; preserve
+    aligned sets and unrecorded-model warnings. Rejected CLI comparisons preserve
+    existing JSON/Markdown outputs. Existing runtime byte-counter finding was already
+    fixed and left unchanged.
 completion_gate_status: passed
 accepted_limitations:
-- ReviewStage's snapshot and analyze() are not one read. A concurrent writer during
-  the stage can still diverge them.
-- Decorated-prompt detection is a line shape. Broaden _TEXT_ACTIVITY_RE if a real
-  transcript is marked incomplete.
-- validate_all.sh does not use --release for a skill that has no review.yaml.
+- Behavior measurement is tool-free text-only over reviewed selected context; arbitrary
+  target scripts and integrations are not executed.
+- Structural scores and offline technique hints are not proof of correct behavior.
+  Learning/adoption remains pending until evidence, provenance and final diff are
+  reviewed.
+- Credential detection is finite; redaction and call caps do not create an OS sandbox
+  or fixed-dollar budget.
+- Reviewer identities are locally auditable, not cryptographically authenticated.
+  Separate Codex/Claude full execution reports and the canonical archive are mandatory
+  before release.
+- No live provider performance claim is made by the source/offline review; runtime
+  credentials and provider readiness require explicit configuration.
 unresolved_decisive_questions: []
+workflow: feature_release

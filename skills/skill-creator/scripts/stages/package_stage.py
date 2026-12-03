@@ -4,6 +4,7 @@ from pathlib import Path
 from scripts.compiler_context import CompilerContext
 from scripts.file_policy import excluded, snapshot, package_files
 from scripts.finding_types import Finding
+from scripts.credential_scan import scan_credentials
 from scripts.skill_md_utils import extract_referenced_files, extract_referenced_dirs
 
 def _should_exclude(rel_path: Path) -> bool:
@@ -46,6 +47,17 @@ class PackageStage:
                        (name in references or any(name.startswith(d.rstrip('/') + '/') for d in references | directories))]
             if omitted:
                 raise ValueError(f'Package manifest omits referenced files: {", ".join(omitted)}')
+            # Inspect the exact bytes to be archived, including retained review
+            # records and manifests. Never trust a source-supplied ignore pragma.
+            secrets = scan_credentials(files, high_confidence_only=True)
+            if secrets.findings:
+                for match in secrets.findings:
+                    ctx.diagnostics.append(Finding(
+                        'error', 'credential-content-blocked',
+                        f'{match.path}:{match.line}: possible {match.category}; '
+                        'remove or sanitize this content before packaging.', line=match.line))
+                ctx.output_path = None
+                return
         except (OSError, ValueError) as exc:
             ctx.diagnostics.append(Finding("error", "unsafe-source", str(exc)))
             ctx.output_path = None

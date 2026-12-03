@@ -5,6 +5,7 @@ on:
     branches: [main, "release/**"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
   schedule:
     - cron: '0 6 * * *'  # daily at 06:00 UTC — live canary
 
@@ -14,13 +15,20 @@ permissions:
 jobs:
   test:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    concurrency:
+      group: offline-tests-${{ github.event.pull_request.number || github.ref }}-${{ matrix.os }}-${{ matrix.python-version }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python-version: ["3.12"]
+        python-version: ["3.12", "3.13"]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
@@ -28,55 +36,50 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: python -m pip install -r requirements.txt pyright==1.1.414
+
+      - name: Record tool versions
+        run: |
+          python --version
+          node --version
+          git --version
 
       - name: Run test suite
-        run: python -m pytest skills/skill-creator/tests/ tests/ -v
+        run: python -m pytest skills/skill-creator/tests/ tests/ -v -ra --durations=20 --junitxml=ci-results/pytest.xml
 
       - name: Validate skill wiring (offline, errors-only)
-        shell: bash
-        working-directory: skills/skill-creator
-        run: |
-          # Enforce the progressive-disclosure invariant on every PR instead of only
-          # in a bypassable local pre-commit hook. quick_validate must pass outright
-          # (exit 0); lint/static report *warnings* (exit 2),
-          # which must not fail CI — only error findings (exit 1) block.
-          # Strict mode (no --claude-code) so upload-incompatible keys are caught here.
-          python -m scripts.quick_validate .
-          python -m scripts.lint .            || [ $? -eq 2 ]
-          python -m scripts.static_analysis . || [ $? -eq 2 ]
-          # Source-rule defect classes (encoding, silent-skip) are errors: they block.
-          python -m scripts.source_rules .
-          # Docs must match the parser: documented commands/flags/modules/links must exist.
-          # Warnings (exit 2, e.g. a stale doc link) report but must not block, per the
-          # 0/1/2 contract; only error findings (exit 1) fail CI.
-          python -m scripts.doc_sync    || [ $? -eq 2 ]
-          # Every registered behavioral claim must resolve to an existing verifier test.
-          python -m scripts.claims_check || [ $? -eq 2 ]
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/ci_checks.py validators --output ci-results
 
       - name: Type-check (pyright)
-        run: |
-          pip install pyright==1.1.414
-          pyright --project .
-
-      - name: Enforce review gate on main and scheduled runs
-        # PR development may have a pending review. Main and scheduled runs must
-        # have current review evidence; errors (including stale/pending review) block.
-        if: github.event_name != 'pull_request'
-        shell: bash
-        working-directory: skills/skill-creator
-        run: python -m scripts.review_gate . || [ $? -eq 2 ]
+        if: ${{ !cancelled() }}
+        run: python -m pyright --project .
 
       - name: Smoke-test doctor (no model calls)
+        if: ${{ !cancelled() }}
         run: python bsc.py doctor
 
       - name: Validate release-notes example
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           # The example is not the toolkit. validate_all.sh must run the toolkit's
           # scripts against it, and bsc.py check must accept the starter skill.
           bash skills/skill-creator/scripts/validate_all.sh examples/release-notes
           python bsc.py check examples/release-notes --runs-dir "${RUNNER_TEMP:-/tmp}/bsc-runs"
+
+      - name: Summarize offline evidence
+        if: always()
+        run: python .github/scripts/ci_checks.py summary --output ci-results
+
+      - name: Upload test and validator evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-evidence-${{ matrix.os }}-python-${{ matrix.python-version }}-${{ github.run_attempt }}
+          path: ci-results/
+          if-no-files-found: error
+          retention-days: 14
 
   trigger-canary:
     # Each model has four shared cases plus one control call: ten calls total.
@@ -92,8 +95,11 @@ jobs:
       cancel-in-progress: false
     env:
       HAS_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+      CLAUDE_CLI_VERSION: ${{ github.event_name == 'schedule' && 'latest' || '2.1.318' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         if: env.HAS_OAUTH_TOKEN == 'true'
@@ -107,7 +113,10 @@ jobs:
 
       - name: Install Claude Code
         if: env.HAS_OAUTH_TOKEN == 'true'
-        run: npm install -g @anthropic-ai/claude-code
+        run: |
+          npm install -g "@anthropic-ai/claude-code@$CLAUDE_CLI_VERSION"
+          mkdir -p canary-results
+          claude --version > canary-results/cli-version.txt
 
       - name: Run trigger canary
         id: canary

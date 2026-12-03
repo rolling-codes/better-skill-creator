@@ -2,7 +2,8 @@
 name: skill-creator
 description: Creates and improves agent skills and measures whether a skill beats a
   no-skill baseline. Use when the user wants to write or edit a SKILL.md, run evals or
-  benchmarks, compare skill versions, tune a description so it triggers, or review a
+  benchmarks, disassemble an existing skill, learn its techniques, compare versions,
+  tune a description so it triggers, or review a
   skill (multi-agent or adversarial-completion review). Not for using an existing skill
   to do a task, or writing a standalone reviewer agent.
 allowed-tools:
@@ -33,6 +34,16 @@ Your job is to figure out where the user is in this process and jump in — narr
 Users range from non-coders to experienced engineers. Read context cues and match your
 phrasing: "evaluation" and "benchmark" are usually fine; only use "JSON" or "assertion"
 unexplained when the user clearly knows them. When in doubt, briefly define a term.
+
+## Inspect, improve, or learn from an existing skill
+
+For disassembly, read `references/inspection-and-improvement.md`: inspect local
+directories or `.skill` packs without execution, report strengths/gaps with observed,
+inferred and untested labels, and use frozen reviewed cases before proposing an
+isolated improvement. Technique learning starts with a named gap and source/license
+provenance; it cannot turn a structural observation into a claim of behavioral gain.
+For specialty scaffolds, read `references/skill-specialties.md`; generated test
+proposals require review before measurement. Never modify the original during these modes.
 
 ---
 
@@ -184,6 +195,10 @@ cloud-deploy/
     └── azure.md
 ```
 Claude reads only the relevant reference file.
+
+#### Principle of Lack of Surprise
+
+This goes without saying, but skills must not contain malware, exploit code, or any content that could compromise system security. A skill's contents should not surprise the user in their intent if described. Don't go along with requests to create misleading skills or skills designed to facilitate unauthorized access, data exfiltration, or other malicious activities. Things like a "roleplay as an XYZ" are OK though.
 
 #### Writing Patterns
 
@@ -431,9 +446,11 @@ The core loop is the same everywhere, but Claude.ai has no subagents and Cowork 
 
 - `references/claude-code-contracts.md` records verified Anthropic runtime, frontmatter, and model contracts; read it when checking CLI compatibility or interpreting eval identity and threshold evidence.
 
-- `scripts/file_policy.py`, `scripts/call_budget.py`, and `scripts/claude_process.py` enforce packaging, model isolation, and call limits; see `PERMISSIONS.md` for limits and authentication requirements.
+- `scripts/file_policy.py`, `scripts/credential_scan.py`, `scripts/call_budget.py`, and `scripts/claude_process.py` enforce packaging, credential-content checks, model isolation, and call limits; see `PERMISSIONS.md` for limits and authentication requirements.
 
 **Scripts** (run during the workflow or standalone):
+- `scripts/skill_input.py` captures inert inputs; `scripts/inspect_skill.py`, `scripts/improve_skill.py`, and `scripts/learn_from_skill.py` power the root CLI's inspection, candidate improvement and technique study modes.
+- `scripts/review.py` records independent findings and dispositions against current source bytes.
 - `scripts/quick_validate.py` (structural gate), `scripts/validate.py` (unified structural + lint + static-analysis gate; `--commit` is the pre-commit subset), and `scripts/validate_all.sh` (shell runner for all checks) — validate a skill before shipping.
 - `scripts/run_eval.py` runs trigger/behavior evals, `scripts/generate_report.py` renders the report, and `scripts/skill_test.py` grades behavior transcripts.
 - `scripts/compare_eval.py` compares candidate and baseline eval results with oriented deltas; `scripts/aggregate_benchmark.py` aggregates cross-model benchmark metrics.
@@ -449,6 +466,8 @@ The core loop is the same everywhere, but Claude.ai has no subagents and Cowork 
 - `agents/practices-reviewer.md` — late-stage code audit against `references/development-practices.md`; only for skills that ship scripts or runnable files
 
 **References** (read on demand):
+- `references/inspection-and-improvement.md` — safe disassembly, reviewed suites, candidate changes, and technique learning
+- `references/skill-specialties.md` — specialty selection, contracts, and scaffold completion
 - `references/design-analysis.md` — multi-angle scoping doctrine; read before drafting
 - `references/model-guidance.md` — current model IDs, adaptive thinking API, prompting patterns, agentic skill patterns, prompt injection defenses; read before writing frontmatter or after a model upgrade
 - `references/independent-review.md` — independent review + adversarial completion gate
@@ -463,6 +482,10 @@ The core loop is the same everywhere, but Claude.ai has no subagents and Cowork 
 - `lessons/fixes.md` — false-pass gate patterns and preventing latent quality-gate regressions
 
 **For internal development of this skill**: editing skill-creator is itself a change to a skill, so the independent-review activation criteria above apply to it (the existing `review.yaml` is the precedent). The compiler pipeline lives in `scripts/pipeline.py` and `scripts/stages/`, the SkillSpec IR in `scripts/spec.py`, and the governance hook in `scripts/hooks/pre-commit`; otherwise `scripts/` and `PERMISSIONS.md` are self-documenting.
+
+Specialty scaffold implementations: `generators/specialty.py`, `generators/mcp_integration.py`,
+`generators/content_writing.py`, `generators/code_review.py`, and
+`generators/workflow_orchestration.py`.
 
 ---
 

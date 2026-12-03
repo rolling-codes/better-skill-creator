@@ -289,6 +289,12 @@ def run_eval(eval_set,skill_name,description,num_workers,timeout,runs_per_query=
 
 def main():
     """Run trigger evaluation from CLI options, emit JSON, and return the result status."""
+    # Result JSON and diagnostics must both be UTF-8
+    # regardless of the OS locale. Otherwise skill_test (which reads this process
+    # with encoding='utf-8') crashes on a Windows cp1252 codepage.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            getattr(stream, "reconfigure")(encoding="utf-8")
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--eval-set',required=True);p.add_argument('--skill-path',required=True)
     p.add_argument('--description');p.add_argument('--model');p.add_argument('--log-file')

@@ -1,5 +1,5 @@
 name: skill-creator
-version: 3.7.5
+version: 3.8.0
 schemaVersion: 1
 author: RollingCodes (fork of Anthropic's skill-creator)
 created: 2026-01-01
@@ -14,8 +14,20 @@ audit:
 lifecycle: active
 
 dependencies:
+  - scripts/skill_input.py
+  - scripts/inspect_skill.py
+  - scripts/improve_skill.py
+  - scripts/learn_from_skill.py
+  - references/inspection-and-improvement.md
+  - references/skill-specialties.md
+  - generators/specialty.py
+  - generators/mcp_integration.py
+  - generators/content_writing.py
+  - generators/code_review.py
+  - generators/workflow_orchestration.py
   - references/claude-code-contracts.md
   - scripts/file_policy.py
+  - scripts/credential_scan.py
   - scripts/call_budget.py
   - scripts/claude_process.py
   - agents/analyzer.md

@@ -138,6 +138,30 @@ Updated 13 November 2026. This record explains decisions behind the eval workflo
 
 **Evidence.** The [manual workflow](.github/workflows/smoke-live.yml), [setup guide](.github/manual-pr-smoke.md), and [offline safety tests](tests/test_smoke_live.py) cover authorization, stale commits, and the call cap.
 
+## 14. Omit an unmeasured benchmark delta instead of reporting a fabricated zero
+
+**Decision:** In `aggregate_benchmark.aggregate_results`, emit a `delta` entry for a metric only when both configurations measured it (`n > 0`); otherwise omit the key.
+
+**Alternative considered:** Keep the previous `primary.get(metric, {}).get("mean", 0) - baseline…(…, 0)` computation, which always produced a formatted number.
+
+**Reason:** The rest of the aggregator is careful to distinguish a real measured zero (`n > 0`, `mean == 0`) from "not measured" (`n == 0`). The delta computation ignored `n`, so a metric measured in neither config — or a single-config run with no baseline — reported a confident `+0.00`/`+0`. That is a made-up default presented as a measurement, the same failure class the not-measured instrumentation exists to prevent.
+
+**Consequence:** `benchmark.json`'s `delta` object now carries only the metrics with a real comparison. A genuinely measured, equal metric still reports `+0.00`. The markdown report and the viewer summary render a stat with `n == 0` as "—", and a missing time delta does not gain an "s" suffix. This narrows the `delta` schema from always-three-keys to present-only-when-measured.
+
+**Evidence:** `aggregate_benchmark.py` `aggregate_results` and `generate_markdown`, `eval-viewer/viewer.html` `fmtStat`, and `test_aggregate_benchmark.py::test_unmeasured_metrics_report_no_fabricated_delta` / `::test_measured_equal_metric_keeps_zero_delta`.
+
+## 15. Run the pairing guard for authoring plans, not for every plain aggregation
+
+**Decision:** Keep `validate_benchmark_pairing` on the authoring-plan path. `validate_authoring_plan` calls it, and `generate_benchmark` runs that check when `--authoring-plan` is set. A plain aggregation still does not call the guard.
+
+**Alternative considered:** Call the guard from every `aggregate_benchmark` invocation and fold its errors into the exit code.
+
+**Reason:** Paired authoring already rejects mismatched comparisons before a benchmark is written. Wiring the guard into every plain aggregation would change the CLI's exit behavior for existing benchmark directories that are not authoring plans. That contract change stays a separate decision.
+
+**Consequence:** Callers who aggregate without an authoring plan used to invoke `validate_benchmark_pairing` themselves. That split is superseded for report generation: a plain comparison with two or more conditions now runs the guard inside `generate_benchmark` and refuses to write reports when it returns errors. A single-condition summary still does not. Authoring plans still go through `validate_authoring_plan`.
+
+**Evidence:** `aggregate_benchmark.py` (`validate_benchmark_pairing`, `validate_authoring_plan`, `generate_benchmark`, `main`), `references/benchmark-methodology.md` item 3, and `test_aggregate_benchmark.py::test_cli_rejects_unpaired_benchmarks_without_overwriting_reports`.
+
 ## Maintaining this record
 
 Add a decision when the alternatives change behavior, compatibility, evidence quality, authorization, or maintenance cost. Include the choice, credible alternatives, reason, consequences, and relevant evidence. If a decision changes, mark it superseded and explain the new choice rather than silently rewriting history. Routine formatting and typo edits do not need individual entries.
@@ -213,3 +237,27 @@ Add a decision when the alternatives change behavior, compatibility, evidence qu
 **Reason.** Speaker labels, a blockquote, inline backticks, and a lone `{"type":"result"}` let fabricated transcripts keep PASS rows. An absolute evidence path was read with no size cap. The digest was computed after judging. A direct pipeline caller could change files between review and packaging. `validate_all.sh` is also the CI check for `examples/release-notes`, which has no review record, so `--release` cannot be unconditional.
 
 **Evidence.** `test_superficial_text_markers_are_incomplete`, `test_decorated_shell_prompts_count_as_activity`, `test_result_only_jsonl_is_incomplete`, `test_evidence_path_must_stay_inside_the_skill`, `test_skill_change_during_grading_writes_no_evidence`, `test_package_stage_keeps_the_reviewed_bytes`, and `test_validate_all_release_rejects_a_bound_skip`.
+# Security hardening research - 2 December 2026
+
+For PR #140, use deterministic offline checks as an additional boundary rather
+than asking a model to certify a skill as safe. Primary-source rationale and
+future acceptance criteria are in `docs/SECURITY_RESEARCH.md`.
+
+Preserve advisory analysis for generic credentials and AWS identifiers because
+heuristic false alarms are expected. Block recognizable provider-token and
+private-key formats only at the final archive stage, using the exact selected
+snapshot bytes. Scan retained metadata too; source-controlled ignore comments
+cannot waive the guard. No provider verification occurs.
+
+Honor BOM encodings while also inspecting ASCII-compatible raw bytes. Independent
+review reproduced a forged-BOM bypass and diagnostic filename leaks; fixes and
+regressions cover both, including later and cross-file credential values.
+Cap findings explicitly rather than treating an incomplete scan as clean.
+
+Bound stdout line allocation and combined process output even when capture is
+disabled. This prevents resource growth; it does not create an OS sandbox.
+Large legitimate responses can fail at the disclosed limits.
+
+The research roadmap keeps OS isolation, behavior-based adversarial evaluation,
+broader detection measurement, and repository/history scanning as future work.
+No live-model safety or comprehensive secret-detection claim is made.

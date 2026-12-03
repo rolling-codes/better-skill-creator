@@ -1,6 +1,12 @@
+# v3.8.0 release candidate
+
+This candidate adds read-only skill disassembly, evidence-labeled strengths and gaps, isolated text-task improvement, technique learning, and four specialty generators. It has not been tagged or published. See [new workflows](INSPECTION_AND_IMPROVEMENT.md), [release verification](RELEASE_VERIFICATION.md), and the [changelog](../CHANGELOG.md).
+
+## Historical v3.7.0 feature overview
+
 # What's new in Better Skill Creator
 
-The current release is **v3.7.5** (10 November 2026). Its breakdown of fixes, bugs, and why to upgrade now is in the [changelog](../CHANGELOG.md). This page remains the feature overview for the **published v3.7.0 release**, including PR #78 and the release-organization work in PR #79. It is not a substitute for the changelog; the [user guide](USER_GUIDE.md) explains the entire toolkit.
+The material below describes the published v3.7.0 feature set. Current candidate workflows are documented above; use the root changelog for version history.
 
 ## Reviewable near-miss test cases
 

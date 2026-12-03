@@ -106,7 +106,12 @@ def test_install_replaces_symlink_without_overwriting_its_target(tmp_path, monke
     link = repo / ".git" / "hooks" / "pre-commit"
     if link.exists() or link.is_symlink():
         link.unlink()
-    link.symlink_to(shared)
+    try:
+        link.symlink_to(shared)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Windows account lacks symbolic-link creation privilege")
+        raise
     monkeypatch.chdir(repo)
     runs = tmp_path / "runs"
     assert bsc.main(["hooks", "install", "--runs-dir", str(runs)]) == 0
@@ -255,7 +260,10 @@ def test_installed_hook_validates_in_one_process(tmp_path, monkeypatch):
     _passing_skill(repo / "my-skill", "my-skill")
     git(repo, "add", "--", "my-skill/SKILL.md")
 
-    real = shutil.which("python3")
+    # The hook prefers python3 but falls back to python; Windows has no python3,
+    # so resolve a real interpreter the same way and name the wrapper python3
+    # (which Git Bash's `command -v python3` still finds).
+    real = shutil.which("python3") or shutil.which("python") or sys.executable
     assert real
     bindir = tmp_path / "bin"
     bindir.mkdir()

@@ -264,19 +264,20 @@ def validate_benchmark_pairing(results: dict, *, expected_conditions=None) -> tu
         if len(set(ns.values())) > 1:
             errors.append(f"unequal run counts for eval {eid}: {ns}")
 
-    # 3. Rubric (expectation-text set) must match across conditions, per eval.
-    def exp_texts(cond, eid):
-        texts = set()
-        for r in results[cond]:
-            if r["eval_id"] == eid:
-                texts |= {e.get("text") for e in r.get("expectations", []) if isinstance(e, dict)}
-        return texts
-
-    for eid in sorted(ref_ids):
-        ref_texts = exp_texts(ref, eid)
-        for c in conditions[1:]:
-            if eid in eval_ids[c] and exp_texts(c, eid) != ref_texts:
-                errors.append(f"rubric mismatch for eval {eid} between '{c}' and '{ref}'")
+    # 3. Every run of an eval must use the same rubric, within and across
+    # conditions. A union would conceal runs grading different assertions.
+    rubrics: dict = {}
+    for condition in conditions:
+        for run in results[condition]:
+            eid = run["eval_id"]
+            texts = {e.get("text") for e in run.get("expectations", []) if isinstance(e, dict)}
+            if eid not in rubrics:
+                rubrics[eid] = (condition, texts)
+            elif texts != rubrics[eid][1]:
+                errors.append(
+                    f"rubric mismatch for eval {eid}: run {run.get('run_number', '?')} "
+                    f"in '{condition}' differs from the reference run in '{rubrics[eid][0]}'"
+                )
 
     # 4. Model configuration.
     models = set()
@@ -334,15 +335,17 @@ def aggregate_results(results: dict) -> dict:
         primary = run_summary.get(configs[0], {}) if configs else {}
         baseline = {}
 
-    delta_pass_rate = primary.get("pass_rate", {}).get("mean", 0) - baseline.get("pass_rate", {}).get("mean", 0)
-    delta_time = primary.get("time_seconds", {}).get("mean", 0) - baseline.get("time_seconds", {}).get("mean", 0)
-    delta_tokens = primary.get("tokens", {}).get("mean", 0) - baseline.get("tokens", {}).get("mean", 0)
-
-    run_summary["delta"] = {
-        "pass_rate": f"{delta_pass_rate:+.2f}",
-        "time_seconds": f"{delta_time:+.1f}",
-        "tokens": f"{delta_tokens:+.0f}"
-    }
+    # Only report a delta for a metric measured in BOTH configs (n > 0). Using
+    # .get("mean", 0) unconditionally would fabricate a "+0.00" for a metric that
+    # was never measured (or for a single-config run with no baseline), collapsing
+    # the not-measured vs measured-zero distinction. Omitting the key makes the
+    # viewer and markdown render it as "not measured".
+    run_summary["delta"] = {}
+    for metric, fmt in (("pass_rate", "{:+.2f}"), ("time_seconds", "{:+.1f}"), ("tokens", "{:+.0f}")):
+        primary_stat = primary.get(metric, {})
+        baseline_stat = baseline.get(metric, {})
+        if primary_stat.get("n", 0) > 0 and baseline_stat.get("n", 0) > 0:
+            run_summary["delta"][metric] = fmt.format(primary_stat["mean"] - baseline_stat["mean"])
 
     return run_summary
 
@@ -407,6 +410,14 @@ def generate_benchmark(benchmark_dir: Path, skill_name: str = "", skill_path: st
         raise ValueError("Resolve undetermined grades before generating a benchmark")
     if authoring_plan is not None:
         validate_authoring_plan(results, authoring_plan, model)
+    elif len(results) >= 2:
+        # Plain comparisons are checked here. Authoring plans use the stricter
+        # check above. A single condition stays a summary and is not a comparison.
+        errors, warnings = validate_benchmark_pairing(results)
+        for warning in warnings:
+            print(f"Warning: {warning}", file=sys.stderr)
+        if errors:
+            raise ValueError("Invalid benchmark pairing: " + "; ".join(errors))
     run_summary = aggregate_results(results)
 
     # Build runs array for benchmark.json
@@ -464,6 +475,23 @@ def generate_benchmark(benchmark_dir: Path, skill_name: str = "", skill_path: st
     return benchmark
 
 
+def _format_measured(stat: object, *, scale: float = 1, digits: int = 1, suffix: str = "") -> str:
+    """Render a summary cell. An explicit n of 0 is not measured. A stat that
+    only has mean and stddev, as in the published benchmark schema, is measured."""
+    if not isinstance(stat, dict) or "mean" not in stat or stat.get("n") == 0:
+        return "—"
+    mean = float(stat.get("mean", 0)) * scale
+    stddev = float(stat.get("stddev", 0)) * scale
+    return f"{mean:.{digits}f}{suffix} ± {stddev:.{digits}f}{suffix}"
+
+
+def _format_delta(value: object, *, suffix: str = "") -> str:
+    """Render a delta. A missing key stays an em dash, with no unit glued on."""
+    if not isinstance(value, str) or not value:
+        return "—"
+    return f"{value}{suffix}"
+
+
 def generate_markdown(benchmark: dict) -> str:
     """Generate human-readable benchmark.md from benchmark data."""
     metadata = benchmark["metadata"]
@@ -496,19 +524,21 @@ def generate_markdown(benchmark: dict) -> str:
     delta = run_summary.get("delta", {})
 
     # Format pass rate
-    a_pr = a_summary.get("pass_rate", {})
-    b_pr = b_summary.get("pass_rate", {})
-    lines.append(f"| Pass Rate | {a_pr.get('mean', 0)*100:.0f}% ± {a_pr.get('stddev', 0)*100:.0f}% | {b_pr.get('mean', 0)*100:.0f}% ± {b_pr.get('stddev', 0)*100:.0f}% | {delta.get('pass_rate', '—')} |")
-
-    # Format time
-    a_time = a_summary.get("time_seconds", {})
-    b_time = b_summary.get("time_seconds", {})
-    lines.append(f"| Time | {a_time.get('mean', 0):.1f}s ± {a_time.get('stddev', 0):.1f}s | {b_time.get('mean', 0):.1f}s ± {b_time.get('stddev', 0):.1f}s | {delta.get('time_seconds', '—')}s |")
-
-    # Format tokens
-    a_tokens = a_summary.get("tokens", {})
-    b_tokens = b_summary.get("tokens", {})
-    lines.append(f"| Tokens | {a_tokens.get('mean', 0):.0f} ± {a_tokens.get('stddev', 0):.0f} | {b_tokens.get('mean', 0):.0f} ± {b_tokens.get('stddev', 0):.0f} | {delta.get('tokens', '—')} |")
+    lines.append("| Pass Rate | "
+                 + _format_measured(a_summary.get("pass_rate"), scale=100, digits=0, suffix="%")
+                 + " | "
+                 + _format_measured(b_summary.get("pass_rate"), scale=100, digits=0, suffix="%")
+                 + f" | {_format_delta(delta.get('pass_rate'))} |")
+    lines.append("| Time | "
+                 + _format_measured(a_summary.get("time_seconds"), digits=1, suffix="s")
+                 + " | "
+                 + _format_measured(b_summary.get("time_seconds"), digits=1, suffix="s")
+                 + f" | {_format_delta(delta.get('time_seconds'), suffix='s')} |")
+    lines.append("| Tokens | "
+                 + _format_measured(a_summary.get("tokens"), digits=0)
+                 + " | "
+                 + _format_measured(b_summary.get("tokens"), digits=0)
+                 + f" | {_format_delta(delta.get('tokens'))} |")
 
     # Notes section
     if benchmark.get("notes"):
@@ -589,9 +619,12 @@ def main():
 
     print(f"\nSummary:")
     for config in configs:
-        pr = run_summary[config]["pass_rate"]["mean"]
+        pr = run_summary[config]["pass_rate"]
         label = config.replace("_", " ").title()
-        print(f"  {label}: {pr*100:.1f}% pass rate")
+        if pr.get("n") == 0:
+            print(f"  {label}: not measured")
+        else:
+            print(f"  {label}: {pr['mean']*100:.1f}% pass rate")
     print(f"  Delta:         {delta.get('pass_rate', '—')}")
 
 

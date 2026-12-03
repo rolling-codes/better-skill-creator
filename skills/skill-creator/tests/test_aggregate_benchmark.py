@@ -13,7 +13,33 @@ from scripts.aggregate_benchmark import (
     aggregate_results,
     validate_benchmark_pairing,
     generate_benchmark,
+    generate_markdown,
 )
+
+
+def test_cli_rejects_unpaired_benchmarks_without_overwriting_reports(tmp_path, monkeypatch, capsys):
+    from scripts.aggregate_benchmark import main
+    _write_grading(tmp_path, "eval-1", "with_skill", 1, model="sonnet")
+    _write_grading(tmp_path, "eval-2", "without_skill", 1, model="sonnet")
+    for suffix in ("json", "md"):
+        (tmp_path / f"benchmark.{suffix}").write_text("original", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["aggregate_benchmark", str(tmp_path)])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 1
+    assert "Invalid benchmark pairing" in capsys.readouterr().err
+    for suffix in ("json", "md"):
+        assert (tmp_path / f"benchmark.{suffix}").read_text(encoding="utf-8") == "original"
+
+
+def test_markdown_time_delta_suffix_only_for_measured_values(tmp_path):
+    for config in ("with_skill", "without_skill"):
+        _write_raw(tmp_path, "eval-1", config, 1,
+                   {"summary": {"pass_rate": 1, "passed": 1, "failed": 0, "total": 1},
+                    "timing": {"total_duration_seconds": 2.0}})
+    report = generate_markdown(generate_benchmark(tmp_path))
+    row = next(line for line in report.splitlines() if line.startswith("| Time |"))
+    assert row.endswith("| +0.0s |")
 
 
 @pytest.mark.parametrize("legacy", [False, True])
@@ -132,6 +158,45 @@ def test_pairing_rejects_rubric_mismatch(tmp_path):
     _write_grading(tmp_path, "eval-1", "without_skill", 1, texts=("does X", "does Z"))
     errors, _ = validate_benchmark_pairing(load_run_results(tmp_path))
     assert any("rubric mismatch" in e for e in errors)
+
+
+@pytest.mark.parametrize('baseline_rubrics', [
+    (("does X",), ("does Y",)),
+    (("does X", "does Y"), ("does X", "does Y")),
+], ids=['both-conditions-drift', 'one-condition-drifts'])
+def test_pairing_rejects_per_run_rubric_drift_hidden_by_union(tmp_path, baseline_rubrics):
+    for run, texts in [(1, ("does X",)), (2, ("does Y",))]:
+        _write_grading(tmp_path, 'eval-1', 'with_skill', run, texts=texts)
+    for run, texts in enumerate(baseline_rubrics, 1):
+        _write_grading(tmp_path, 'eval-1', 'without_skill', run, texts=texts)
+    errors, warnings = validate_benchmark_pairing(load_run_results(tmp_path))
+    assert any('rubric mismatch' in error for error in errors)
+    assert any('model comparability' in warning for warning in warnings)
+
+
+def test_pairing_accepts_identical_per_run_sets_in_different_orders(tmp_path):
+    for config in ('with_skill', 'without_skill'):
+        _write_grading(tmp_path, 'eval-1', config, 1, texts=('does X', 'does Y'))
+        _write_grading(tmp_path, 'eval-1', config, 2, texts=('does Y', 'does X', 'does X'))
+    errors, warnings = validate_benchmark_pairing(load_run_results(tmp_path))
+    assert errors == []
+    assert any('model comparability' in warning for warning in warnings)
+
+
+def test_cli_preserves_reports_when_per_run_rubrics_have_the_same_union(tmp_path, monkeypatch, capsys):
+    from scripts.aggregate_benchmark import main
+    for config in ('with_skill', 'without_skill'):
+        _write_grading(tmp_path, 'eval-1', config, 1, texts=('does X',))
+        _write_grading(tmp_path, 'eval-1', config, 2, texts=('does Y',))
+    for suffix in ('json', 'md'):
+        (tmp_path / f'benchmark.{suffix}').write_bytes(b'original report')
+    monkeypatch.setattr(sys, 'argv', ['aggregate_benchmark', str(tmp_path)])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 1
+    assert 'rubric mismatch' in capsys.readouterr().err
+    for suffix in ('json', 'md'):
+        assert (tmp_path / f'benchmark.{suffix}').read_bytes() == b'original report'
 
 
 def test_pairing_rejects_model_mismatch(tmp_path):
@@ -278,3 +343,63 @@ def test_timing_tokens_fill_in_without_replacing_grading_duration(tmp_path, dura
     assert stats["time_seconds"]["mean"] == duration
     assert stats["tokens"]["mean"] == tokens
     assert stats["tokens"]["n"] == 1
+
+
+def test_unmeasured_metrics_report_no_fabricated_delta():
+    """A metric measured in neither config must not yield a '+0.0' delta; the key
+    is omitted so the viewer and markdown render it as not measured. Guards the
+    fork's not-measured vs measured-zero distinction at the delta layer."""
+    results = {
+        "with_skill":    [{"pass_rate": 1.0, "time_seconds": None, "tokens": None}],
+        "without_skill": [{"pass_rate": 0.5, "time_seconds": None, "tokens": None}],
+    }
+    delta = aggregate_results(results)["delta"]
+    assert delta["pass_rate"] == "+0.50"   # measured in both -> real delta kept
+    assert "time_seconds" not in delta      # unmeasured -> omitted, not "+0.0"
+    assert "tokens" not in delta
+    markdown = generate_markdown({
+        "metadata": {"skill_name": "demo", "executor_model": "test", "timestamp": "t",
+                     "evals_run": [1], "runs_per_configuration": 1},
+        "run_summary": aggregate_results(results),
+        "notes": [],
+    })
+    assert "| Time | — | — | — |" in markdown
+    assert "| Tokens | — | — | — |" in markdown
+    assert "0.0s" not in markdown
+    assert "—s" not in markdown
+
+
+def test_schema_summary_without_n_still_renders_the_mean():
+    """The published benchmark example has mean and stddev and no n. That is a
+    measured summary, not the explicit n == 0 unmeasured case."""
+    summary = {
+        "with_skill": {"pass_rate": {"mean": 0.85, "stddev": 0.05},
+                       "time_seconds": {"mean": 45.0, "stddev": 12.0},
+                       "tokens": {"mean": 3800, "stddev": 400}},
+        "without_skill": {"pass_rate": {"mean": 0.35, "stddev": 0.08},
+                          "time_seconds": {"mean": 32.0, "stddev": 8.0},
+                          "tokens": {"mean": 2100, "stddev": 300}},
+        "delta": {"pass_rate": "+0.50", "time_seconds": "+13.0", "tokens": "+1700"},
+    }
+    markdown = generate_markdown({
+        "metadata": {"skill_name": "demo", "executor_model": "test", "timestamp": "t",
+                     "evals_run": [1], "runs_per_configuration": 1},
+        "run_summary": summary,
+        "notes": [],
+    })
+    assert "| Pass Rate | 85% ± 5% | 35% ± 8% | +0.50 |" in markdown
+    assert "| Time | 45.0s ± 12.0s | 32.0s ± 8.0s | +13.0s |" in markdown
+    assert "| Tokens | 3800 ± 400 | 2100 ± 300 | +1700 |" in markdown
+
+
+def test_measured_equal_metric_keeps_zero_delta():
+    """A genuinely measured, equal metric (n > 0 in both configs) keeps its
+    +0.00 delta: a measured zero is distinct from 'not measured'."""
+    results = {
+        "with_skill":    [{"pass_rate": 0.5, "time_seconds": 2.0, "tokens": 10}],
+        "without_skill": [{"pass_rate": 0.5, "time_seconds": 2.0, "tokens": 10}],
+    }
+    delta = aggregate_results(results)["delta"]
+    assert delta["pass_rate"] == "+0.00"
+    assert delta["time_seconds"] == "+0.0"
+    assert delta["tokens"] == "+0"

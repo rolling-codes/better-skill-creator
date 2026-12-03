@@ -161,8 +161,9 @@ fresh independent reports and dispositions before marking the gate passed. Do no
 refresh only the hashes to make an old approval pass.
 
 Legacy required records without a manifest fail with `review-unbound`. The bundled
-historical `review.yaml` is intentionally retained as history and no longer grants
-packaging approval for this release; a maintainer must record a fresh review.
+`review.yaml` grants packaging approval only while its source manifest, genuine
+reports, synthesis and completion gate are current. Git history retains earlier
+reviews; an older passing record cannot approve newly edited source.
 Narrow changes can still record an explicit activation skip under the existing
 policy. Fingerprints detect staleness, not reviewer authenticity. For untrusted
 third-party artifacts, keep approval evidence and release policy outside the

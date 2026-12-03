@@ -17,6 +17,10 @@ import threading
 from scripts.call_budget import CallBudget, result_usage
 import time
 
+MAX_OUTPUT_BYTES = 4 * 1024 * 1024
+MAX_STDOUT_LINE_BYTES = 1024 * 1024
+PIPE_CHUNK_BYTES = 4096
+
 
 @dataclass
 class ProcessResult:
@@ -156,7 +160,7 @@ def run_process(cmd, prompt: str, *, cwd: Path, timeout: float,
     if env is None:
         env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
         env["PYTHONUTF8"] = "1"
-    saved = transcript.open("w", encoding="utf-8", newline="") if transcript else None
+    saved = transcript.open("wb") if transcript else None
     if os.name == "nt":
         process = subprocess.Popen(
             cmd,
@@ -182,6 +186,8 @@ def run_process(cmd, prompt: str, *, cwd: Path, timeout: float,
     stop = threading.Event()
     threads = []
     deadline = time.monotonic() + timeout
+    output_lock = threading.Lock()
+    received_bytes = 0
 
     def put(item):
         """Queue a transport event, retrying while full until shutdown is requested."""
@@ -193,13 +199,40 @@ def run_process(cmd, prompt: str, *, cwd: Path, timeout: float,
                 continue
 
     def reader(stream, kind):
-        """Queue decoded pipe output and signal errors and stream completion."""
+        """Read bounded pipe chunks, preserving stdout lines for stream callbacks."""
+        nonlocal received_bytes
         try:
+            pending = bytearray()
             while not stop.is_set():
-                data = stream.readline() if kind == "stdout" else stream.read1(4096)
+                # Popen's binary pipes provide read1. The fallback supports the
+                # existing in-memory line adapters used by offline callers.
+                data = stream.read1(PIPE_CHUNK_BYTES) if hasattr(stream, 'read1') else stream.readline()
                 if not data:
                     break
-                put((kind, data.decode("utf-8", errors="replace")))
+                # Charge raw bytes from both pipes before buffering incomplete
+                # lines. Queued events alone omit unfinished stdout fragments.
+                with output_lock:
+                    received_bytes += len(data)
+                    exceeded = received_bytes > MAX_OUTPUT_BYTES
+                if exceeded:
+                    put(("error", "process exceeded output byte limit"))
+                    return
+                if kind != "stdout":
+                    put((kind, data))
+                    continue
+                pending.extend(data)
+                while pending:
+                    newline = pending.find(b'\n')
+                    length = newline + 1 if newline >= 0 else len(pending)
+                    if length > MAX_STDOUT_LINE_BYTES:
+                        put(("error", "stdout exceeded line byte limit"))
+                        return
+                    if newline < 0:
+                        break
+                    put((kind, bytes(pending[:length])))
+                    del pending[:length]
+            if pending and not stop.is_set():
+                put((kind, bytes(pending)))
         except Exception as exc:
             put(("error", f"{kind} reader: {type(exc).__name__}"))
         finally:
@@ -232,15 +265,16 @@ def run_process(cmd, prompt: str, *, cwd: Path, timeout: float,
                 ended.add(kind)
             elif kind == "error":
                 result.transport_error = text
-            elif kind == "stderr":
-                result.stderr = (result.stderr + text)[-65536:]
+                break
             else:
+                data = text
+                text = data.decode("utf-8", errors="replace")
+                if kind == "stderr":
+                    result.stderr = (result.stderr + text)[-65536:]
+                    continue
                 if saved:
-                    saved.write(text)
+                    saved.write(data)
                 if capture_stdout:
-                    if len(result.stdout) + len(text) > 4 * 1024 * 1024:
-                        result.transport_error = "stdout exceeded 4 MiB capture limit"
-                        break
                     result.stdout += text
                 if on_line and on_line(text):
                     result.stopped = True

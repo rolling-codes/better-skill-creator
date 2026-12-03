@@ -1,6 +1,6 @@
 # Better Skill Creator
 
-[![Release v3.7.5](https://img.shields.io/badge/release-v3.7.5-blue.svg)](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.7.5)
+[![Release v3.8.0](https://img.shields.io/badge/release-v3.8.0-blue.svg)](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.8.0)
 [![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-Skill-blueviolet.svg)](https://claude.ai/code)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-green.svg)](#requirements)
 [![License](https://img.shields.io/badge/license-No%20resale-blue.svg)](LICENSE)
@@ -29,6 +29,14 @@ Better Skill Creator helps you build **Claude Code skills** — small, focused a
 | Where are the commands and troubleshooting steps? | [Command index](docs/USER_GUIDE.md#feature-and-tool-index) · [Troubleshooting](docs/USER_GUIDE.md#troubleshooting) |
 | What shipped, what's planned, and why? | [Release notes](#release-notes) · [Roadmap](#roadmap) · [Decision record](decisions.md) |
 
+
+## New in the v3.8.0 candidate
+
+The goal remains to build skills that load when needed and perform their tasks reliably. These additions extend that same draft, test, improve, and review workflow to existing skills: `inspect` identifies evidence-backed gaps in a local skill or `.skill` pack; `improve` tests isolated edits against reviewed acceptance cases; `learn` proposes external techniques for a named gap. Four specialty generators provide starting drafts for MCP integration, content writing, code review, and workflow orchestration, which still need authoring and evaluation.
+
+The improvement loop must earn a training gain without reducing any protected case's successful-trial count. It then compares the selected candidate with the original on held-out cases that generation never sees, rejecting regressions or zero-success results. Partial success stays explicitly partial. This checks the reviewed tool-free text tasks; trigger tests, broader behavior evaluation, independent review, and packaging checks remain necessary before adoption. The original skill is never automatically replaced.
+
+[Inspection and improvement](docs/INSPECTION_AND_IMPROVEMENT.md) ? [Dual-agent release verification](docs/RELEASE_VERIFICATION.md)
 
 ## Quick start
 
@@ -112,7 +120,7 @@ Start with a reproducible failure, make a focused change, and add regression cov
 
 ## Release notes
 
-Current version: v3.7.5. It fixes a recorded review skip failing validation on a skill without the toolkit's reviewer agent files. v3.7.4 stops a check from approving a skill that package will damage, and it stops a grade from scoring work the judge never saw. The fixes, the bugs, and what to do on an existing skill are in [CHANGELOG.md](CHANGELOG.md). The [release page](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.7.5) will carry the standalone `.skill` and the Claude Code plugin ZIP when the tag is published.
+Current version: v3.8.0. This is an unpublished release candidate adding safe skill inspection, isolated text-task improvement, evidence-cited technique learning, specialty generators, and independent Codex/Claude release verification. v3.7.5 fixes a recorded review skip failing validation on a skill without the toolkit's reviewer agent files. The notes are in [CHANGELOG.md](CHANGELOG.md). The [release page](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.8.0) carries the standalone `.skill` and the Claude Code plugin ZIP once the tag is published.
 
 ## License
 

@@ -144,6 +144,12 @@ class SkillSpec:
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         if not isinstance(data, dict):
             raise ValueError("spec.yaml must be a YAML mapping")
+        for key in ('name', 'purpose', 'archetype'):
+            if key in data and not isinstance(data[key], str):
+                raise ValueError(f'spec.yaml {key} must be a string')
+        for key in ('inputs', 'outputs', 'constraints', 'dependencies', 'examples', 'workflows'):
+            if key in data and not isinstance(data[key], list):
+                raise ValueError(f'spec.yaml {key} must be a list')
         return cls(
             name=str(data.get("name", "")).strip(),
             purpose=str(data.get("purpose", "")).strip(),
@@ -216,6 +222,10 @@ def _cmd_validate(skill_path: Path) -> int:
     print(f"Coverage: {cov}%")
     if missing:
         print(f"Missing required fields: {', '.join(missing)}")
+        return 1
+    from generators import registry
+    if spec.archetype not in registry.list_archetypes():
+        print(f"ERROR: '{spec.archetype}' is not a known generator archetype.")
         return 1
     if design_gaps:
         # Non-fatal: the spec is structurally valid but wasn't scoped from multiple

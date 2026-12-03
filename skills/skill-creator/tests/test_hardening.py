@@ -107,7 +107,7 @@ def test_matching_secret_pattern_names_the_policy_that_drops_the_file():
     message = secret_exclusion_message("references/secrets.md")
     assert message == (
         "`references/secrets.md` is excluded from packages because its name matches "
-        "the secret-file pattern `secrets.*`; rename it to ship it."
+        "the secret-file pattern `secrets.*`; remove credentials before renaming a sanitized example."
     )
     assert secret_exclusion_message("https://example.com/secrets.md") is None
     assert secret_exclusion_message("//cdn.example.com/secrets.md") is None
