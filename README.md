@@ -1,6 +1,6 @@
 # Better Skill Creator
 
-[![Release v3.8.1](https://img.shields.io/badge/release-v3.8.1-blue.svg)](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.8.1)
+[![Version v3.8.1](https://img.shields.io/badge/version-v3.8.1-blue.svg)](https://github.com/rolling-codes/better-skill-creator/releases)
 [![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-Skill-blueviolet.svg)](https://claude.ai/code)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-green.svg)](#requirements)
 [![License](https://img.shields.io/badge/license-No%20resale-blue.svg)](LICENSE)

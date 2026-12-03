@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import hashlib
+import sys
 from pathlib import Path
 import zipfile
 
@@ -15,16 +16,50 @@ evidence = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(evidence)
 
 
-@pytest.mark.parametrize('complete,same_source', [(False, True), (True, False), (True, True)])
-def test_publication_requires_complete_study_from_release_source(tmp_path, monkeypatch, complete, same_source):
-    import sys
+def stub_valid_study(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[dict, dict]:
     sys.path.insert(0, str(ROOT / 'skills/skill-creator'))
     from scripts import improvement_study
-
     source = {'commit': 'a' * 40, 'tree': 'b' * 40, 'clean': True}
+    actual = {'framework': source, 'independent_audit_complete': True, 'human_adjudication_complete': True}
+    monkeypatch.setattr(improvement_study, 'verify', lambda path: {'status': 'passed'})
+    monkeypatch.setattr(improvement_study, 'report', lambda path: actual)
+    manifest = json.loads((ROOT / 'studies/v381/manifest.json').read_text(encoding='utf-8'))
+    (tmp_path / 'study-input.json').write_text(json.dumps({'manifest': manifest}), encoding='utf-8')
+    return source, actual
+
+
+@pytest.mark.parametrize('complete,same_source', [(False, True), (True, False), (True, True)])
+def test_publication_requires_complete_study_from_release_source(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, complete: bool, same_source: bool) -> None:
+    source, actual = stub_valid_study(tmp_path, monkeypatch)
+    from scripts import improvement_study
     monkeypatch.setattr(improvement_study, 'verify', lambda path: {'status': 'passed' if complete else 'incomplete'})
-    monkeypatch.setattr(improvement_study, 'report', lambda path: {'framework': source if same_source else {}})
+    if not same_source:
+        actual['framework'] = {}
+    if complete and same_source:
+        assert evidence.verify_study(tmp_path, source) == actual
+        return
     with pytest.raises(ValueError, match='complete, matching live study'):
+        evidence.verify_study(tmp_path, source)
+
+
+@pytest.mark.parametrize('flag', ['independent_audit_complete', 'human_adjudication_complete'])
+def test_publication_requires_each_audit_guard(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, flag: str) -> None:
+    source, actual = stub_valid_study(tmp_path, monkeypatch)
+    actual.pop(flag)
+    with pytest.raises(ValueError, match='complete, matching live study'):
+        evidence.verify_study(tmp_path, source)
+
+
+@pytest.mark.parametrize('field', ['source_commit', 'suite_sha256', 'license_sha256'])
+def test_publication_requires_the_committed_pilot_corpus(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field: str) -> None:
+    source, _ = stub_valid_study(tmp_path, monkeypatch)
+    path = tmp_path / 'study-input.json'
+    inputs = json.loads(path.read_text(encoding='utf-8'))
+    inputs['manifest']['skills'][0][field] = '0' * len(inputs['manifest']['skills'][0][field])
+    path.write_text(json.dumps(inputs), encoding='utf-8')
+    with pytest.raises(ValueError, match='different corpus'):
         evidence.verify_study(tmp_path, source)
 
 

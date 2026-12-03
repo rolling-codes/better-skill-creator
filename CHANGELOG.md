@@ -24,6 +24,12 @@ establish measured behavioral gains.
 
 ### Reliability
 
+- Bind release evidence to the committed pilot corpus and replay every paid
+  optimization stage. Validate exact source, control and suite snapshots at use.
+- Claim each UUID-bound spending authorization across preparations and checkouts;
+  use exact decimal currency accounting and preserve readable over-budget results.
+- Keep bounded audit exports readable, validate one-to-one sample mappings, and
+  recover identical imports after interrupted report writes.
 - Normalize frozen study input write permissions across Windows and Linux while
   retaining byte/executable identity and strict mode-sensitive within-run checks.
 - Preserve independent audit uncertainty and allow recorded human resolution;

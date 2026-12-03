@@ -137,6 +137,46 @@ def test_over_ceiling_report_is_retained_but_never_accepted(transport: dict, tmp
     assert budget.report()['reported_cost_usd'] == 0.25
 
 
+def test_decimal_charges_can_exactly_exhaust_the_ceiling() -> None:
+    budget = CallBudget(3, max_cost_usd=0.3)
+    first = budget.consume('first')
+    budget.record_usage(first, {'cost_usd': 0.1})
+    second = budget.consume('second')
+    budget.record_usage(second, {'cost_usd': 0.2})
+    assert budget.report()['reported_cost_usd'] == 0.3
+    with pytest.raises(ValueError, match='dollar budget exhausted'):
+        budget.consume('next')
+    assert budget.used == 2
+
+
+def test_decimal_currency_still_rejects_actual_overspend() -> None:
+    budget = CallBudget(2, max_cost_usd=0.3)
+    first = budget.consume('first')
+    budget.record_usage(first, {'cost_usd': 0.1})
+    second = budget.consume('second')
+    with pytest.raises(ValueError, match='dollar budget exhausted'):
+        budget.record_usage(second, {'cost_usd': 0.201})
+    assert budget.report()['reported_cost_usd'] == 0.301
+
+
+@pytest.mark.parametrize('result,exception,error', [
+    (process.ProcessResult(stdout='{}', timed_out=True), TimeoutError, 'timeout'),
+    (process.ProcessResult(stdout='{}', returncode=1), RuntimeError, 'transport_or_exit_failure'),
+])
+def test_process_failure_precedes_missing_cost_but_keeps_ledger_closed(
+        transport: dict, tmp_path: Path, result: process.ProcessResult,
+        exception: type[Exception], error: str) -> None:
+    transport['result'] = result
+    budget = CallBudget(3, max_cost_usd=1)
+    receipts = []
+    with pytest.raises(exception):
+        process.call_claude_text('task', cwd=tmp_path, budget=budget, receipt_callback=receipts.append)
+    assert receipts[0]['error'] == error
+    assert budget.report()['unknown_cost_attempts'] == 1
+    with pytest.raises(ValueError, match='cost is unavailable'):
+        budget.consume('next')
+
+
 def test_uncapped_budget_report_compatibility() -> None:
     budget = CallBudget(3)
     budget.consume()

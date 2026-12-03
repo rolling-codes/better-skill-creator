@@ -187,6 +187,16 @@ def verify_study(path: Path, source: dict) -> dict:
             or actual.get('independent_audit_complete') is not True
             or actual.get('human_adjudication_complete') is not True):
         raise ValueError('The frozen release lacks a complete, matching live study')
+    expected = json.loads((ROOT / 'studies/v381/manifest.json').read_text(encoding='utf-8'))
+    measured = json.loads((path / 'study-input.json').read_text(encoding='utf-8'))['manifest']
+    def logical_manifest(value: dict) -> dict:
+        normalized = json.loads(json.dumps(value))
+        for skill in normalized['skills']:
+            for field in ('source_path', 'control_path', 'suite_path', 'license_path'):
+                skill[field] = '<storage path; content bound by digest>'
+        return normalized
+    if logical_manifest(measured) != logical_manifest(expected):
+        raise ValueError('Study measured a different corpus from the committed release pilot')
     return actual
 
 

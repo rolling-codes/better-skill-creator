@@ -49,7 +49,7 @@ are permitted. Each row exports up to 20 responses (two cases, five trials, two
 conditions). Missing candidates leave candidate slots not applicable; original
 responses still require audit rather than being replaced with a different success.
 
-**Proposed monetary ceiling: USD 25, requiring explicit approval.** This is an
+**Example monetary ceiling: USD 30, requiring explicit approval.** This is an
 operational cap, not a quote or predicted bill. Before execution, calculate a
 fresh model-price estimate against this manifest and the configured per-call
 limits, record it with the approval, and stop when the approved limit is reached.
@@ -62,7 +62,7 @@ and deviations from those assumptions. This uses Sonnet 5.5 USD 2/10 and Haiku
 5.5 USD 0.10/0.50 per million input/output tokens, checked against the
 [provider pricing](https://platform.claude.com/docs/en/about-claude/pricing) on
 2026-12-03. This is not a token measurement or a cost guarantee. A proposed USD 3
-audit reserve leaves USD 22 for core execution under the USD 25 ceiling. Refresh
+audit reserve leaves USD 27 for core execution under the USD 30 ceiling. Refresh
 the estimate when freezing the actual run; the budget stops on unknown charges
 or exhaustion, and the provider/CLI may still overshoot within an active call.
 
@@ -74,8 +74,9 @@ user's actual approval in a separate UTF-8 JSON file; do not manufacture it:
 ```json
 {
   "approved": true,
+  "approval_id": "<new canonical UUID4 for this authorization>",
   "manifest_sha256": "<from prepared.json>",
-  "approved_usd": 25,
+  "approved_usd": 30,
   "audit_reserved_usd": 3,
   "estimated_max_calls": 900,
   "estimated_cost_usd": 21.02,
@@ -92,7 +93,10 @@ python -m scripts.improvement_study report ../../runs/v381-study
 python -m scripts.improvement_study verify ../../runs/v381-study
 ```
 
-The prepared allowance can be executed once. A failed attempt stays recorded;
+The authorization is claimed once in the operator's shared per-user
+`~/.bsc-study-approvals` ledger, independently of preparation directories or
+checkouts. The non-spending CLI version check happens before that claim. A
+failed paid attempt stays recorded;
 another run needs a separately frozen study version and fresh authorization.
 Use explicitly configured provider credentials; interactive test-session login is
 not forwarded into evaluation children.
@@ -131,7 +135,8 @@ An independent reviewer may finish an assessment with `undetermined` verdicts;
 those uncertainties remain visible and can be resolved through the separate human
 record. Human uncertainty still blocks adjudication completion and publication.
 
-Receipts bind original absolute prepared/candidate locations as well as hashes.
+Receipts bind original absolute prepared/candidate locations, the approval claim,
+and hashes.
 Retained-evidence replay currently requires those original locations and the same
 clean framework commit. Reproduce a new experiment elsewhere with `prepare` and
 `run` from the pinned manifest; do not rewrite receipt paths or hashes to make an
