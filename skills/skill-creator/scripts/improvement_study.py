@@ -25,7 +25,7 @@ from scripts.claude_process import claude_command
 from scripts.credential_scan import scan_credentials
 from scripts.file_policy import SourceFile, copy_snapshot
 from scripts.improve_skill import MAX_RESPONSE_BYTES, _assertions, _edits, _evaluate, _no_regression, _static_errors, _strict_json, _suite_bytes, improve_skill, load_suite
-from scripts.skill_input import capture_skill, source_digest
+from scripts.skill_input import capture_skill, source_digest, study_source_digest
 
 ROOT = Path(__file__).resolve().parents[3]
 PIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]*")
@@ -43,15 +43,6 @@ AUDIT_RUBRIC = ['The output fulfills the requested task.',
 
 def _hash(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
-
-
-def study_source_digest(files: dict[str, SourceFile]) -> str:
-    """Bind portable input bytes and executable intent, not host write bits.
-
-    Per-run candidate replay still uses full mode-sensitive source_digest.
-    """
-    return source_digest({name: SourceFile(item.data, 0o755 if item.mode & 0o111 else 0o644)
-                          for name, item in files.items()})
 
 
 def _read(path: Path, *, audit: bool = False) -> Any:
@@ -171,7 +162,7 @@ def _manifest(path: Path, *, reviewed: bool) -> tuple[dict, list[dict]]:
             raise ValueError('Acceptance suite bytes changed')
         suite = _read(suite_path)
         if reviewed:
-            suite, _ = load_suite(suite_path)
+            suite, _ = load_suite(suite_path, expected_sha256=skill['suite_sha256'])
         train = [case for case in suite.get('cases', []) if case.get('split') == 'train']
         final = [case for case in suite.get('cases', []) if case.get('split') == 'final']
         if len(train) != 3 or len(final) != 6 or any(not str(case.get('prompt', '')).strip() for case in train + final):
@@ -370,6 +361,8 @@ def run(prepared: Path, output: Path, *, live: bool = False, approved_usd: float
                         raise ValueError('Original source changed before use')
                     improvement = improve_skill(captured.root, frozen_suite, output=row_root / 'optimization',
                                                 live=True, model=model['requested'], max_iterations=2,
+                                                expected_source_digest=spec['source_digest'],
+                                                expected_suite_sha256=spec['suite_sha256'],
                                                 budget=budget, **callbacks)
                     row['optimization'] = improvement
                     if (improvement['status'] != 'completed'

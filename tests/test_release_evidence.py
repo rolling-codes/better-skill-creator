@@ -24,6 +24,7 @@ def stub_valid_study(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[d
     monkeypatch.setattr(improvement_study, 'verify', lambda path: {'status': 'passed'})
     monkeypatch.setattr(improvement_study, 'report', lambda path: actual)
     manifest = json.loads((ROOT / 'studies/v381/manifest.json').read_text(encoding='utf-8'))
+    monkeypatch.setattr(evidence.subprocess, 'check_output', lambda *args, **kwargs: json.dumps(manifest).encode('utf-8'))
     (tmp_path / 'study-input.json').write_text(json.dumps({'manifest': manifest}), encoding='utf-8')
     return source, actual
 

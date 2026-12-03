@@ -195,3 +195,25 @@ def test_unsupported_effort_fails_before_charging(transport: dict, tmp_path: Pat
     with pytest.raises(ValueError, match='effort'):
         process.call_claude_text('task', cwd=tmp_path, effort='highest', budget=budget)
     assert budget.used == 0
+
+
+def test_exact_decimal_exhaustion_stops_next_dispatch() -> None:
+    budget = CallBudget(3, max_cost_usd=0.3)
+    budget.record_usage(budget.consume(), {'cost_usd': 0.1})
+    budget.record_usage(budget.consume(), {'cost_usd': 0.2})
+    assert budget.report()['reported_cost_usd'] == 0.3
+    with pytest.raises(ValueError, match='dollar budget exhausted'):
+        budget.consume()
+    assert budget.used == 2
+
+
+def test_timeout_with_partial_result_keeps_unknown_cost(transport: dict, tmp_path: Path) -> None:
+    transport['result'] = process.ProcessResult(timed_out=True, stdout=json.dumps({'result': 'partial'}))
+    budget = CallBudget(3, max_cost_usd=1)
+    receipts: list[dict] = []
+    with pytest.raises(TimeoutError):
+        process.call_claude_text('task', cwd=tmp_path, budget=budget, receipt_callback=receipts.append)
+    assert [receipt['error'] for receipt in receipts] == ['timeout']
+    assert budget.report()['unknown_cost_attempts'] == 1
+    with pytest.raises(ValueError, match='cost is unavailable'):
+        budget.consume()

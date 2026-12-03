@@ -187,7 +187,8 @@ def verify_study(path: Path, source: dict) -> dict:
             or actual.get('independent_audit_complete') is not True
             or actual.get('human_adjudication_complete') is not True):
         raise ValueError('The frozen release lacks a complete, matching live study')
-    expected = json.loads((ROOT / 'studies/v381/manifest.json').read_text(encoding='utf-8'))
+    expected = json.loads(subprocess.check_output(
+        ['git', 'show', f"{source['commit']}:studies/v381/manifest.json"], cwd=ROOT))
     measured = json.loads((path / 'study-input.json').read_text(encoding='utf-8'))['manifest']
     def logical_manifest(value: dict) -> dict:
         normalized = json.loads(json.dumps(value))
@@ -234,7 +235,7 @@ def main() -> int:
             raise ValueError('Both runners must verify the same canonical archive bytes')
         print('Dual-agent release evidence: passed')
         return 0
-    except (OSError, ValueError, KeyError, TypeError, ET.ParseError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, ET.ParseError, subprocess.SubprocessError) as exc:
         print('Release evidence: ' + type(exc).__name__ + '; inspect local evidence', file=sys.stderr)
         return 1
 
