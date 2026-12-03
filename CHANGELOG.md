@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### CI
+
+- Expand offline Windows/Ubuntu tests to Python 3.12 and 3.13. Preserve independent
+  matrix outcomes, run remaining validators after failures, and retain JUnit and
+  readable validator summaries as artifacts.
+- Independently verify built package contents, reviewed source hashes, and safety
+  policy before upload; retain verification evidence even after build failures.
+- Run workflow syntax/security checks when CI helpers and their tests change.
+
 ### Security
 
 - Expand offline credential detection to provider-token formats, configuration

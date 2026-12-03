@@ -4,6 +4,11 @@ Root `AGENTS.md` and `CLAUDE.md` are the short contributor entry points and must
 
 # Repository agent guidance
 
+See [CI evidence and reproduction commands](CI.md) for the Windows/Ubuntu Python
+matrix, independent validator reports, always-retained failure artifacts, and
+post-build archive verification. CI-only helpers live in `.github/scripts/` and
+do not change the runtime skill's source manifest.
+
 This file provides shared guidance to Codex, Claude Code, and other coding agents.
 AGENTS.md and CLAUDE.md mirror each other; keep their contents synchronized.
 The plugin targets the real Claude Code runtime and `claude` CLI.

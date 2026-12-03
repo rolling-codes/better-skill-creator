@@ -4,9 +4,12 @@ on:
   pull_request:
     paths:
       - ".github/workflows/package-preview.yml"
+      - ".github/scripts/verify_package.py"
+      - "tests/test_ci_package.py"
       - "skills/skill-creator/**"
       - "bsc.py"
       - "requirements.txt"
+      - "pyproject.toml"
   workflow_dispatch:
 
 permissions:
@@ -31,10 +34,24 @@ jobs:
           python bsc.py package skills/skill-creator \
             --output "$RUNNER_TEMP/skill-preview" \
             --runs-dir "$RUNNER_TEMP/package-preview-reports"
+      - name: Verify archive safety and reviewed bytes
+        run: |
+          python .github/scripts/verify_package.py "$RUNNER_TEMP/skill-preview/skill-creator.skill" \
+            --report "$RUNNER_TEMP/package-preview-reports/archive-verification.json"
       - name: Upload skill archive
+        # The verifier checks the actual artifact rather than trusting driver success.
+        if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: skill-preview-${{ github.sha }}
           path: ${{ runner.temp }}/skill-preview/skill-creator.skill
           if-no-files-found: error
           retention-days: 7
+      - name: Upload package verification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/package-preview-reports/
+          if-no-files-found: error
+          retention-days: 14

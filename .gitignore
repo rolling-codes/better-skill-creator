@@ -10,3 +10,4 @@ __pycache__/
 *-workspace/
 dist/
 runs/
+ci-results/

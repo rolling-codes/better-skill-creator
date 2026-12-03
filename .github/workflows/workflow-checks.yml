@@ -4,10 +4,14 @@ on:
   pull_request:
     paths:
       - ".github/workflows/**"
+      - ".github/scripts/**"
+      - "tests/test_ci*.py"
   push:
     branches: [main]
     paths:
       - ".github/workflows/**"
+      - ".github/scripts/**"
+      - "tests/test_ci*.py"
   workflow_dispatch:
 
 permissions:
