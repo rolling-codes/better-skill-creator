@@ -160,6 +160,45 @@ def test_pairing_rejects_rubric_mismatch(tmp_path):
     assert any("rubric mismatch" in e for e in errors)
 
 
+@pytest.mark.parametrize('baseline_rubrics', [
+    (("does X",), ("does Y",)),
+    (("does X", "does Y"), ("does X", "does Y")),
+], ids=['both-conditions-drift', 'one-condition-drifts'])
+def test_pairing_rejects_per_run_rubric_drift_hidden_by_union(tmp_path, baseline_rubrics):
+    for run, texts in [(1, ("does X",)), (2, ("does Y",))]:
+        _write_grading(tmp_path, 'eval-1', 'with_skill', run, texts=texts)
+    for run, texts in enumerate(baseline_rubrics, 1):
+        _write_grading(tmp_path, 'eval-1', 'without_skill', run, texts=texts)
+    errors, warnings = validate_benchmark_pairing(load_run_results(tmp_path))
+    assert any('rubric mismatch' in error for error in errors)
+    assert any('model comparability' in warning for warning in warnings)
+
+
+def test_pairing_accepts_identical_per_run_sets_in_different_orders(tmp_path):
+    for config in ('with_skill', 'without_skill'):
+        _write_grading(tmp_path, 'eval-1', config, 1, texts=('does X', 'does Y'))
+        _write_grading(tmp_path, 'eval-1', config, 2, texts=('does Y', 'does X', 'does X'))
+    errors, warnings = validate_benchmark_pairing(load_run_results(tmp_path))
+    assert errors == []
+    assert any('model comparability' in warning for warning in warnings)
+
+
+def test_cli_preserves_reports_when_per_run_rubrics_have_the_same_union(tmp_path, monkeypatch, capsys):
+    from scripts.aggregate_benchmark import main
+    for config in ('with_skill', 'without_skill'):
+        _write_grading(tmp_path, 'eval-1', config, 1, texts=('does X',))
+        _write_grading(tmp_path, 'eval-1', config, 2, texts=('does Y',))
+    for suffix in ('json', 'md'):
+        (tmp_path / f'benchmark.{suffix}').write_bytes(b'original report')
+    monkeypatch.setattr(sys, 'argv', ['aggregate_benchmark', str(tmp_path)])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 1
+    assert 'rubric mismatch' in capsys.readouterr().err
+    for suffix in ('json', 'md'):
+        assert (tmp_path / f'benchmark.{suffix}').read_bytes() == b'original report'
+
+
 def test_pairing_rejects_model_mismatch(tmp_path):
     _write_grading(tmp_path, "eval-1", "with_skill", 1, model="sonnet")
     _write_grading(tmp_path, "eval-1", "without_skill", 1, model="haiku")

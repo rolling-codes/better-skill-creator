@@ -264,19 +264,20 @@ def validate_benchmark_pairing(results: dict, *, expected_conditions=None) -> tu
         if len(set(ns.values())) > 1:
             errors.append(f"unequal run counts for eval {eid}: {ns}")
 
-    # 3. Rubric (expectation-text set) must match across conditions, per eval.
-    def exp_texts(cond, eid):
-        texts = set()
-        for r in results[cond]:
-            if r["eval_id"] == eid:
-                texts |= {e.get("text") for e in r.get("expectations", []) if isinstance(e, dict)}
-        return texts
-
-    for eid in sorted(ref_ids):
-        ref_texts = exp_texts(ref, eid)
-        for c in conditions[1:]:
-            if eid in eval_ids[c] and exp_texts(c, eid) != ref_texts:
-                errors.append(f"rubric mismatch for eval {eid} between '{c}' and '{ref}'")
+    # 3. Every run of an eval must use the same rubric, within and across
+    # conditions. A union would conceal runs grading different assertions.
+    rubrics: dict = {}
+    for condition in conditions:
+        for run in results[condition]:
+            eid = run["eval_id"]
+            texts = {e.get("text") for e in run.get("expectations", []) if isinstance(e, dict)}
+            if eid not in rubrics:
+                rubrics[eid] = (condition, texts)
+            elif texts != rubrics[eid][1]:
+                errors.append(
+                    f"rubric mismatch for eval {eid}: run {run.get('run_number', '?')} "
+                    f"in '{condition}' differs from the reference run in '{rubrics[eid][0]}'"
+                )
 
     # 4. Model configuration.
     models = set()

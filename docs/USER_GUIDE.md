@@ -340,7 +340,7 @@ This is a different command from the ones above and from trigger comparison:
 |---|---|---|
 | `bsc.py eval` / `run_eval` | Whether the skill is selected for a query | Yes, when live |
 | `skill_test --grade-only --grade-transcript` | Whether a saved transcript meets `tests/expected_behavior.yaml` | One grader call |
-| `authoring_eval` | Whether paired task outputs meet the assertions; reviewed checks are graded offline | No |
+| `authoring_eval` | Whether paired task outputs meet the assertions; reviewed checks are graded locally | `preflight`, `prepare`, `check`, `merge`: offline; `judge`, `compare`: model calls |
 | `bsc.py compare` / `compare_eval` | How saved trigger results differ from a baseline | No |
 
 `bsc.py` does not wrap `authoring_eval`. Run it from `skills/skill-creator/` in a repository checkout. A plugin install includes the module inside the skill, but the import root is still that toolkit directory. Repeat `--model` once per model you will actually run. Use `--no-skill` when the baseline is the task with no skill, and `--baseline <snapshot>` when the baseline is a previous skill directory that contains `SKILL.md`.
@@ -494,7 +494,7 @@ Engine modules below run from `skills/skill-creator/` as `python -m scripts.<mod
 | `tests_loader` | Normalize and combine authored/generated trigger cases | Internal library |
 | `bsc.py eval` / `run_eval` | Preview or measure skill selection | Live eval makes model calls; writes runtime artifacts |
 | `skill_test` | Run trigger tests and optionally grade saved behavior evidence | Trigger/grading modes make model calls |
-| `authoring_eval` | Preflight paired authoring runs and grade reviewed JSON/CSV assertions offline | No model calls; `merge` writes `grading.json` |
+| `authoring_eval` | Plan paired runs and grade reviewed JSON, CSV, and `text_line` assertions | `preflight`, `prepare`, `check`, `merge`: offline; `judge`, `compare`: model calls; `merge` writes `grading.json` |
 | `compare_eval` / `bsc.py compare` | Validate comparable runs and report oriented deltas | No model calls; writes front-end reports |
 | `run_loop` / `improve_description` | Iteratively evaluate and rewrite selection descriptions | Model calls; produces candidate results |
 | `aggregate_benchmark` | Aggregate saved grading, timing, and usage measurements | No model calls; writes summaries |

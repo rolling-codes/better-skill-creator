@@ -44,7 +44,7 @@ source_manifest:
   references/token-economy.md: 61744c4341cfe1d5edfb6e80d9b6c80550071f7676521b30310f5cfd45d63a44
   references/trigger-confidence.md: e2fabab7973c5da57b2fa7ca273e07c01dbd69cb9805be2be54d48780eb2089a
   scripts/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  scripts/aggregate_benchmark.py: d25523fc076fa14f547f3dc759a8d9bb79256bc2e0d1225b2008e4ffcb20c998
+  scripts/aggregate_benchmark.py: a4d8facad23f7cc51bd75ae8647fc324f021335a4da3afc4a4feb2cd42768968
   scripts/analysis_config.py: 53434f6fa79ea67cde3941da43a1e2e0ea054a8c4111ba22a87c09251bc201bf
   scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
   scripts/blind_judging.py: ac4ddb762d2d6083854155e754e21f8f40a03c379cbd9ab77537d4dc95e86caa
@@ -120,7 +120,7 @@ source_manifest:
   tests/posix_shell.py: 1acb4f9e5a88223ce1cabdbe9b25a457b74a6764172a0ddc973b45fd82cb4aa2
   tests/should_not_trigger.yaml: c04a6c94bd0d49c4d849905c64e6b388afb5ce101a5d035100321e967c23b03d
   tests/should_trigger.yaml: b99aa50e3afe0bc6c1a8632decbdd36c937b25714c65a10502e58331f9722365
-  tests/test_aggregate_benchmark.py: de1775d1fa35ab297c98ac4d3a99428d2f9f709460d690429846754d11106736
+  tests/test_aggregate_benchmark.py: 4fd74c2584a02abecc232f74f78ee148234e6e14588fd708127be28efa3579f9
   tests/test_authoring_eval.py: b48413d00ae69b132b9dec85c3cb60590265c5a9ad44b1fe27ff804e8ebd2497
   tests/test_blind_judging.py: 3a901547ea670c8358e7f91c6b9e098ec8c8238e45b3f1538cf4e96dd59858f2
   tests/test_bsc_check.py: 87e8cd0c40e0b0b7e8b15d4a1995cb8479468d310e0d328ccc220479249a5eb4
@@ -173,8 +173,8 @@ source_manifest:
   tests/test_validate.py: 85a6f14a43b2de51522eefe591e2a07ae80975445fa6067d25223bb465450fdd
 activation:
   required: true
-  reason: Fresh follow-up review after verified combined-output accounting defect;
-    full feature review retained with new independent delta reviews.
+  reason: Fresh narrow review after confirmed per-run rubric pairing defect and authoring-mode
+    documentation corrections.
 independent_findings:
 - role: outcome-analyst
   agent_task: /root/release_features_plan
@@ -197,12 +197,12 @@ independent_findings:
     identities, retain separate immutable agent receipts and correct stale documentation.
   findings: []
 - role: practices-reviewer
-  agent_task: /root/v38_practices_review
+  agent_task: /root/rubric_practices
   phase: fresh-context source audit and adversarial reproductions
-  summary: 'All PRAC001-004 independently rechecked resolved. Final requested CLI/learning/inspection
-    suite:76passed1platformskip; no edits or live calls. Independent final follow-up
-    inspected the runtime delta and ran74tests: all passed; no source edits or live
-    calls.'
+  summary: Fresh independent narrow review found no remaining issues;60 focused tests
+    passed. Validated per-run expectation sets, aligned order/duplicates, unrecorded-model
+    warnings, report preservation and documentation. Prior full feature audit and
+    resolved findings remain recorded.
   findings:
   - id: PRAC-001
     severity: high
@@ -221,6 +221,10 @@ independent_findings:
     severity: medium
     finding: Unfinished stdout bytes were omitted from the combined stdout/stderr
       limit until queued.
+  - id: RUBRIC-001
+    severity: medium
+    finding: The user-reported union of expectation sets concealed differing rubrics
+      across runs; three failing regressions confirmed the issue before the fix.
   practices_clean:
   - trust-boundaries
   - api-verification
@@ -240,6 +244,7 @@ consolidated_decision:
   - PRAC-004
   - CA-01
   - RUNTIME-001
+  - RUBRIC-001
   rejected_findings: []
   chosen_interpretation: Read-only external inspection; explicitly reviewed text-only
     candidate improvement and evidence-cited technique learning; incomplete templates
@@ -247,11 +252,12 @@ consolidated_decision:
     independently of author-supplied skill review.
 completion_adversary_report:
   role: completion-adversary
-  agent_task: /root/v38_completion_review
+  agent_task: /root/rubric_completion
   verdict: complete
-  summary: Fresh independent delta review passed with74tests, verifying prebuffer
-    shared counting, exact-limit acceptance and cleanup. Prior feature audit remains
-    valid. Final Codex/Claude frozen-commit execution must be rerun.
+  summary: Fresh independent completion review passed with60 focused tests and no
+    findings. Confirmed per-run comparisons, matching headers, corrected tables and
+    text_line coverage. Existing stdout accounting fix was verified rather than modified.
+    New frozen-commit Codex/Claude execution remains required.
   findings:
   - id: CA-01
     severity: medium
@@ -265,6 +271,10 @@ completion_adversary_report:
   - Strict citations and frozen candidate test oracle
   - Combined overflow with unfinished stdout in both capture modes
   - Exact shared output limit without double counting
+  - Per-run rubric drift with equal condition unions
+  - Aligned expectation order and duplicate insensitivity
+  - Existing report bytes survive rejected comparisons
+  - Authoring mode call disclosure across headers and tables
 adversarial_findings: []
 finding_disposition:
 - finding_id: PRAC-001
@@ -293,6 +303,12 @@ finding_disposition:
   note: Both reader threads charge raw bytes to one lock-protected counter before
     buffering; removed queue-side double accounting. Both original overflow repros
     now fail promptly on byte limit; exact-limit output succeeds.
+- finding_id: RUBRIC-001
+  disposition: fixed
+  note: Compare every run against the eval reference rubric before aggregation; preserve
+    aligned sets and unrecorded-model warnings. Rejected CLI comparisons preserve
+    existing JSON/Markdown outputs. Existing runtime byte-counter finding was already
+    fixed and left unchanged.
 completion_gate_status: passed
 accepted_limitations:
 - Behavior measurement is tool-free text-only over reviewed selected context; arbitrary

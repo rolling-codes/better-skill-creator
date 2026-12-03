@@ -60,9 +60,9 @@ python -m scripts.skill_test <skill-folder>                     # runs tests/sho
 python -m scripts.skill_test <skill-folder> --grade-transcript <transcript>              # trigger tests, THEN grade expected_behavior.yaml (grading skipped if triggers error / return code 1)
 python -m scripts.skill_test <skill-folder> --grade-only --grade-transcript <transcript>  # grade behaviour only (skips triggers; one grader model call)
 
-# Paired authoring evals (offline; no model calls). Not a bsc.py subcommand.
+# Paired authoring evals: preflight/prepare/check/merge offline; judge/compare dispatch models. Not a bsc.py subcommand.
 # preflight plans with-skill and baseline dispatches; prepare reserves a fresh run;
-# check grades reviewed JSON/CSV assertions; merge writes grading.json beside outputs.
+# check grades reviewed JSON/CSV/text_line assertions; merge writes grading.json beside outputs.
 # Use --baseline <snapshot> instead of --no-skill when improving an existing skill.
 # Pass --reference-grades to check before marking a verifier reviewed.
 # If check reports residual assertions, pass independent grades for only those
@@ -132,8 +132,9 @@ including `.claude/commands/`, hiding the synthetic command files from the spawn
 ever triggers. Before the main eval loop, `run_eval.py` fires one control prompt that names the skill
 description prefix; if it doesn't trigger, the run aborts with `infrastructure_failed: true`.
 
-**Paired authoring grading.** `authoring_eval.py` is the offline runner for paired with-skill and
-baseline task evals. Preflight, preparation, local checks, and merging run offline. Reviewed
+**Paired authoring grading.** `authoring_eval.py` supports paired with-skill and
+baseline task evals. Preflight, prepare, check, and merge run offline; judge and
+compare dispatch model calls. Reviewed
 `json_value`, `csv_rows`, and `text_line` verifiers grade saved artifacts. Judge handles residual
 assertions and compare makes optional blind pairwise judgments. The runner is separate from `bsc.py`.
 `compare_eval` compares saved trigger

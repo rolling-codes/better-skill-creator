@@ -30,12 +30,12 @@ Use pytest: name files `test_*.py` and functions `test_*`. Add regression tests 
 
 ## Paired authoring evals
 
-These run from `skills/skill-creator/`. Paired authoring evals are offline and not a bsc.py subcommand. `compare_eval` compares saved trigger results. `skill_test --grade-transcript` grades a transcript with one grader call.
+These run from `skills/skill-creator/` and are not a bsc.py subcommand. Preflight, prepare, check, and merge run offline; judge and compare dispatch model calls. `compare_eval` compares saved trigger results. `skill_test --grade-transcript` grades a transcript with one grader call.
 
 ```bash
-# Paired authoring evals (offline; no model calls). Not a bsc.py subcommand.
+# Paired authoring evals: preflight/prepare/check/merge offline; judge/compare dispatch models. Not a bsc.py subcommand.
 # preflight plans with-skill and baseline dispatches; prepare reserves a fresh run;
-# check grades reviewed JSON/CSV assertions; merge writes grading.json beside outputs.
+# check grades reviewed JSON/CSV/text_line assertions; merge writes grading.json beside outputs.
 # Use --baseline <snapshot> instead of --no-skill when improving an existing skill.
 # Pass --reference-grades to check before marking a verifier reviewed.
 # If check reports residual assertions, pass independent grades for only those
