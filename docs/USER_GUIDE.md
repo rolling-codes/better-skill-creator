@@ -1,5 +1,10 @@
 # Better Skill Creator: user guide
 
+For the v3.8.0 candidate's inspection, isolated improvement, technique learning and
+specialty generators, see [new workflows](INSPECTION_AND_IMPROVEMENT.md) and
+[independent release verification](RELEASE_VERIFICATION.md). Existing workflows
+below remain supported; historical release descriptions are identified as such.
+
 **User documentation · Updated 6 November 2026**
 
 This guide describes the implementation shipped in **v3.7.0** (release commit `38b5347`), including PRs #78 and #79. It was completed on 25 October 2026. See the [release notes](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.7.0) and [root changelog](../CHANGELOG.md) for the release record. [Grade paired authoring runs](#grade-paired-authoring-runs) documents `scripts/authoring_eval.py`, which shipped in v3.7.2.

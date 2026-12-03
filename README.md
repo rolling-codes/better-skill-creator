@@ -1,6 +1,6 @@
 # Better Skill Creator
 
-[![Release v3.7.6](https://img.shields.io/badge/release-v3.7.6-blue.svg)](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.7.6)
+[![Release v3.8.0](https://img.shields.io/badge/release-v3.8.0-blue.svg)](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.8.0)
 [![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-Skill-blueviolet.svg)](https://claude.ai/code)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-green.svg)](#requirements)
 [![License](https://img.shields.io/badge/license-No%20resale-blue.svg)](LICENSE)
@@ -29,6 +29,12 @@ Better Skill Creator helps you build **Claude Code skills** — small, focused a
 | Where are the commands and troubleshooting steps? | [Command index](docs/USER_GUIDE.md#feature-and-tool-index) · [Troubleshooting](docs/USER_GUIDE.md#troubleshooting) |
 | What shipped, what's planned, and why? | [Release notes](#release-notes) · [Roadmap](#roadmap) · [Decision record](decisions.md) |
 
+
+## New in the v3.8.0 candidate
+
+Inspect local skill directories or `.skill` packs, preview whole-skill changes in isolated candidates, and study external techniques against a named gap. Four specialty generators cover MCP integration, content writing, code review, and workflow orchestration. Reports distinguish observed structure, inferred intent, and untested behavior.
+
+[Inspection and improvement](docs/INSPECTION_AND_IMPROVEMENT.md) ? [Dual-agent release verification](docs/RELEASE_VERIFICATION.md)
 
 ## Quick start
 
@@ -112,7 +118,7 @@ Start with a reproducible failure, make a focused change, and add regression cov
 
 ## Release notes
 
-Current version: v3.7.6. Review reports escape embedded run content, Windows evaluations keep UTF-8 text, and benchmark comparisons omit a delta when a metric was not measured. v3.7.5 fixes a recorded review skip failing validation on a skill without the toolkit's reviewer agent files. The notes are in [CHANGELOG.md](CHANGELOG.md). The [release page](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.7.6) carries the standalone `.skill` and the Claude Code plugin ZIP once the tag is published.
+Current version: v3.8.0. This is an unpublished release candidate adding safe skill inspection, isolated text-task improvement, evidence-cited technique learning, specialty generators, and independent Codex/Claude release verification. v3.7.5 fixes a recorded review skip failing validation on a skill without the toolkit's reviewer agent files. The notes are in [CHANGELOG.md](CHANGELOG.md). The [release page](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.8.0) carries the standalone `.skill` and the Claude Code plugin ZIP once the tag is published.
 
 ## License
 

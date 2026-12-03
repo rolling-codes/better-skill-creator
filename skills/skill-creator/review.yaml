@@ -4,7 +4,7 @@ source_manifest:
   LIFECYCLE.md: a824f159757454f69abbfe9477961a18867e268f5f9cee4deeb6708aa07f7dcf
   PERMISSIONS.md: e104da5731c0470aecc6b42ac9e96ad8f8f9c616276eb28586cc703731e3f56c
   RELEASE_NOTES.md: babfe84328b4fe64d384ddadb9388cf3273e8639b30689efc36c9792aab8f530
-  SKILL.md: 1abefd724c90d0b1337265f0033bede500d0f04d0309e14b01701304988998a9
+  SKILL.md: b3b4b67c8b1226b293394edb93aeb47e0cd8ec3fdb18567ccb5d4e2cd49359fb
   agents/analyzer.md: bf68f4cac5a56c673a928c2e6d619586c5b93ea364026ab37547772cb45a663a
   agents/architecture-reviewer.md: d6e782e91a8c6ddd2cc73566b590c33532041c81fc0d6939c706d33b02deb9fd
   agents/comparator.md: fe1fc9787c495d864c5d6eada47396478572325fde1b33a96d78bf4b849b7a3e
@@ -14,15 +14,20 @@ source_manifest:
   agents/practices-reviewer.md: 81f0db035ac7dc0d0bdd33b8fbbcd87f78e8ff7975680024c8e712dfd35114a5
   agents/scope-adversary.md: 2f204b51b3e1de938e6f3446036038a372e865489b2d9cecdfdcc97685d06a4f
   assets/eval_review.html: ce477dcc74dc1c0d1d3352646a79167b5a63634e936b1019160025065974e452
-  claims.yaml: 20f06fa5c7ebe8e5d530755343e28c0d78888a60fa7730306dc6ec643b29285a
+  claims.yaml: 8e43cbd25899050c41e3b534df367d04458fa0c479d4162173f1051f9bdd0fbb
   eval-viewer/generate_review.py: 98416b1358a22305526e18cf94cf0e92b5c0e97683677edb9e0d3191dcc1bd4b
   eval-viewer/viewer.html: 2e9ea6e62bab66358e55728e7646b3c7563e712063db7d902d886376ca2a12c8
-  generators/__init__.py: a213779a6ad1ffbf17c20b91257bfcd07d7363bc2bc523d4fdefad72193bd55c
+  generators/__init__.py: d4b1e24fd17fbbccc3b9825f799777fb779627b0f7154967daad2b167be8f401
   generators/__main__.py: a946e5153914dbc2ac549f78e075a9aaed74dc29211c280d420dd09c597bfa21
-  generators/base.py: f8c65b8f0fcfb199151624cef8660d952a40ee88597e39e7e97ac1edde42633f
-  generators/default.py: c3dc863a747657d4b88932e8c866515abf2cfd59541867ef3da328860572dcd2
-  generators/python_skill.py: 8f78791b87fc3ea920772da3a25dff66966a97845faee0747ab812abdc224011
-  generators/research_skill.py: 1cb417ccd5f59e6f11939b9748a8d62d57f78c57dba2c5b2f3044236267a5913
+  generators/base.py: c4136b82227e5e1a235127ea6cfce6c81dd8ac9f96eaf8bad711a4827187b1b2
+  generators/code_review.py: 434114962ee5dd6a422c22f9b64f5c9bc2cd1ff9f206f52cb371a4144c85713f
+  generators/content_writing.py: a85a4b1009b2d72e42ad7ad1d0e9a3592a8fe1531deb2038b149f79d6a7b58d2
+  generators/default.py: 74c57541f72797c42f5afa01bb9a361f58ab00a2eb66b6955d7960f745f1ee37
+  generators/mcp_integration.py: bef7d66a92584fa4624025584161605fd812ee0af68b49306c75eaea081a0c5f
+  generators/python_skill.py: e9d2ebcb1b4dbac76a39d2fe74d83e6d596cbf409e199b357a2784f030803ef1
+  generators/research_skill.py: 196e5cf375396c18fa8e96760aa5cbec729eeba4efb112447329c5917b89c5e4
+  generators/specialty.py: 97c64a19638e1df1c09ae54a82c19cab167640fbd9895520602d1eaef0bf869d
+  generators/workflow_orchestration.py: 332e84b672514e789397242c1b54cf8906902708c6ec850b2de309e65eccf7a2
   lessons/fixes.md: d11d4f138da4625bcac0f7d1453712c9058dae8f3c715a3417543d670d93fc06
   references/benchmark-methodology.md: ecf80ef96b1bb0612284aebff69ebcd3d77ad3fb7662d5bb82719a752f6738ee
   references/claude-code-contracts.md: 46651b58be4b5a40c10a00a33422d3cac0837c83a8cb40a6c3afee6cc515b9bb
@@ -31,9 +36,11 @@ source_manifest:
   references/design-analysis.md: 2d08a164ace4f01833aaea286b61f548aad445f5bb434a175294acd31a1a7524
   references/development-practices.md: 57d817a0ab134923f2c8832df6f6ae05dcc9f3963ca7ce450f46146c47a9bdee
   references/environments.md: 0b23213ef8fc4550cf56b0dc3417c4a9c1947e03ab6d0a41bcbb9a9b00501a3d
-  references/independent-review.md: d92d3af5130bc1040d791a0d8d9851b769c3527c8cf8707702952422ded6709c
+  references/independent-review.md: ada2d9c37e8b8705c579f63708c60801b0949b7be1747643df53bda609759598
+  references/inspection-and-improvement.md: 00719b13fc256cb21a54b10ba0032888d7c83ce6ce3c701573c906c1fbe856a7
   references/model-guidance.md: 34e5f8c196a3affe3809a361a465daa5b461455fbd93b3eb84edbdaf24f706ea
   references/schemas.md: 447c942a8c790e84be5e1a2a12419849dea0ebd9239d9fcb8600e5ba3f31216a
+  references/skill-specialties.md: 47d3d4ed63d1ac69e6a4f7e25ad6565be889354cd89403d4337e4d2fbc4caa9b
   references/token-economy.md: 61744c4341cfe1d5edfb6e80d9b6c80550071f7676521b30310f5cfd45d63a44
   references/trigger-confidence.md: e2fabab7973c5da57b2fa7ca273e07c01dbd69cb9805be2be54d48780eb2089a
   scripts/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
@@ -56,6 +63,9 @@ source_manifest:
   scripts/generate_tests.py: 6080b2f57ac413931f6a87e676c8e5fe2accc5ba0176c942d6847adaee997693
   scripts/hooks/pre-commit: 3fbff451f931b0c420e3143d2a277c4a6519381b96780cd2fa87c913dae1608c
   scripts/improve_description.py: 35a7610856b6c7db7c219752b9a8db1164254e244e7794357ca54187bb82d7f7
+  scripts/improve_skill.py: 85de04e3f1247f4664971916ef3bc5cd1bd0dda59b69a36def322e56ffae4875
+  scripts/inspect_skill.py: 26eb8216ef7d59d1d0210cca5dc92d950635781c712f378ebc4645d15494cb17
+  scripts/learn_from_skill.py: d702611bcbb721e2bc31639d8198d6d345e329ef67487b8db28e14e7feb15544
   scripts/lint.py: 05754612213bcb33e57087233908afc0bc37a81184215348bb98064ebbd2b4e4
   scripts/migrate_skill.py: 1f297de67cfc696e95dc142c14acacf4ed413ada6c98183ec3f99c0069b3db14
   scripts/migrations/__init__.py: 5351310d423396987524bad60400bd012541cbcddc37f7b05f2a2eb0088233d0
@@ -70,11 +80,12 @@ source_manifest:
   scripts/run_loop.py: 214d21f7cdb30b98350a4013bc7916a99d0786fa96ffced094f32afd7919e885
   scripts/score.py: d881789d0fc5bf3ba9b2444116153ad7af1b8ad8dbd4d98dda525ac1b55e0f00
   scripts/semantic_analysis.py: d3ede2c25daddbb69dc67f1a72c934622c718492eb92305c15ffd2a5aeada325
+  scripts/skill_input.py: fb62484c3f115d2e926a6c384f127647028b47301b76714da22efbb51aab6026
   scripts/skill_ir.py: ba4e3567678f06aa7cccead548af6572610bf756be8b23badf3a282fff5e4bcb
   scripts/skill_md_utils.py: d471e1fbaa014bbd78778687cdba3c4e1bfd790aba887fdaa15277b4bf68466e
   scripts/skill_test.py: 690b420032f3e5baa9ceebaa32b71bd951e9f16d57c5907313d291c66db32e49
   scripts/source_rules.py: e8ad11e81afae9f86762571f2c3876d10cca328c45201f2a53938afecac82daa
-  scripts/spec.py: bb9f3419502d7b5f48364582792793adc5410af23ce0d63538047e6aa5657ef0
+  scripts/spec.py: f029a43c041135a82ef227262cbd786e45413b07ffe3b8004b7bd8af20cf6a66
   scripts/stages/__init__.py: f66b469e6e273f47858501e913e9289a699d77658f75f03fb1905f3fb54eddfc
   scripts/stages/apply_repairs_stage.py: 8cb3d5e35ec8322cf573aa2c62cb414c76c7625eb8a383bd3d0666441cddb451
   scripts/stages/dependency_stage.py: ddcd85eae72583be3b9d68f9b25e8b9388270a8c68d496994fc101a5d37adb8a
@@ -90,7 +101,7 @@ source_manifest:
   scripts/utils.py: e12947afe076f342143e94f20395c4ef2127d320be929affe417fad4c47f1cd8
   scripts/validate.py: 4ad38bf12f0c63f897c0def5dc095e3a65c0b732a1817315b5d02d5bb2aec42c
   scripts/validate_all.sh: a000db4f3e3cb1a365d675afecab33b49faf83f51d5f4973597c132287d0411b
-  skill.yaml: 625a9d0c9fdc1d84ec961b6c40e3566036e0e665ce9bf05b8c0a5ed62d606f83
+  skill.yaml: 05ca7c3473c6d77a92d6057a8e9750cb04642d464b46dfdf6075a6ec26821b19
   tests/conftest.py: 2fcf8d490f56720d689608bd31a4423462cd1a4644c16fe02174471fa3855808
   tests/expected_behavior.yaml: f60f28d55db5b368ddfb63de8fcd58e011d473c792c521c936133c035f56b7e4
   tests/fixtures/H-ENCODING/bad/path_calls.py: 3d39466700144f6ff573786cadef132551d79d5ac991152b3b0423f13423c354
@@ -128,8 +139,11 @@ source_manifest:
   tests/test_generate_review.py: 365d24392910c29b9ae84c68f0be2bc8e3a0ef6bedfb7a58dc507bbfd23f8001
   tests/test_grade_transcript_documented.py: 8738f87b986c8b961d8a3b02193d6c605e3ec49e235db8b487ea81cb52c13f55
   tests/test_hardening.py: 4034b05d22018bfd758291fb90a75c21d74375d9e5148e8cc5d6cf782f341ac4
+  tests/test_improve_skill.py: 75f1566b7150325b96de345845978bab0cfb891a6fa4f31456922ae4c9910f75
   tests/test_infra_failure_diagnostics.py: 14ef97f0837aa8d77605612fd8705ae7c549ba4041f0b759c5ad7454337c317f
+  tests/test_inspect_skill.py: 60506095cab7b2f4a0f5da02ab60d88797addaab197373c9b1cf3e1ff8395efb
   tests/test_isolation_contract.py: 5984281b33fc626736829562f61c182b84e5e4a2992f16646730b82055ff5083
+  tests/test_learn_from_skill.py: 67e429df8b9e314b30961b343caa4d8823679e118440e14323f9f1a332335c54
   tests/test_library_exemption.py: de6a2603e203195d92440489430b0258ec5a702e8bb2bd78fda3ef541cd5520d
   tests/test_near_miss_candidates.py: eff23ced0ed175b1e615be2d1f486b5da8cda6d627ea7b522ded4e0bbb48f38d
   tests/test_open_issues.py: 9771bd632b1d2a44e2b4af0e81a3977784800c4eeab9534f8b2395e5cdcaf436
@@ -151,45 +165,56 @@ source_manifest:
   tests/test_security_issue_one.py: b1cf12a376c13402025d44c58238ee4b02eeea48fe27f5e17eb4bc0124ac16af
   tests/test_skill_test_grader.py: edbd68eda971f68130b2785e06e294cf63d0f47b78db4944aa20e4dfbff57481
   tests/test_source_rules.py: 3c7fff37e5999e07cd6d9094b2e75f3c7e7376632b981079a4f1fdc15343a955
+  tests/test_spec_archetype.py: 686bd6c18ec275999a04c77a0eca6793f4f30f87f97712d68a0b45f762a7a515
   tests/test_spec_frontmatter.py: 78b15614c17737d0c2847fdf5ec21a32c8d62ddeaaa8c00c6d6158a23176c86f
+  tests/test_specialty_generators.py: 55bec44f56099cc5aa004ff8b2a6117f69ad4f0638f79624bdccb56d16636b98
   tests/test_tests_loader.py: 030b77d3631cc100e54dfa83d2dbdce8376e3158e3ef35838b7375fe2c487b50
   tests/test_three_way_split.py: 1424d802992d5b8a2c99d253ad755729bcd64f298c2384405047ceb2d4838298
   tests/test_validate.py: 85a6f14a43b2de51522eefe591e2a07ae80975445fa6067d25223bb465450fdd
 activation:
   required: true
-  reason: Security-sensitive scanner, final archive guard, and subprocess transport
-    changes require fresh independent review.
+  reason: New inspection, whole-skill improvement, learning and specialty modes change
+    runtime scope and security boundaries.
 independent_findings:
 - role: outcome-analyst
-  agent_task: /root/outcome_audit
-  summary: Concrete scanner, final archive guard, resource bounds, and research roadmap
-    satisfy scoped intent.
-  findings:
-  - id: o1
-    severity: low
-    finding: Document the new mandatory archive credential boundary in the architecture
-      reference.
+  agent_task: /root/release_features_plan
+  phase: independent preimplementation audit
+  summary: Identified absent disassembly and general improvement engines; required
+    generic external-skill compatibility, evidence-labeled reports and source-safe
+    integration. These capabilities were implemented and then independently audited.
+  findings: []
 - role: scope-adversary
-  agent_task: /root/scope_audit
-  summary: Security and reliability changes fit the request; finite rule coverage
-    and output compatibility limits are disclosed.
+  agent_task: /root/release_security_plan
+  phase: independent preimplementation audit
+  summary: Preserve existing security controls; implement bounded adversarial coverage
+    and actual separate Codex/Claude release execution evidence. Do not claim OS containment
+    or cryptographic reviewer identity.
   findings: []
 - role: architecture-reviewer
-  agent_task: /root/architecture_audit
-  summary: Acyclic scanner consumes captured bytes; exact selected archive bytes are
-    scanned before exclusive creation; caps cannot authorize clean output after a
-    blocking match. Independently ran 77 focused tests before the last redaction-only
-    correction.
+  agent_task: /root/release_validation_plan
+  phase: independent preimplementation audit
+  summary: Reuse current evaluation and packaging machinery, bind source/task/runtime
+    identities, retain separate immutable agent receipts and correct stale documentation.
   findings: []
 - role: practices-reviewer
-  agent_task: /root/practices_audit
-  summary: 'Reviewed complete diff, then re-audited final scanner changes. Final independent
-    scanner/package run: 76 passed. Original multi-value filename leak no longer reproduces.'
+  agent_task: /root/v38_practices_review
+  phase: fresh-context source audit and adversarial reproductions
+  summary: All PRAC001-004 independently rechecked resolved. Final requested CLI/learning/inspection
+    suite:76passed1platformskip; no edits or live calls.
   findings:
-  - id: PRACTICES-REDACTION-01
+  - id: PRAC-001
+    severity: high
+    finding: Unselected source filenames could leak credentials into model inventory.
+  - id: PRAC-002
     severity: medium
-    finding: Earlier diagnostic paths could expose a later detected generic credential
-      in a filename.
+    finding: Excluded credential-shaped filenames could leak into inspection reports.
+  - id: PRAC-003
+    severity: high
+    finding: Release evidence trusted claimed component coverage instead of checking
+      actual artifacts.
+  - id: PRAC-004
+    severity: high
+    finding: Redacting private-key headers did not remove key bodies from model context.
   practices_clean:
   - trust-boundaries
   - api-verification
@@ -203,62 +228,70 @@ independent_findings:
 disagreements: []
 consolidated_decision:
   accepted_findings:
-  - o1
-  - PRACTICES-REDACTION-01
+  - PRAC-001
+  - PRAC-002
+  - PRAC-003
+  - PRAC-004
   - CA-01
-  - CA-02
   rejected_findings: []
-  chosen_interpretation: Offline deterministic safeguards plus an evidence-based future
-    roadmap. Preserve advisory heuristics; block only recognizable formats in final
-    selected archive bytes. No live-model or OS-sandbox claim.
+  chosen_interpretation: Read-only external inspection; explicitly reviewed text-only
+    candidate improvement and evidence-cited technique learning; incomplete templates
+    and partial behavior stay labeled. Dual-engine execution evidence gates release
+    independently of author-supplied skill review.
 completion_adversary_report:
   role: completion-adversary
-  agent_task: /root/completion_audit
+  agent_task: /root/v38_completion_review
   verdict: complete
-  summary: 'Initial BOM bypass and diagnostic-path leak independently reproduced,
-    then independently verified fixed. Final scanner/package tests: 76 passed. Completion
-    conditional on recording these genuine reports and passing final gates.'
+  summary: Final source-and-offline-test audit passed with no unresolved actionable
+    findings. Independently ran114passed2platformskips. Actual frozen-commit Codex/Claude
+    acceptance passes remain a separate mandatory release gate.
   findings:
   - id: CA-01
     severity: medium
-    finding: A forged Unicode BOM could hide raw ASCII credential bytes.
-  - id: CA-02
-    severity: medium
-    finding: Credentials embedded in filenames could appear in credential diagnostics.
+    finding: Learning originally compared fixed structural labels without studying
+      relevant source techniques.
   probes:
-  - Forged UTF-16/32 BOM plus raw ASCII token
-  - Same token in filename and contents
-  - All detected values redacted across findings, including capped returns
-  - Captured archive bytes and output preservation regressions
+  - Novel workflow extraction with tools/test parity
+  - Final-holdout failure and partial verification labels
+  - Credential-bearing source/gap blocked before calls
+  - Private key bodies absent from inspection reports
+  - Strict citations and frozen candidate test oracle
 adversarial_findings: []
 finding_disposition:
-- finding_id: o1
+- finding_id: PRAC-001
   disposition: fixed
-  note: Architecture reference and user guide document final byte scanning and its
-    limits.
-- finding_id: PRACTICES-REDACTION-01
+  note: Removed unselected inventory; selected context and paths are bounded and credential-checked
+    before dispatch.
+- finding_id: PRAC-002
   disposition: fixed
-  note: All returned paths sanitized against all detected values on capped and complete
-    return; independent reproduction now false; cross-file and escaped-value regressions.
+  note: Global report sanitization covers excluded names, dictionary keys and provenance;
+    complete private-key blocks/body lines are scrubbed.
+- finding_id: PRAC-003
+  disposition: fixed
+  note: Release verifier recomputes actual JUnit coverage, checks frozen commands/logs,
+    validates archive metadata and independently inspects actual archive bytes.
+- finding_id: PRAC-004
+  disposition: fixed
+  note: High-confidence credentials in selected raw source files/names or gap block
+    extraction before any charged call; original reproduction now produces zero calls.
 - finding_id: CA-01
   disposition: fixed
-  note: Scan raw ASCII-compatible bytes as well as BOM-decoded views; all BOM prefix
-    combinations covered at scanner and archive boundaries.
-- finding_id: CA-02
-  disposition: fixed
-  note: Redact known credential shapes and all detected values from diagnostic paths;
-    public package output regression.
+  note: Live extraction studies bounded passages, produces gap-relevant technique
+    summaries with validated source-line citations, and supplies summaries only to
+    candidate generation.
 completion_gate_status: passed
 accepted_limitations:
-- Offline regex coverage is finite and does not establish validity or absence of secrets.
-  Generic assignments and AWS identifiers remain advisory.
-- Unknown generic values beyond a finding cap cannot be scrubbed; limit_reached records
-  incomplete scanning.
-- Unsupported encodings, transformed/split credentials, encryption, and nested archives
-  remain outside coverage.
-- Output bounds can reject legitimate responses over 1 MiB per stdout line or 4 MiB
-  combined output.
-- No live Claude, Linux execution, OS sandbox validation, repository/history audit,
-  or ecosystem prevalence measurement performed.
+- Behavior measurement is tool-free text-only over reviewed selected context; arbitrary
+  target scripts and integrations are not executed.
+- Structural scores and offline technique hints are not proof of correct behavior.
+  Learning/adoption remains pending until evidence, provenance and final diff are
+  reviewed.
+- Credential detection is finite; redaction and call caps do not create an OS sandbox
+  or fixed-dollar budget.
+- Reviewer identities are locally auditable, not cryptographically authenticated.
+  Separate Codex/Claude full execution reports and the canonical archive are mandatory
+  before release.
+- No live provider performance claim is made by the source/offline review; runtime
+  credentials and provider readiness require explicit configuration.
 unresolved_decisive_questions: []
-workflow: security_hardening
+workflow: feature_release

@@ -9,6 +9,24 @@
 # Test refs are <path-relative-to-skill-dir>::<function>.
 
 claims:
+  - id: CLM-INSPECT-001
+    statement: Read-only inspection never executes supplied skill instructions or scripts.
+    sources: [scripts/skill_input.py, scripts/inspect_skill.py]
+    verifier:
+      test: tests/test_inspect_skill.py::test_inspection_never_runs_source_instructions_or_scripts
+    status: verified
+  - id: CLM-IMPROVE-001
+    statement: Improvement rejects a final-case regression and preserves the original skill.
+    sources: [scripts/improve_skill.py]
+    verifier:
+      test: tests/test_improve_skill.py::test_final_regression_reverts_candidate
+    status: verified
+  - id: CLM-SPECIALTY-001
+    statement: Unreviewed specialty test proposals stay outside measured trigger suites.
+    sources: [generators/base.py, generators/specialty.py]
+    verifier:
+      test: tests/test_specialty_generators.py::test_specialty_contract_is_linked_read_only_and_not_prematurely_measured
+    status: verified
   - id: CLM-REVIEW-001
     statement: >-
       The review gate leaves a high/material finding blocking until a disposition

@@ -1,5 +1,8 @@
 # CI checks and failure evidence
 
+The full matrix supplements [independent Codex and Claude release verification](RELEASE_VERIFICATION.md);
+green automation alone does not satisfy the dual-agent release requirement.
+
 Automatic pull-request checks run offline, without Claude credentials or model
 calls. The full suite runs on Windows and Ubuntu with Python 3.12 and 3.13.
 Matrix failures do not cancel the other environments. Superseded PR runs are

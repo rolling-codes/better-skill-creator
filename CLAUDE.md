@@ -26,7 +26,7 @@ Use four-space Python indentation, `snake_case` functions/modules, and `PascalCa
 
 ## Testing Guidelines
 
-Use pytest: name files `test_*.py` and functions `test_*`. Add regression tests for behavior changes, including malformed inputs and Windows portability. Mock Claude subprocesses in offline tests. CI runs Python 3.12 on Windows and Ubuntu; no numerical coverage threshold is configured. Use a fresh `--basetemp=<directory>` if the default temporary directory is inaccessible.
+Use pytest: name files `test_*.py` and functions `test_*`. Add regression tests for behavior changes, including malformed inputs and Windows portability. Mock Claude subprocesses in offline tests. CI runs Python 3.12 and 3.13 on Windows and Ubuntu; no numerical coverage threshold is configured. Use a fresh `--basetemp=<directory>` if the default temporary directory is inaccessible.
 
 ## Paired authoring evals
 

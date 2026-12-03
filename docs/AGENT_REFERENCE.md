@@ -1,6 +1,6 @@
 # Architecture and release reference
 
-Root `AGENTS.md` and `CLAUDE.md` are the short contributor entry points and must stay identical. This document is the detailed architecture, workflow, and release reference. Update it when evaluation, packaging, review, or release behavior changes. The text below is the guidance that was current on `main` when v3.7.6 was prepared.
+Root `AGENTS.md` and `CLAUDE.md` are the short contributor entry points and must stay identical. This document is the detailed architecture, workflow, and release reference. Update it when evaluation, packaging, review, or release behavior changes. The text below is the guidance that was current on `main` before the v3.8.0 candidate.
 
 # Repository agent guidance
 
@@ -168,9 +168,9 @@ reads the live `review.yaml` — its assertions change after a `restart` (all 4 
 review-gate, and score checks, and reports description confidence. CI runs
 `quick_validate`, `lint`, `static_analysis`, and `review_gate` as separate checks;
 it does not run the unified gate, its score threshold, or description-confidence checks.
-The explicit CI review-gate step runs on main pushes and scheduled runs. The full
+The independent CI validator collector checks the review gate on PRs, main pushes, and scheduled runs. The full
 pytest suite also asserts that the shipped skill has a current passing review, so a
-stale or pending record can fail PR tests even when that explicit step is skipped. The pre-commit hook runs structure, lint, and the review
+stale or pending record fails PR tests as well as explicit validation. The pre-commit hook runs structure, lint, and the review
 gate in one process (`python -m scripts.validate --commit`), plus pyright when a
 Python file or `pyrightconfig.json` is staged.
 

@@ -33,10 +33,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add primary-source agent-security research and a prioritized hardening roadmap
   with acceptance criteria in `docs/SECURITY_RESEARCH.md`.
 
-## [3.7.6] - 2026-12-02
+## [3.8.0] - 2026-12-02
 
-Patch release. Commands and flags are unchanged. Install it before the next
-review-viewer session, Windows evaluation, or benchmark comparison.
+Feature release candidate; not published. Includes safe inspection, isolated whole-skill improvement, technique learning, specialty scaffolds, and the security/CI improvements below.
+
+### Added
+
+- `inspect`, `improve`, and `learn` commands with bounded inert snapshots, evidence labels, reviewed frozen suites, three-trial comparisons, isolated candidates and explicit call budgets.
+- MCP integration, content writing, code review, and workflow orchestration generators, strict archetype selection and specification-driven scaffolding.
+- Separate Codex/Claude release execution receipts, component coverage and canonical-archive verification; a labeled synthetic credential corpus.
 
 ### Security
 
@@ -1555,8 +1560,8 @@ the full lifecycle of building, testing, and iteratively refining other skills.
   infrastructure; `skill-creator` covers the same quality goals with measurable,
   repeatable benchmarks.
 
-[Unreleased]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.6...HEAD
-[3.7.6]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.5...v3.7.6
+[Unreleased]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.5...HEAD
+[3.8.0]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.5...v3.8.0
 [3.7.5]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.4...v3.7.5
 [3.7.4]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.3...v3.7.4
 [3.7.3]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.2...v3.7.3

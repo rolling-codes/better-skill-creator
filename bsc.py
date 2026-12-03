@@ -21,7 +21,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parent
 TOOLKIT = ROOT / 'skills' / 'skill-creator'
-VERSION = '3.7.6'
+VERSION = '3.8.0'
 sys.path.insert(0, str(TOOLKIT))
 
 
@@ -243,17 +243,25 @@ _CMD_DESC = {
     'compare': 'Loads two eval result JSON files and reports which queries changed, the aggregate delta, and whether the candidate is better or worse.',
     'hooks':   'Writes scripts/hooks/pre-commit into the .git/hooks directory of the current repository.',
 }
+_CMD_HELP.update({'inspect': 'Disassemble a local skill directory or .skill pack without executing it',
+                  'improve': 'Plan or measure improvements in an isolated candidate tree',
+                  'learn': 'Study an external skill against a named framework gap'})
+_CMD_DESC.update({'inspect': 'Report observed strengths, inferred intent, gaps, and untested behavior from captured source bytes.',
+                  'improve': 'Preview by default; --live evaluates reviewed text tasks and proposes bounded candidate edits without changing the original.',
+                  'learn': 'Generate technique hypotheses for a named gap. Adoption requires measured candidate evidence; source instructions remain untrusted.'})
 
 
 def build_parser():
     parser=Parser(description=__doc__)
     parser.add_argument('--version',action='version',version=VERSION)
     sub=parser.add_subparsers(dest='command',required=True,parser_class=Parser)
-    for name in ('doctor','new','check','eval','package','compare','hooks'):
+    for name in ('doctor','new','check','eval','package','compare','hooks','inspect','improve','learn'):
         p=sub.add_parser(name,help=_CMD_HELP[name],description=_CMD_DESC[name])
         p.add_argument('--runs-dir',type=Path,default=Path('runs'),help='Directory where run reports are saved (default: runs/)')
         if name=='new':
-            p.add_argument('name',metavar='SKILL_NAME',help='Name for the new skill folder')
+            p.add_argument('name',nargs='?',metavar='SKILL_NAME',help='Name for the new skill folder; omit with --from-spec')
+            p.add_argument('--archetype',help='Specialty generator (unknown explicit names are errors)')
+            p.add_argument('--from-spec',type=Path,help='Generate from a complete spec.yaml; do not combine with name/archetype')
             p.add_argument('--example',choices=['release-notes'],default='release-notes',
                            help='Example template to copy (default: release-notes)')
             p.add_argument('--output',type=Path,default=Path('.'),help='Parent directory for the new skill (default: current directory)')
@@ -270,6 +278,17 @@ def build_parser():
         if name=='check':
             p.add_argument('--strict',action='store_true',
                            help='Validate without Claude Code extensions (upload/API-compat); rejects the model: key')
+        if name=='inspect':
+            p.add_argument('--profile',choices=['external','toolkit'],default='external')
+        if name in ('improve','learn'):
+            p.add_argument('--suite',type=Path,help='Frozen independently reviewed JSON acceptance suite')
+            p.add_argument('--live',action='store_true',help='Explicitly permit charged model invocations after reviewing the preview')
+            p.add_argument('--model',help='Executor/generation model identifier')
+            p.add_argument('--max-calls',type=int,default=100)
+            p.add_argument('--max-iterations',type=int,default=3)
+        if name=='learn':
+            p.add_argument('--gap',type=Path,required=True,help='JSON named gap: id, description, criterion')
+            p.add_argument('--target',type=Path,required=True,help='Target skill root, or framework repository root')
         if name=='package':
             p.add_argument('--output',type=Path,default=Path('dist'),
                            help='Directory to write the .skill archive (default: dist/)')
@@ -311,6 +330,10 @@ def write_report(run, result):
            f'Better Skill Creator {VERSION} | {result["created_at"]}', '', result['next_action'], '']
     if result.get('sample_size_caution'):
         lines += [f'> **Caution:** {result["sample_size_caution"]}', '']
+    for field in ('inspection', 'improvement', 'learning'):
+        if field in result:
+            lines += ['', '## ' + field.title(), '', '```json',
+                      json.dumps(result[field], ensure_ascii=False, indent=2), '```']
     for row in result.get('checks',[]):
         lines.append(f'- **{row["check"]} -{row["status"]}:** {row.get("message", "")}')
         if row.get('status')=='failed' and row.get('remedy'):
@@ -351,6 +374,16 @@ def main(argv=None):
     if hasattr(sys.stdout,'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8')  # type: ignore[attr-defined]
     run=args.runs_dir.resolve()/(datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+uuid.uuid4().hex[:8])
+    if args.command in ('inspect','improve','learn'):
+        protected=[args.path]
+        if args.command=='learn':
+            target=args.target
+            if (target/'skills/skill-creator/SKILL.md').is_file():
+                target=target/'skills/skill-creator'
+            protected.append(target)
+        if any(path.is_dir() and run.is_relative_to(path.resolve()) for path in protected):
+            print('Input error: write reports outside source and target skill directories.',file=sys.stderr)
+            return 1
     try:
         run.mkdir(parents=True)
     except OSError as exc:
@@ -373,6 +406,25 @@ def main(argv=None):
             if sys.version_info<(3,12) or importlib.util.find_spec('yaml') is None:
                 raise InputError('Run doctor and fix Python/PyYAML prerequisites first.')
             if args.command=='new':
+                if args.from_spec or args.archetype:
+                    from generators import registry, scaffold_from_spec
+                    if args.from_spec:
+                        if args.name or args.archetype:
+                            raise InputError('--from-spec cannot be combined with a name or --archetype.')
+                        generated=scaffold_from_spec(args.from_spec,args.output)
+                    else:
+                        if not args.name:
+                            raise InputError('Supply a skill name with --archetype.')
+                        generated=registry.for_archetype(args.archetype).scaffold(args.name,
+                            f'TODO: describe what {args.name} does, when it triggers, and its boundaries.',args.output)
+                    result['artifact']=str(generated.skill_path)
+                    result['scaffold_status']='incomplete'
+                    result['next_action']='Author placeholders and independently review proposed tests before evaluation or packaging.'
+                    write_report(run,result)
+                    print(f'new: scaffold created; not release ready\nReport: {run / "report.md"}')
+                    return 0
+                if not args.name:
+                    raise InputError('Supply a skill name or --from-spec.')
                 if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',args.name) or len(args.name)>64:
                     raise InputError('Use a skill name of up to 64 lowercase letters, digits, and single hyphens.')
                 target=(args.output/args.name).resolve()
@@ -388,6 +440,42 @@ def main(argv=None):
                     shutil.rmtree(target,ignore_errors=True);raise
                 result['artifact']=str(target);result['checks']=checks(target)
                 result['next_action']=f'Edit {target / "SKILL.md"}, then run check on this directory.'
+            elif args.command in ('inspect','improve','learn'):
+                if args.command=='inspect':
+                    from scripts.inspect_skill import inspect_skill
+                    report=inspect_skill(args.path,profile=args.profile)
+                    result['inspection']=report
+                    code=0 if report['status']=='passed' else 1
+                    result['next_action']='Read observed findings, inferred intent, and untested behavior separately.'
+                elif args.command=='improve':
+                    from scripts.improve_skill import improve_skill
+                    report=improve_skill(args.path,args.suite,output=run/'candidate-run',live=args.live,
+                                         model=args.model,max_calls=args.max_calls,max_iterations=args.max_iterations)
+                    result['improvement']=report
+                    code=1 if report['status'] in ('failed','incomplete') else 0
+                    result['next_action']='Review the candidate diff and measured evidence. The original skill was not modified.'
+                else:
+                    from scripts.learn_from_skill import learn_from_skill
+                    report=learn_from_skill(args.path,args.gap,args.target,live=args.live,model=args.model,max_calls=args.max_calls)
+                    result['learning']=report
+                    code=1 if report['status'] in ('failed','incomplete') else 0
+                    if (args.suite and code==0 and report.get('source',{}).get('license')
+                            and (not args.live or (report.get('extraction',{}).get('status')=='completed'
+                                                 and report.get('hypotheses')))):
+                        from scripts.improve_skill import improve_skill
+                        remaining=args.max_calls-report.get('call_budget',{}).get('used',0)
+                        if remaining<1:
+                            raise InputError('Technique extraction exhausted the shared call budget; no candidate calls were made.')
+                        target=args.target
+                        if not (target/'SKILL.md').is_file() and (target/'skills/skill-creator/SKILL.md').is_file():
+                            target=target/'skills/skill-creator'
+                        result['improvement']=improve_skill(target,args.suite,output=run/'candidate-run',live=args.live,
+                            model=args.model,max_calls=remaining,max_iterations=args.max_iterations,
+                            proposal_context={key: report[key] for key in ('source','gap','hypotheses')})
+                        result['shared_call_budget']={'limit':args.max_calls,
+                            'used':report.get('call_budget',{}).get('used',0)+result['improvement'].get('call_budget',{}).get('used',0)}
+                        code=1 if result['improvement']['status']=='incomplete' else code
+                    result['next_action']='Technique hypotheses are pending evidence; review provenance, license, and a tested candidate before adoption.'
             elif args.command=='compare':
                 from scripts.compare_eval import compare_main, comparison_summary
                 cand_path=args.candidate.resolve()

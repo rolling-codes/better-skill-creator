@@ -1,7 +1,7 @@
 {
   "name": "skill-creator",
-  "version": "3.7.6",
-  "description": "Fork of Anthropic's skill-creator (upstream: anthropics/anthropic-quickstarts). Creates, tests, and iteratively improves Claude Code skills via eval loops, benchmarking, blind A/B agents, and description optimization. Audited fork: orphaned references wired in, environments split to references/, trigger tests expanded (10 pos/9 neg), --grade-transcript mode added.",
+  "version": "3.8.0",
+  "description": "Create, inspect, evaluate and improve Claude Code skills: read-only skill-pack breakdowns, isolated text-task candidates, evidence-cited technique learning, specialty scaffolds and source-bound review.",
   "author": {
     "name": "RollingCodes",
     "url": "https://github.com/rolling-codes"
