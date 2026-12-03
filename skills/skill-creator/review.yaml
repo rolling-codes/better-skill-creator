@@ -50,7 +50,7 @@ source_manifest:
   scripts/blind_judging.py: ac4ddb762d2d6083854155e754e21f8f40a03c379cbd9ab77537d4dc95e86caa
   scripts/call_budget.py: f0f7b8709babd39a9de09577b5cfc267dbfeb8028680d3f9c43fa70c41075935
   scripts/claims_check.py: 247b21a7ebbba5e7594f46353043dc52ce09dfe43ee6677fa52480fea9aca794
-  scripts/claude_process.py: 08eeb19a35f01891fec7d1face691654b0a88d318da94a1cbd5eb19420d6de24
+  scripts/claude_process.py: 4491d2b5053dcc505e0c3f4a9ea8f92dc254b0833918c2426fdb9cb8846fc660
   scripts/compare_eval.py: 567eb6e93fe910c9be12ab7b4d0d38d7594c83f013ac957a7e3f6e089cfaff66
   scripts/compiler_context.py: e4f8c5798204879b15e6b7b5c4f4650369165cf828db9c236a52df0f4b2e9210
   scripts/confidence.py: c70a4920f19085a8f36995f8cd8d50b3c304712f87339c8f35d2a3c51adb843e
@@ -150,7 +150,7 @@ source_manifest:
   tests/test_package_credentials.py: 85e95e1bd87021287d119cf2b9e69cd89c8363aecb1f247e0452a8a63d8ae11e
   tests/test_path_containment.py: 6aa8e0ff3aa0b60a39847a0568524ede914d5417949d938ff4986be9bd174ff5
   tests/test_pipeline.py: c4fb5aa6ea0d23f985270d43935c3986d1c204877dff860f0a43187f3bd09a23
-  tests/test_process_output_limits.py: c5f1a043b36d5685d51c59afb780402e3730d6b9f0ca33daa77b405ea54e3692
+  tests/test_process_output_limits.py: a2276818dc8335465c340d815b2662463457373fb201116f3e06b0ccc5b6c63d
   tests/test_quick_validate_generated.py: 98fd2783c8624bea6ce312eb51ae30157019b55efad57b3111ecec73b07be36f
   tests/test_readme.py: edc1ae6b97ef8234a022ed40168e6dbf63e27aed82cb218d9109e658ff603e07
   tests/test_release_metadata.py: 1dcd121667c4ab3bda9e980f9834df76ff7271b45eea55ce866800ce02d094a9
@@ -173,8 +173,8 @@ source_manifest:
   tests/test_validate.py: 85a6f14a43b2de51522eefe591e2a07ae80975445fa6067d25223bb465450fdd
 activation:
   required: true
-  reason: New inspection, whole-skill improvement, learning and specialty modes change
-    runtime scope and security boundaries.
+  reason: Fresh follow-up review after verified combined-output accounting defect;
+    full feature review retained with new independent delta reviews.
 independent_findings:
 - role: outcome-analyst
   agent_task: /root/release_features_plan
@@ -199,8 +199,10 @@ independent_findings:
 - role: practices-reviewer
   agent_task: /root/v38_practices_review
   phase: fresh-context source audit and adversarial reproductions
-  summary: All PRAC001-004 independently rechecked resolved. Final requested CLI/learning/inspection
-    suite:76passed1platformskip; no edits or live calls.
+  summary: 'All PRAC001-004 independently rechecked resolved. Final requested CLI/learning/inspection
+    suite:76passed1platformskip; no edits or live calls. Independent final follow-up
+    inspected the runtime delta and ran74tests: all passed; no source edits or live
+    calls.'
   findings:
   - id: PRAC-001
     severity: high
@@ -215,6 +217,10 @@ independent_findings:
   - id: PRAC-004
     severity: high
     finding: Redacting private-key headers did not remove key bodies from model context.
+  - id: RUNTIME-001
+    severity: medium
+    finding: Unfinished stdout bytes were omitted from the combined stdout/stderr
+      limit until queued.
   practices_clean:
   - trust-boundaries
   - api-verification
@@ -233,6 +239,7 @@ consolidated_decision:
   - PRAC-003
   - PRAC-004
   - CA-01
+  - RUNTIME-001
   rejected_findings: []
   chosen_interpretation: Read-only external inspection; explicitly reviewed text-only
     candidate improvement and evidence-cited technique learning; incomplete templates
@@ -242,9 +249,9 @@ completion_adversary_report:
   role: completion-adversary
   agent_task: /root/v38_completion_review
   verdict: complete
-  summary: Final source-and-offline-test audit passed with no unresolved actionable
-    findings. Independently ran114passed2platformskips. Actual frozen-commit Codex/Claude
-    acceptance passes remain a separate mandatory release gate.
+  summary: Fresh independent delta review passed with74tests, verifying prebuffer
+    shared counting, exact-limit acceptance and cleanup. Prior feature audit remains
+    valid. Final Codex/Claude frozen-commit execution must be rerun.
   findings:
   - id: CA-01
     severity: medium
@@ -256,6 +263,8 @@ completion_adversary_report:
   - Credential-bearing source/gap blocked before calls
   - Private key bodies absent from inspection reports
   - Strict citations and frozen candidate test oracle
+  - Combined overflow with unfinished stdout in both capture modes
+  - Exact shared output limit without double counting
 adversarial_findings: []
 finding_disposition:
 - finding_id: PRAC-001
@@ -279,6 +288,11 @@ finding_disposition:
   note: Live extraction studies bounded passages, produces gap-relevant technique
     summaries with validated source-line citations, and supplies summaries only to
     candidate generation.
+- finding_id: RUNTIME-001
+  disposition: fixed
+  note: Both reader threads charge raw bytes to one lock-protected counter before
+    buffering; removed queue-side double accounting. Both original overflow repros
+    now fail promptly on byte limit; exact-limit output succeeds.
 completion_gate_status: passed
 accepted_limitations:
 - Behavior measurement is tool-free text-only over reviewed selected context; arbitrary

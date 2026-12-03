@@ -186,6 +186,8 @@ def run_process(cmd, prompt: str, *, cwd: Path, timeout: float,
     stop = threading.Event()
     threads = []
     deadline = time.monotonic() + timeout
+    output_lock = threading.Lock()
+    received_bytes = 0
 
     def put(item):
         """Queue a transport event, retrying while full until shutdown is requested."""
@@ -198,18 +200,22 @@ def run_process(cmd, prompt: str, *, cwd: Path, timeout: float,
 
     def reader(stream, kind):
         """Read bounded pipe chunks, preserving stdout lines for stream callbacks."""
+        nonlocal received_bytes
         try:
             pending = bytearray()
-            received = 0
             while not stop.is_set():
                 # Popen's binary pipes provide read1. The fallback supports the
                 # existing in-memory line adapters used by offline callers.
                 data = stream.read1(PIPE_CHUNK_BYTES) if hasattr(stream, 'read1') else stream.readline()
                 if not data:
                     break
-                received += len(data)
-                if received > MAX_OUTPUT_BYTES:
-                    put(("error", f"{kind} exceeded output byte limit"))
+                # Charge raw bytes from both pipes before buffering incomplete
+                # lines. Queued events alone omit unfinished stdout fragments.
+                with output_lock:
+                    received_bytes += len(data)
+                    exceeded = received_bytes > MAX_OUTPUT_BYTES
+                if exceeded:
+                    put(("error", "process exceeded output byte limit"))
                     return
                 if kind != "stdout":
                     put((kind, data))
@@ -248,7 +254,6 @@ def run_process(cmd, prompt: str, *, cwd: Path, timeout: float,
             t = threading.Thread(target=fn, args=args, daemon=True)
             t.start(); threads.append(t)
         ended = set()
-        output_bytes = 0
         while time.monotonic() < deadline:
             if len(ended) == 2 and process.poll() is not None:
                 break
@@ -262,10 +267,6 @@ def run_process(cmd, prompt: str, *, cwd: Path, timeout: float,
                 result.transport_error = text
                 break
             else:
-                output_bytes += len(text)
-                if output_bytes > MAX_OUTPUT_BYTES:
-                    result.transport_error = "process exceeded output byte limit"
-                    break
                 data = text
                 text = data.decode("utf-8", errors="replace")
                 if kind == "stderr":
