@@ -252,6 +252,13 @@ comparator, analyzer, the reviewers, the completion-adversary) — not executabl
 
 ## Releasing
 
+Final archive creation scans the exact selected bytes with `scripts.credential_scan`,
+including retained manifests and review records. Recognizable provider-token and
+private-key formats block packaging before output creation; generic credential
+assignments remain advisory in analysis. Source-provided ignore comments cannot
+waive this check. See [packaging boundaries](SAFE_PACKAGING.md) and
+[security research and follow-up criteria](SECURITY_RESEARCH.md).
+
 Keep the release version synchronized across `.claude-plugin/plugin.json`,
 `skills/skill-creator/skill.yaml`, the README badge and current-version line,
 `bsc.VERSION`, and `pyproject.toml`; the top released heading and compare links

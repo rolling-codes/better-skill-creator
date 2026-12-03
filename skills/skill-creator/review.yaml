@@ -2,9 +2,9 @@ source_manifest:
   CHANGELOG.md: 1215a45ff589b28bea1d7c501e7c3e7b7c5c87fadd66c09869f34a7aaa51852e
   LICENSE.txt: 4d8e1a2835c77a9fa7bbbc768b1294718a652591dc2e4a60f5584101b07f94d9
   LIFECYCLE.md: a824f159757454f69abbfe9477961a18867e268f5f9cee4deeb6708aa07f7dcf
-  PERMISSIONS.md: d5dbee3daa295b729124889fd264c62b12b26dbd57c3a0b820ccce05fde355cc
+  PERMISSIONS.md: e104da5731c0470aecc6b42ac9e96ad8f8f9c616276eb28586cc703731e3f56c
   RELEASE_NOTES.md: babfe84328b4fe64d384ddadb9388cf3273e8639b30689efc36c9792aab8f530
-  SKILL.md: 03e61935c44c3af27c96086a5b1e25050457bc52dbb051b984ed089c32f08a0a
+  SKILL.md: 1abefd724c90d0b1337265f0033bede500d0f04d0309e14b01701304988998a9
   agents/analyzer.md: bf68f4cac5a56c673a928c2e6d619586c5b93ea364026ab37547772cb45a663a
   agents/architecture-reviewer.md: d6e782e91a8c6ddd2cc73566b590c33532041c81fc0d6939c706d33b02deb9fd
   agents/comparator.md: fe1fc9787c495d864c5d6eada47396478572325fde1b33a96d78bf4b849b7a3e
@@ -43,13 +43,14 @@ source_manifest:
   scripts/blind_judging.py: ac4ddb762d2d6083854155e754e21f8f40a03c379cbd9ab77537d4dc95e86caa
   scripts/call_budget.py: f0f7b8709babd39a9de09577b5cfc267dbfeb8028680d3f9c43fa70c41075935
   scripts/claims_check.py: 247b21a7ebbba5e7594f46353043dc52ce09dfe43ee6677fa52480fea9aca794
-  scripts/claude_process.py: 7631aa4ee77ab7ee63dd828788f034e34efaef4a20e4363a9390b499448441d9
+  scripts/claude_process.py: 08eeb19a35f01891fec7d1face691654b0a88d318da94a1cbd5eb19420d6de24
   scripts/compare_eval.py: 567eb6e93fe910c9be12ab7b4d0d38d7594c83f013ac957a7e3f6e089cfaff66
   scripts/compiler_context.py: e4f8c5798204879b15e6b7b5c4f4650369165cf828db9c236a52df0f4b2e9210
   scripts/confidence.py: c70a4920f19085a8f36995f8cd8d50b3c304712f87339c8f35d2a3c51adb843e
+  scripts/credential_scan.py: c6fa531f961799b2cc92385bcb4df1c022ea95969efce3aab98fde01872f4eca
   scripts/dependency_graph.py: ec1403517649b0e5a198fb73b6215ed4941dd104e158d7ce6830100c2e25c603
   scripts/doc_sync.py: ad04e277cb7dcd773f130cc5c1c5e32abafe058a5a77033fa0bde05e8d481186
-  scripts/file_policy.py: cc2f9b4882cb351ad09c961282480fa5d498815e7f08a85f80c04cc9ff40773c
+  scripts/file_policy.py: 3f96cc54c808c916f3d923b1098a66cb23b090d7c5e0a8fa0eb742c446cdb144
   scripts/finding_types.py: 51d422029cc372facec2d303ba33c3558fb6a46a393bd20f9dbdeedec7d7a871
   scripts/generate_report.py: 11d0db84a0bc64b1c84e77b8e12c17943358cdf85d5322bac3d79390e634dffc
   scripts/generate_tests.py: 6080b2f57ac413931f6a87e676c8e5fe2accc5ba0176c942d6847adaee997693
@@ -78,18 +79,18 @@ source_manifest:
   scripts/stages/apply_repairs_stage.py: 8cb3d5e35ec8322cf573aa2c62cb414c76c7625eb8a383bd3d0666441cddb451
   scripts/stages/dependency_stage.py: ddcd85eae72583be3b9d68f9b25e8b9388270a8c68d496994fc101a5d37adb8a
   scripts/stages/lint_stage.py: b070cfee98bbf8570cd92a7d4c02c39e0b399aed51acb4632ac553450a7eb3b3
-  scripts/stages/package_stage.py: 1fa352ee9a0567b0f0bbcb46573548d16ec83d1f41522cee0ec2b78c82b3856c
+  scripts/stages/package_stage.py: d046e97267b3596250903f30bfeafc9ccc60ec5a39d7e6c76bd7001b2512c4df
   scripts/stages/repair_stage.py: 71458ddb435d5a167483b8d63f9ced5e9726e99bd6a32cfa6e717f5dcbbdd857
   scripts/stages/review_stage.py: f6d85a1079092038fca61652e5b125b5ed16f71e62157913060164495d21baf5
   scripts/stages/score_stage.py: be12a9bbd3eb9e90a6375f6b5808bb9879afb9bd6e786892c0d68d5cbaf71c15
   scripts/stages/semantic_stage.py: f8114c6b71026e866f3f81ecf315f9af7b9bc226cfc7a7459ab9febfde28e39d
-  scripts/static_analysis.py: cfe8007508d65a2877cdc12c9110f7647359441a681918690d47a740c013af3a
+  scripts/static_analysis.py: 7cbf9d2817c0c985e80019a2c2ac1bd9c9af22b0216ed20a054694f62f4859ea
   scripts/structured_logging.py: c04f66967228f273a106b20cd484238f658ca6fb2261d8d349c4593cddf44b9a
   scripts/tests_loader.py: 5d9c599dc8ff80ee7f8ff5c644b27af7dcd44be38a4e72a7e300eddaa95bb0a7
   scripts/utils.py: e12947afe076f342143e94f20395c4ef2127d320be929affe417fad4c47f1cd8
   scripts/validate.py: 4ad38bf12f0c63f897c0def5dc095e3a65c0b732a1817315b5d02d5bb2aec42c
   scripts/validate_all.sh: a000db4f3e3cb1a365d675afecab33b49faf83f51d5f4973597c132287d0411b
-  skill.yaml: 6b2de1ec994c8d15d35eab813593a2a1191adbe29f7fb84ee656fe982d60cc4a
+  skill.yaml: 625a9d0c9fdc1d84ec961b6c40e3566036e0e665ce9bf05b8c0a5ed62d606f83
   tests/conftest.py: 2fcf8d490f56720d689608bd31a4423462cd1a4644c16fe02174471fa3855808
   tests/expected_behavior.yaml: f60f28d55db5b368ddfb63de8fcd58e011d473c792c521c936133c035f56b7e4
   tests/fixtures/H-ENCODING/bad/path_calls.py: 3d39466700144f6ff573786cadef132551d79d5ac991152b3b0423f13423c354
@@ -111,7 +112,7 @@ source_manifest:
   tests/test_aggregate_benchmark.py: de1775d1fa35ab297c98ac4d3a99428d2f9f709460d690429846754d11106736
   tests/test_authoring_eval.py: b48413d00ae69b132b9dec85c3cb60590265c5a9ad44b1fe27ff804e8ebd2497
   tests/test_blind_judging.py: 3a901547ea670c8358e7f91c6b9e098ec8c8238e45b3f1538cf4e96dd59858f2
-  tests/test_bsc_check.py: 2ab73bcfb8f6a56d9468493654da60d0e5ac44b8306f9db286841bdf3e770b84
+  tests/test_bsc_check.py: 87e8cd0c40e0b0b7e8b15d4a1995cb8479468d310e0d328ccc220479249a5eb4
   tests/test_bsc_hooks.py: 91868b78e836341532235ebd61fe29c77257eba756e38714eb0cb1e78d3c3ebf
   tests/test_bsc_matrix.py: 319f22be64418de24d079404a4ed60222cf42a1b11d6c6f4e9cef9d49c9841fb
   tests/test_bsc_models.py: c587fe26f6cfdf14b798afad2249845d96ff87d34bdeb32d82c3f60b1260b69b
@@ -120,19 +121,22 @@ source_manifest:
   tests/test_claims_check.py: 3a235adcb8e3d65b9f3122daf4b5654ef628b6a9e3345eeab03ba7dc2febceea
   tests/test_claude_runtime_contract.py: aa1bc3e4b271b7624ecdc687290841d104302150860f095ad44ce8526d7b1cb6
   tests/test_compare_eval.py: 0d07063fdc47a6e62f38880011d4a9da804b4fb7cfb7d1c56dbe779d670a9de4
+  tests/test_credential_scan.py: d300f7dbb86947d9c6f2d101f02460cc027b0f45bc7f285f7064c5f0df227f3d
   tests/test_doc_sync.py: e89641868190bd5be5f1303322ee768169493761e5b11146949735ee91f9d1d0
   tests/test_doctor_claude_flags.py: 7a720f7ba8389ddfd22cc9fd64bba9ea7574af71d1f69c69c95e7c8453cec7bc
   tests/test_eval_viewer_feedback.py: 9bddbef191544a68e8e0351cdbc8a38cf7ff7975695c89f36b157696211bc867
   tests/test_generate_review.py: 365d24392910c29b9ae84c68f0be2bc8e3a0ef6bedfb7a58dc507bbfd23f8001
   tests/test_grade_transcript_documented.py: 8738f87b986c8b961d8a3b02193d6c605e3ec49e235db8b487ea81cb52c13f55
-  tests/test_hardening.py: 30277cecf29013d68c5c983f916f14b4985a778c542a8808aaaf3d0fe69ec187
+  tests/test_hardening.py: 4034b05d22018bfd758291fb90a75c21d74375d9e5148e8cc5d6cf782f341ac4
   tests/test_infra_failure_diagnostics.py: 14ef97f0837aa8d77605612fd8705ae7c549ba4041f0b759c5ad7454337c317f
   tests/test_isolation_contract.py: 5984281b33fc626736829562f61c182b84e5e4a2992f16646730b82055ff5083
   tests/test_library_exemption.py: de6a2603e203195d92440489430b0258ec5a702e8bb2bd78fda3ef541cd5520d
   tests/test_near_miss_candidates.py: eff23ced0ed175b1e615be2d1f486b5da8cda6d627ea7b522ded4e0bbb48f38d
   tests/test_open_issues.py: 9771bd632b1d2a44e2b4af0e81a3977784800c4eeab9534f8b2395e5cdcaf436
+  tests/test_package_credentials.py: 85e95e1bd87021287d119cf2b9e69cd89c8363aecb1f247e0452a8a63d8ae11e
   tests/test_path_containment.py: 6aa8e0ff3aa0b60a39847a0568524ede914d5417949d938ff4986be9bd174ff5
   tests/test_pipeline.py: c4fb5aa6ea0d23f985270d43935c3986d1c204877dff860f0a43187f3bd09a23
+  tests/test_process_output_limits.py: c5f1a043b36d5685d51c59afb780402e3730d6b9f0ca33daa77b405ea54e3692
   tests/test_quick_validate_generated.py: 98fd2783c8624bea6ce312eb51ae30157019b55efad57b3111ecec73b07be36f
   tests/test_readme.py: edc1ae6b97ef8234a022ed40168e6dbf63e27aed82cb218d9109e658ff603e07
   tests/test_release_metadata.py: 1dcd121667c4ab3bda9e980f9834df76ff7271b45eea55ce866800ce02d094a9
@@ -153,240 +157,108 @@ source_manifest:
   tests/test_validate.py: 85a6f14a43b2de51522eefe591e2a07ae80975445fa6067d25223bb465450fdd
 activation:
   required: true
-  reason: v3.7.6 reconciliation. Release still requires a passing review. This pass
-    merges current main, keeps the report, Windows-text, and benchmark-delta fixes,
-    and records a fresh independent review of that source. No tag or GitHub release
-    is created.
+  reason: Security-sensitive scanner, final archive guard, and subprocess transport
+    changes require fresh independent review.
 independent_findings:
 - role: outcome-analyst
-  summary: 'The outcome is an unpublished 3.7.6 patch: review pages stay intact when
-    they embed run content, Windows eval text stays UTF-8, and a benchmark delta exists
-    only for a metric both sides measured.'
+  agent_task: /root/outcome_audit
+  summary: Concrete scanner, final archive guard, resource bounds, and research roadmap
+    satisfy scoped intent.
   findings:
   - id: o1
-    severity: high
-    area: interpretation
-    finding: A literal reading of the comment request can stop at the old 3.7.1 identity
-      instead of a synchronized patch after published 3.7.5.
-    evidence: The request does not name a version. plugin.json, skill.yaml, bsc.py,
-      pyproject.toml, the README badge, and CHANGELOG.md now agree on 3.7.6.
-  - id: o2
-    severity: high
-    area: release-review
-    finding: Refreshing stored hashes is not the source-bound review a release requires.
-    evidence: review restart cleared the previous approval and this record stores
-      new reports.
-  - id: o3
-    severity: high
-    area: release-boundary
-    finding: Creating the v3.7.6 tag or uploading release assets would publish the
-      release this request withholds.
-    evidence: README links the badge to the tag and says assets appear once the tag
-      is published. No tag was created.
-  - id: o4
-    severity: high
-    area: benchmark-delta
-    finding: Reporting +0.00 for an unmeasured metric, or dropping a delta when both
-      sides measured the same value, makes the comparison false.
-    evidence: aggregate_results emits a delta only when both n values are greater
-      than 0. A measured tie still formats a zero delta.
-  - id: o5
-    severity: medium
-    area: report-safety
-    finding: Escaping the embedded JSON still leaves later innerHTML sinks if those
-      strings are concatenated raw.
-    evidence: viewer.html escapeHtml covers the benchmark table cells, delta strings,
-      and grade counts that are written into the page.
+    severity: low
+    finding: Document the new mandatory archive credential boundary in the architecture
+      reference.
 - role: scope-adversary
-  summary: The version is already 3.7.6 and unpublished. Human-readable unmeasured
-    cells and the pairing-guard split were the scope conflicts.
-  findings:
-  - id: s1
-    severity: high
-    area: version
-    finding: Selecting another version because metadata still said 3.7.1 would fight
-      a tree that already reads 3.7.6 while the published tag remains 3.7.5.
-    evidence: WHATS_NEW says the published tag remains v3.7.5 until v3.7.6 is tagged.
-      The changelog heading and version fields are 3.7.6.
-  - id: s2
-    severity: high
-    area: authorization
-    finding: A review recorded before tagging can be read as permission to create
-      the tag.
-    evidence: This change stops at commits. No GitHub release is created.
-  - id: s3
-    severity: high
-    area: benchmark-display
-    finding: Omitting the delta key still leaves markdown and the viewer showing an
-      unmeasured mean as 0.
-    evidence: generate_markdown and fmtStat render explicit n == 0 as an em dash.
-      A schema stat with mean and no n still renders the mean.
-  - id: s4
-    severity: high
-    area: pairing-guard
-    finding: More accurate comparisons can be read as running validate_benchmark_pairing
-      on every plain aggregation, which changes the CLI exit for existing directories.
-    evidence: generate_benchmark calls the guard only when an authoring plan is present.
-      Decision 15 keeps that split.
-  - id: s5
-    severity: medium
-    area: windows
-    finding: Stdout UTF-8 does not by itself cover stderr or Windows launcher names
-      claude.cmd and claude.bat.
-    evidence: run_eval reconfigures stdout and stderr. The encoding test drops claude,
-      claude.exe, claude.cmd, and claude.bat.
+  agent_task: /root/scope_audit
+  summary: Security and reliability changes fit the request; finite rule coverage
+    and output compatibility limits are disclosed.
+  findings: []
 - role: architecture-reviewer
-  summary: Script-safe HTML, UTF-8 eval JSON, and 3.7.6 metadata line up. Summary
-    rendering must treat explicit n == 0 as unmeasured and a missing n as measured.
-  findings:
-  - id: a1
-    severity: medium
-    area: success-criteria
-    finding: Treating a missing n as unmeasured blanks the published schema example,
-      which has mean and stddev and no n, while still printing its delta.
-    evidence: test_schema_summary_without_n_still_renders_the_mean expects 85% and
-      +0.50. _format_measured returns an em dash only when n is 0 or mean is absent.
-  - id: a2
-    severity: low
-    area: tests
-    finding: The encoding test can still see a Claude launcher that only the offline
-      helper removes.
-    evidence: test_run_eval_encoding.py now drops claude.cmd and claude.bat as well
-      as claude and claude.exe.
+  agent_task: /root/architecture_audit
+  summary: Acyclic scanner consumes captured bytes; exact selected archive bytes are
+    scanned before exclusive creation; caps cannot authorize clean output after a
+    blocking match. Independently ran 77 focused tests before the last redaction-only
+    correction.
+  findings: []
 - role: practices-reviewer
-  summary: The script embed escapes angle brackets. Remaining innerHTML concatenations
-    and unmeasured means needed the same treatment. Version strings agree at 3.7.6.
+  agent_task: /root/practices_audit
+  summary: 'Reviewed complete diff, then re-audited final scanner changes. Final independent
+    scanner/package run: 76 passed. Original multi-value filename leak no longer reproduces.'
   findings:
-  - id: p1
-    severity: high
-    area: trust-boundaries
-    finding: Benchmark and grading fields written into innerHTML without escapeHtml
-      are parsed as markup.
-    evidence: renderBenchmark uses escapeHtml for run_number, passed, total, errors,
-      and delta strings. renderGrades escapes the summary counts. generate_review.py
-      rewrites angle brackets in the embedded JSON.
-  - id: p2
-    severity: high
-    area: optional-state
-    finding: A missing pass rate is stored as numeric zero, and an unmeasured mean
-      was printed as 0.
-    evidence: load_run_results still defaults a missing summary pass_rate to 0.0 for
-      a non-prepared run. Prepared runs reject an incomplete summary. Markdown, the
-      viewer, and the CLI pass-rate line render explicit n == 0 as not measured.
-  - id: p3
+  - id: PRACTICES-REDACTION-01
     severity: medium
-    area: pairing-guard
-    finding: validate_benchmark_pairing does not run for a bare benchmark directory.
-    evidence: main writes the reports without an authoring plan. validate_authoring_plan
-      is the caller, and only when --authoring-plan is set.
-  - id: p4
-    severity: low
-    area: cross-platform
-    finding: A non-ASCII error on stderr still followed the process code page.
-    evidence: main reconfigures stderr as well as stdout before printing.
-disagreements:
-- Scope read more accurate comparisons as running the pairing guard on every aggregation.
-  Decision 15 keeps that guard on the authoring-plan path.
-- The completion pass treated an unresolved merge index as incompleteness. The skill
-  behavior was already on disk; the commit records it.
+    finding: Earlier diagnostic paths could expose a later detected generic credential
+      in a filename.
+  practices_clean:
+  - trust-boundaries
+  - api-verification
+  - cross-platform
+  - concurrency-toctou
+  - optional-state
+  - version-drift
+  - perishable-facts
+  - blind-spots
+  - root-cause-discipline
+disagreements: []
 consolidated_decision:
   accepted_findings:
-  - Synchronize unpublished 3.7.6 across the version files and the changelog heading.
-  - Escape review HTML sinks and the embedded script JSON.
-  - Force UTF-8 on eval stdout and stderr.
-  - Omit a delta unless both sides measured the metric, and render explicit n == 0
-    as not measured.
-  - Keep rendering a mean when the published schema omits n.
-  - Do not call the pairing guard from a plain aggregation.
-  - Do not create a tag or GitHub release.
-  rejected_findings:
-  - Do not bump past 3.7.6 and do not rewrite metadata back to the published 3.7.5
-    tag.
-  - Do not run the pairing guard on a single-condition summary.
-  - Do not treat a missing n as n == 0.
-  chosen_interpretation: Ship an unpublished 3.7.6 patch on current main. Review pages
-    escape embedded and interpolated run content. Windows eval text is UTF-8. Benchmark
-    comparisons omit an unmeasured delta and show an em dash for explicit n == 0,
-    while a schema summary that only has mean and stddev still shows the mean. A plain
-    comparison with two or more conditions runs the pairing guard before reports are
-    written. No tag and no release assets.
+  - o1
+  - PRACTICES-REDACTION-01
+  - CA-01
+  - CA-02
+  rejected_findings: []
+  chosen_interpretation: Offline deterministic safeguards plus an evidence-based future
+    roadmap. Preserve advisory heuristics; block only recognizable formats in final
+    selected archive bytes. No live-model or OS-sandbox claim.
 completion_adversary_report:
   role: completion-adversary
+  agent_task: /root/completion_audit
   verdict: complete
-  summary: 'A second completion pass confirmed the behavior: no v3.7.6 tag, escaped
-    review HTML, UTF-8 stdout and stderr, deltas only when both n values are greater
-    than 0, explicit n == 0 rendered as an em dash, a schema summary without n still
-    rendered the mean, a measured tie kept a zero delta, and a plain comparison with
-    two or more conditions runs the pairing guard before reports are written. The
-    first completion pass called the tree incomplete because the merge index was unresolved;
-    this commit resolves that index. The CLI pass-rate line says not measured where
-    markdown uses an em dash.'
+  summary: 'Initial BOM bypass and diagnostic-path leak independently reproduced,
+    then independently verified fixed. Final scanner/package tests: 76 passed. Completion
+    conditional on recording these genuine reports and passing final gates.'
   findings:
-  - id: c1
-    severity: high
-    area: release-commit
-    finding: The v3.7.6 edits were unstaged and the merge index was unresolved, so
-      they were not a commit.
-    evidence: git status showed unmerged CHANGELOG.md and a staged 3.7.5 version before
-      this commit.
-  - id: c2
+  - id: CA-01
     severity: medium
-    area: benchmark-cli
-    finding: The CLI pass-rate line says not measured for n == 0 while markdown uses
-      an em dash.
-    evidence: aggregate_benchmark.main prints not measured; generate_markdown prints
-      an em dash.
+    finding: A forged Unicode BOM could hide raw ASCII credential bytes.
+  - id: CA-02
+    severity: medium
+    finding: Credentials embedded in filenames could appear in credential diagnostics.
+  probes:
+  - Forged UTF-16/32 BOM plus raw ASCII token
+  - Same token in filename and contents
+  - All detected values redacted across findings, including capped returns
+  - Captured archive bytes and output preservation regressions
 adversarial_findings: []
 finding_disposition:
 - finding_id: o1
   disposition: fixed
-  rationale: Version files and the top changelog heading are 3.7.6.
-- finding_id: o2
+  note: Architecture reference and user guide document final byte scanning and its
+    limits.
+- finding_id: PRACTICES-REDACTION-01
   disposition: fixed
-  rationale: The previous approval was cleared and these reports were recorded against
-    the current manifest.
-- finding_id: o3
-  disposition: accepted_limitation
-  rationale: This change does not create a tag or upload release assets.
-- finding_id: o4
+  note: All returned paths sanitized against all detected values on capped and complete
+    return; independent reproduction now false; cross-file and escaped-value regressions.
+- finding_id: CA-01
   disposition: fixed
-  rationale: Unmeasured deltas are omitted. A measured tie still has a zero delta.
-- finding_id: s1
+  note: Scan raw ASCII-compatible bytes as well as BOM-decoded views; all BOM prefix
+    combinations covered at scanner and archive boundaries.
+- finding_id: CA-02
   disposition: fixed
-  rationale: 3.7.6 is the synchronized unpublished version. 3.7.5 remains the published
-    tag.
-- finding_id: s2
-  disposition: accepted_limitation
-  rationale: Review evidence is ready for a later tag. This commit does not create
-    one.
-- finding_id: s3
-  disposition: fixed
-  rationale: Markdown and the viewer render explicit n == 0 as an em dash and still
-    render a mean when n is absent.
-- finding_id: s4
-  disposition: fixed
-  rationale: A plain comparison with two or more conditions now runs the guard before
-    reports are written. A single-condition summary does not. Authoring plans still
-    use validate_authoring_plan.
-- finding_id: p1
-  disposition: fixed
-  rationale: The benchmark table, delta strings, and grade counts go through escapeHtml.
-    The embedded JSON escapes angle brackets.
-- finding_id: p2
-  disposition: accepted_limitation
-  rationale: Display of n == 0 is not measured. A non-prepared grading summary that
-    omits pass_rate still aggregates as 0.0; prepared runs already reject an incomplete
-    summary.
-- finding_id: c1
-  disposition: fixed
-  rationale: The merge index is resolved in the commit that contains this record.
+  note: Redact known credential shapes and all detected values from diagnostic paths;
+    public package output regression.
 completion_gate_status: passed
 accepted_limitations:
-- This change does not create a git tag or a GitHub release.
-- A single-condition benchmark summary does not call validate_benchmark_pairing. Comparisons
-  with two or more conditions do.
-- A non-prepared grading summary that omits pass_rate still aggregates as 0.0.
-- The CLI pass-rate line says not measured for n == 0. Markdown uses an em dash.
-- Spreadsheet preview still uses the library HTML for xlsx cells.
+- Offline regex coverage is finite and does not establish validity or absence of secrets.
+  Generic assignments and AWS identifiers remain advisory.
+- Unknown generic values beyond a finding cap cannot be scrubbed; limit_reached records
+  incomplete scanning.
+- Unsupported encodings, transformed/split credentials, encryption, and nested archives
+  remain outside coverage.
+- Output bounds can reject legitimate responses over 1 MiB per stdout line or 4 MiB
+  combined output.
+- No live Claude, Linux execution, OS sandbox validation, repository/history audit,
+  or ecosystem prevalence measurement performed.
 unresolved_decisive_questions: []
-workflow: maintenance
+workflow: security_hardening

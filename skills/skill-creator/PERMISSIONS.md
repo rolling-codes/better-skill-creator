@@ -76,9 +76,12 @@ that changes (e.g. a future version calls the API directly), add a
   platforms keep the source tree quiescent during packaging.
 - Sensitive filenames (`.env*`, private keys, credential files) and local state
   directories are excluded. `check` and `package` report an error when `SKILL.md`
-  or `skill.yaml` references one of those names; rename the file to ship it.
-  The package report lists every skipped path. This filename policy is not a
-  secret-content scanner: review the distribution manifest before sharing. Optionally provide
+  or `skill.yaml` references one of those names. Remove credentials before renaming
+  any sanitized example. The package report lists every skipped path. Independently,
+  `scripts/credential_scan.py` scans captured bytes offline: analysis warns about
+  credential assignments, and final packaging blocks recognizable provider tokens
+  and private-key formats before creating an archive. It does not verify tokens or
+  detect every secret; review the distribution manifest before sharing. Optionally provide
   `package-manifest.json` with `{"files": ["SKILL.md", "references/guide.md"]}` to
   restrict distribution to exact filenames. It cannot re-include forbidden files;
   the manifest and existing review record are retained in the archive.

@@ -100,7 +100,7 @@ def test_check_and_package_agree_when_a_referenced_file_has_a_secret_like_name(t
     (skill / "SKILL.md").write_text(text, encoding="utf-8")
     expected = (
         "`references/secrets.md` is excluded from packages because its name matches "
-        "the secret-file pattern `secrets.*`; rename it to ship it."
+        "the secret-file pattern `secrets.*`; remove credentials before renaming a sanitized example."
     )
 
     check_runs = tmp_path / "check-runs"

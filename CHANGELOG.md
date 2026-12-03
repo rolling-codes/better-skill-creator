@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Expand offline credential detection to provider-token formats, configuration
+  assignments, BOM-marked UTF-16/32, and ASCII tokens inside binary data. Findings
+  omit credential values. Final packaging rejects recognizable tokens and private-key
+  formats in selected archive bytes; heuristic assignments remain advisory.
+- Require sanitization before relocating examples excluded by credential filename
+  policy. Renaming a credential file is not remediation.
+- Bound subprocess stdout lines to 1 MiB and combined stdout/stderr to 4 MiB,
+  including runs with stdout capture disabled. Limit violations stop the child
+  and prevent unbounded transcript growth.
+
+### Documentation
+
+- Add primary-source agent-security research and a prioritized hardening roadmap
+  with acceptance criteria in `docs/SECURITY_RESEARCH.md`.
+
 ## [3.7.6] - 2026-12-02
 
 Patch release. Commands and flags are unchanged. Install it before the next

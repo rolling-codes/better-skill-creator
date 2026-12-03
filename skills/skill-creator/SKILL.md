@@ -435,7 +435,7 @@ The core loop is the same everywhere, but Claude.ai has no subagents and Cowork 
 
 - `references/claude-code-contracts.md` records verified Anthropic runtime, frontmatter, and model contracts; read it when checking CLI compatibility or interpreting eval identity and threshold evidence.
 
-- `scripts/file_policy.py`, `scripts/call_budget.py`, and `scripts/claude_process.py` enforce packaging, model isolation, and call limits; see `PERMISSIONS.md` for limits and authentication requirements.
+- `scripts/file_policy.py`, `scripts/credential_scan.py`, `scripts/call_budget.py`, and `scripts/claude_process.py` enforce packaging, credential-content checks, model isolation, and call limits; see `PERMISSIONS.md` for limits and authentication requirements.
 
 **Scripts** (run during the workflow or standalone):
 - `scripts/quick_validate.py` (structural gate), `scripts/validate.py` (unified structural + lint + static-analysis gate; `--commit` is the pre-commit subset), and `scripts/validate_all.sh` (shell runner for all checks) — validate a skill before shipping.

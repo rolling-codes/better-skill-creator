@@ -18,6 +18,7 @@ from pathlib import Path
 
 from scripts.skill_ir import Skill
 from scripts.finding_types import Finding, MAX_FINDINGS_PER_RULE, _cap
+from scripts.credential_scan import scan_credentials
 from scripts.file_policy import (secret_exclusion_message, defensive_path, is_external_reference,
                                  reference_contained, reference_is_absolute, snapshot)
 from scripts.analysis_config import (
@@ -58,11 +59,6 @@ def analyze(skill: Skill) -> list[Finding]:
 
 
 _ASSET_REFERENCE = re.compile(r"assets/[^\s`<>\[\](){},;]+")
-_CREDENTIAL_PATTERNS = (
-    ('private-key', re.compile(r'-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----')),
-    ('aws-access-key', re.compile(r'(?<![A-Z0-9])(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Z0-9])')),
-    ('assigned-secret', re.compile(r"(?i)\b(?:api[_-]?key|access[_-]?token|password|client[_-]?secret)\b\s*[:=]\s*['\"]([^'\"\r\n]{8,})['\"]")),
-)
 
 
 def _check_credential_content(skill: Skill) -> list[Finding]:
@@ -76,27 +72,14 @@ def _check_credential_content(skill: Skill) -> list[Finding]:
     except (ValueError, OSError):
         return [Finding('warning', 'credential-scan-unavailable',
                         'Credential-content scan could not read a bounded, link-free source snapshot.')]
-    findings: list[Finding] = []
-    suppressed = 0
-    for name, item in files.items():
-        if b'\x00' in item.data:
-            continue
-        text = item.data.decode('utf-8', errors='replace')
-        for kind, pattern in _CREDENTIAL_PATTERNS:
-            line = 1
-            previous = 0
-            for match in pattern.finditer(text):
-                if len(findings) >= MAX_FINDINGS_PER_RULE:
-                    suppressed += 1
-                    continue
-                line += text.count('\n', previous, match.start())
-                previous = match.start()
-                findings.append(Finding('warning', 'credential-content',
-                    f'{name}:{line}: possible {kind}; inspect locally and remove real credentials before distribution.',
-                    line=line))
-    if suppressed:
+    result = scan_credentials(files, max_findings=MAX_FINDINGS_PER_RULE)
+    findings = [Finding('warning', 'credential-content',
+                f'{match.path}:{match.line}: possible {match.category}; '
+                'inspect locally and remove real credentials before distribution.', line=match.line)
+                for match in result.findings]
+    if result.limit_reached:
         findings.append(Finding('warning', 'credential-content',
-                                f'{suppressed} additional credential warnings suppressed.'))
+                                'Credential warning limit reached; additional matches may exist.'))
     return findings
 
 

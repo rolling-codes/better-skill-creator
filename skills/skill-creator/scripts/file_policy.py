@@ -181,14 +181,14 @@ def secret_exclusion_message(reference: str) -> str | None:
         kind = 'a credential store' if key in CREDENTIAL_DIRS else 'an excluded directory'
         return (
             f"`{shown}` is excluded from packages because `{part}` is {kind}; "
-            f"move the file outside to ship it."
+            f"remove credentials before moving any sanitized example outside it."
         )
     pattern = matching_secret_pattern(Path(*parts))
     if pattern is None:
         return None
     return (
         f"`{shown}` is excluded from packages because its name matches "
-        f"the secret-file pattern `{pattern}`; rename it to ship it."
+        f"the secret-file pattern `{pattern}`; remove credentials before renaming a sanitized example."
     )
 
 

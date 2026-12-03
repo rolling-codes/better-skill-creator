@@ -237,3 +237,27 @@ Add a decision when the alternatives change behavior, compatibility, evidence qu
 **Reason.** Speaker labels, a blockquote, inline backticks, and a lone `{"type":"result"}` let fabricated transcripts keep PASS rows. An absolute evidence path was read with no size cap. The digest was computed after judging. A direct pipeline caller could change files between review and packaging. `validate_all.sh` is also the CI check for `examples/release-notes`, which has no review record, so `--release` cannot be unconditional.
 
 **Evidence.** `test_superficial_text_markers_are_incomplete`, `test_decorated_shell_prompts_count_as_activity`, `test_result_only_jsonl_is_incomplete`, `test_evidence_path_must_stay_inside_the_skill`, `test_skill_change_during_grading_writes_no_evidence`, `test_package_stage_keeps_the_reviewed_bytes`, and `test_validate_all_release_rejects_a_bound_skip`.
+# Security hardening research - 2 December 2026
+
+For PR #140, use deterministic offline checks as an additional boundary rather
+than asking a model to certify a skill as safe. Primary-source rationale and
+future acceptance criteria are in `docs/SECURITY_RESEARCH.md`.
+
+Preserve advisory analysis for generic credentials and AWS identifiers because
+heuristic false alarms are expected. Block recognizable provider-token and
+private-key formats only at the final archive stage, using the exact selected
+snapshot bytes. Scan retained metadata too; source-controlled ignore comments
+cannot waive the guard. No provider verification occurs.
+
+Honor BOM encodings while also inspecting ASCII-compatible raw bytes. Independent
+review reproduced a forged-BOM bypass and diagnostic filename leaks; fixes and
+regressions cover both, including later and cross-file credential values.
+Cap findings explicitly rather than treating an incomplete scan as clean.
+
+Bound stdout line allocation and combined process output even when capture is
+disabled. This prevents resource growth; it does not create an OS sandbox.
+Large legitimate responses can fail at the disclosed limits.
+
+The research roadmap keeps OS isolation, behavior-based adversarial evaluation,
+broader detection measurement, and repository/history scanning as future work.
+No live-model safety or comprehensive secret-detection claim is made.
