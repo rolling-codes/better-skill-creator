@@ -1,4 +1,4 @@
-# v3.8.1 pilot corpus: reviewed inputs, execution pending
+# v3.8.1 pilot corpus: reviewed inputs
 
 This corpus freezes three independently authored skills and 27 synthetic tasks
 (three training and six final tasks per skill). It is **not a completed study**.

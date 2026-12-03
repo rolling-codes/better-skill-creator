@@ -9,8 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.8.1] - 2026-12-03
 
-Unpublished candidate. The three-skill live pilot and final independent release
-verification are pending; this section does not claim measured behavioral gains.
+Adds the three-skill pilot protocol and evidence tooling. Live measurements and
+final verification belong in the release artifacts; source changes alone do not
+establish measured behavioral gains.
 
 ### Added
 

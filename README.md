@@ -32,11 +32,11 @@ Better Skill Creator helps you build **Claude Code skills** — small, focused a
 
 ## Measure whether improvement holds up
 
-The v3.8.1 candidate adds an opt-in reproducible study workflow: freeze externally
+Use the v3.8.1 study workflow to freeze externally
 authored skills and reviewed tasks, record observed model identities, and confirm
 selected candidates on fresh held-out trials. Publish failed attempts and known
-regression controls alongside gains. The study remains pending until its live
-evidence is complete; offline tests are not evidence of improved skill behavior.
+regression controls alongside gains. Completed measurements and execution status
+belong in the release evidence; offline tests are not evidence of improved skill behavior.
 See [the pilot protocol](docs/STUDY_V381.md).
 
 ## Added in v3.8.0
@@ -129,7 +129,7 @@ Start with a reproducible failure, make a focused change, and add regression cov
 
 ## Release notes
 
-Current version: v3.8.1. This is an unpublished evidence-study candidate; live pilot results and final release verification are required before publication. The published [v3.8.0 release](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.8.0) provides safe skill inspection, isolated text-task improvement, technique learning, and specialty generators. See [CHANGELOG.md](CHANGELOG.md) for release history.
+Current version: v3.8.1. The study tooling extends v3.8.0's safe skill inspection, isolated text-task improvement, technique learning, and specialty generators. See the [release record](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.8.1) for execution status, measured results, validation, and downloads, and [CHANGELOG.md](CHANGELOG.md) for source changes. Publication requires complete live evidence and final release verification.
 
 ## License
 
