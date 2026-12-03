@@ -83,6 +83,22 @@ a licensed-source study to the isolated target improvement workflow; `--live` is
 still required for calls. Do not copy source prose, scripts, or assets. Record
 adopt/adapt/reject only after reviewing the technique, evidence and final diff.
 
+## Reproducible multi-skill studies
+
+`python -m scripts.improvement_study --help` exposes a separate opt-in study
+workflow (`prepare`, `run`, `report`, `verify`); it is not a `bsc.py` subcommand.
+Freeze externally authored sources, licenses, reviewed cases, model identifiers,
+and an invocation allowance before live execution. Study captures are explicitly
+enabled and must pass credential checks before publication. Ordinary improvement
+runs remain hash-only.
+
+Fresh held-out confirmation compares the selected candidate with the original;
+report per-case outcomes, negative results, incomplete executions, and deliberately
+regressing controls separately. Assertions measure reviewed output contracts,
+not arbitrary integration correctness. A blinded audit does not become a claim of
+usefulness without recorded human adjudication. The repository's
+`docs/STUDY_V381.md` describes the pilot and live-budget approval checkpoint.
+
 ## Release verification
 
 Changes to this runtime require genuine fresh source-bound independent review.

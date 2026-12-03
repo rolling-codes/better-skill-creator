@@ -4,7 +4,7 @@ source_manifest:
   LIFECYCLE.md: a824f159757454f69abbfe9477961a18867e268f5f9cee4deeb6708aa07f7dcf
   PERMISSIONS.md: e104da5731c0470aecc6b42ac9e96ad8f8f9c616276eb28586cc703731e3f56c
   RELEASE_NOTES.md: babfe84328b4fe64d384ddadb9388cf3273e8639b30689efc36c9792aab8f530
-  SKILL.md: b3b4b67c8b1226b293394edb93aeb47e0cd8ec3fdb18567ccb5d4e2cd49359fb
+  SKILL.md: b21df80365f47af56d1e36773ccabdd2f2dd56bc322a3dc8ca09ede22b121899
   agents/analyzer.md: bf68f4cac5a56c673a928c2e6d619586c5b93ea364026ab37547772cb45a663a
   agents/architecture-reviewer.md: d6e782e91a8c6ddd2cc73566b590c33532041c81fc0d6939c706d33b02deb9fd
   agents/comparator.md: fe1fc9787c495d864c5d6eada47396478572325fde1b33a96d78bf4b849b7a3e
@@ -37,7 +37,7 @@ source_manifest:
   references/development-practices.md: 57d817a0ab134923f2c8832df6f6ae05dcc9f3963ca7ce450f46146c47a9bdee
   references/environments.md: 0b23213ef8fc4550cf56b0dc3417c4a9c1947e03ab6d0a41bcbb9a9b00501a3d
   references/independent-review.md: ada2d9c37e8b8705c579f63708c60801b0949b7be1747643df53bda609759598
-  references/inspection-and-improvement.md: 00719b13fc256cb21a54b10ba0032888d7c83ce6ce3c701573c906c1fbe856a7
+  references/inspection-and-improvement.md: 63c88c75526802dc7f47adc00708a31c583dc0d20f12a58b4bc8518ee9eb63f1
   references/model-guidance.md: 34e5f8c196a3affe3809a361a465daa5b461455fbd93b3eb84edbdaf24f706ea
   references/schemas.md: 447c942a8c790e84be5e1a2a12419849dea0ebd9239d9fcb8600e5ba3f31216a
   references/skill-specialties.md: 47d3d4ed63d1ac69e6a4f7e25ad6565be889354cd89403d4337e4d2fbc4caa9b
@@ -48,9 +48,9 @@ source_manifest:
   scripts/analysis_config.py: 53434f6fa79ea67cde3941da43a1e2e0ea054a8c4111ba22a87c09251bc201bf
   scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
   scripts/blind_judging.py: ac4ddb762d2d6083854155e754e21f8f40a03c379cbd9ab77537d4dc95e86caa
-  scripts/call_budget.py: f0f7b8709babd39a9de09577b5cfc267dbfeb8028680d3f9c43fa70c41075935
+  scripts/call_budget.py: c4e3026a8018c5b279bf3d65b31825ab7e69d2ec5bb69fdab181ebfa11c710dc
   scripts/claims_check.py: 247b21a7ebbba5e7594f46353043dc52ce09dfe43ee6677fa52480fea9aca794
-  scripts/claude_process.py: 4491d2b5053dcc505e0c3f4a9ea8f92dc254b0833918c2426fdb9cb8846fc660
+  scripts/claude_process.py: d75ab8c29a74f8836fe013ef8fbdb0309204262882cfe6806463544f4e62aae5
   scripts/compare_eval.py: 567eb6e93fe910c9be12ab7b4d0d38d7594c83f013ac957a7e3f6e089cfaff66
   scripts/compiler_context.py: e4f8c5798204879b15e6b7b5c4f4650369165cf828db9c236a52df0f4b2e9210
   scripts/confidence.py: c70a4920f19085a8f36995f8cd8d50b3c304712f87339c8f35d2a3c51adb843e
@@ -63,7 +63,8 @@ source_manifest:
   scripts/generate_tests.py: 6080b2f57ac413931f6a87e676c8e5fe2accc5ba0176c942d6847adaee997693
   scripts/hooks/pre-commit: 3fbff451f931b0c420e3143d2a277c4a6519381b96780cd2fa87c913dae1608c
   scripts/improve_description.py: 35a7610856b6c7db7c219752b9a8db1164254e244e7794357ca54187bb82d7f7
-  scripts/improve_skill.py: 85de04e3f1247f4664971916ef3bc5cd1bd0dda59b69a36def322e56ffae4875
+  scripts/improve_skill.py: cf27975b29c78acd993bca0d96722a9e60a2a9d350fabd2d9e64732a7e2631a3
+  scripts/improvement_study.py: aad1fe3ae6baf4ec99a7c120f4ce7a0d41fbd0025f786ea65a5c01c12d57784b
   scripts/inspect_skill.py: 26eb8216ef7d59d1d0210cca5dc92d950635781c712f378ebc4645d15494cb17
   scripts/learn_from_skill.py: d702611bcbb721e2bc31639d8198d6d345e329ef67487b8db28e14e7feb15544
   scripts/lint.py: 05754612213bcb33e57087233908afc0bc37a81184215348bb98064ebbd2b4e4
@@ -80,7 +81,7 @@ source_manifest:
   scripts/run_loop.py: 214d21f7cdb30b98350a4013bc7916a99d0786fa96ffced094f32afd7919e885
   scripts/score.py: d881789d0fc5bf3ba9b2444116153ad7af1b8ad8dbd4d98dda525ac1b55e0f00
   scripts/semantic_analysis.py: d3ede2c25daddbb69dc67f1a72c934622c718492eb92305c15ffd2a5aeada325
-  scripts/skill_input.py: fb62484c3f115d2e926a6c384f127647028b47301b76714da22efbb51aab6026
+  scripts/skill_input.py: 4aa32ebf55b348a06c8af46cdad432ddd0dbf60912f36e585499c495ef1e5422
   scripts/skill_ir.py: ba4e3567678f06aa7cccead548af6572610bf756be8b23badf3a282fff5e4bcb
   scripts/skill_md_utils.py: d471e1fbaa014bbd78778687cdba3c4e1bfd790aba887fdaa15277b4bf68466e
   scripts/skill_test.py: 690b420032f3e5baa9ceebaa32b71bd951e9f16d57c5907313d291c66db32e49
@@ -101,7 +102,7 @@ source_manifest:
   scripts/utils.py: e12947afe076f342143e94f20395c4ef2127d320be929affe417fad4c47f1cd8
   scripts/validate.py: 4ad38bf12f0c63f897c0def5dc095e3a65c0b732a1817315b5d02d5bb2aec42c
   scripts/validate_all.sh: a000db4f3e3cb1a365d675afecab33b49faf83f51d5f4973597c132287d0411b
-  skill.yaml: 05ca7c3473c6d77a92d6057a8e9750cb04642d464b46dfdf6075a6ec26821b19
+  skill.yaml: 762c8d003793d2e294b769a3b10a2eb2819528b567e22394763acebfc3e742ad
   tests/conftest.py: 2fcf8d490f56720d689608bd31a4423462cd1a4644c16fe02174471fa3855808
   tests/expected_behavior.yaml: f60f28d55db5b368ddfb63de8fcd58e011d473c792c521c936133c035f56b7e4
   tests/fixtures/H-ENCODING/bad/path_calls.py: 3d39466700144f6ff573786cadef132551d79d5ac991152b3b0423f13423c354
@@ -139,7 +140,9 @@ source_manifest:
   tests/test_generate_review.py: 365d24392910c29b9ae84c68f0be2bc8e3a0ef6bedfb7a58dc507bbfd23f8001
   tests/test_grade_transcript_documented.py: 8738f87b986c8b961d8a3b02193d6c605e3ec49e235db8b487ea81cb52c13f55
   tests/test_hardening.py: 4034b05d22018bfd758291fb90a75c21d74375d9e5148e8cc5d6cf782f341ac4
-  tests/test_improve_skill.py: 75f1566b7150325b96de345845978bab0cfb891a6fa4f31456922ae4c9910f75
+  tests/test_improve_skill.py: b78fbe3b9140ab1416b165a88098077a253fef37a54e11d9e9bca438d635d0fa
+  tests/test_improvement_study.py: 99b880d6e3dc7e94f036c9e549d1c39f75d96b8c1960e685beab38822afb0ac2
+  tests/test_improvement_study_report_fixes.py: 2f1429ea58ca040f981092c9000360ca6b900c57aa0b44debacb0d2a90c349ec
   tests/test_infra_failure_diagnostics.py: 14ef97f0837aa8d77605612fd8705ae7c549ba4041f0b759c5ad7454337c317f
   tests/test_inspect_skill.py: 60506095cab7b2f4a0f5da02ab60d88797addaab197373c9b1cf3e1ff8395efb
   tests/test_isolation_contract.py: 5984281b33fc626736829562f61c182b84e5e4a2992f16646730b82055ff5083
@@ -153,7 +156,7 @@ source_manifest:
   tests/test_process_output_limits.py: a2276818dc8335465c340d815b2662463457373fb201116f3e06b0ccc5b6c63d
   tests/test_quick_validate_generated.py: 98fd2783c8624bea6ce312eb51ae30157019b55efad57b3111ecec73b07be36f
   tests/test_readme.py: edc1ae6b97ef8234a022ed40168e6dbf63e27aed82cb218d9109e658ff603e07
-  tests/test_release_metadata.py: 1dcd121667c4ab3bda9e980f9834df76ff7271b45eea55ce866800ce02d094a9
+  tests/test_release_metadata.py: 401c73e3a326cf14c28c07fcc7c8ae810797adc16c66547e4b4951fd46607569
   tests/test_review_gate_verdict.py: 4e497d39411880ecdcda53d063b21b839f86b46271b363a5eb9a34ea404a3a49
   tests/test_review_regressions.py: 95ec4ab6c03651baed373355117fd6eccbf194f361dbb17d1fceb70757d8f0d6
   tests/test_run_eval_blank_prompts.py: b038df42d2c4429c62fa0b145238e85381cd3a6f099a05a3e43083bac8155c85
@@ -168,160 +171,324 @@ source_manifest:
   tests/test_spec_archetype.py: 686bd6c18ec275999a04c77a0eca6793f4f30f87f97712d68a0b45f762a7a515
   tests/test_spec_frontmatter.py: 78b15614c17737d0c2847fdf5ec21a32c8d62ddeaaa8c00c6d6158a23176c86f
   tests/test_specialty_generators.py: 55bec44f56099cc5aa004ff8b2a6117f69ad4f0638f79624bdccb56d16636b98
+  tests/test_study_audit_fixes.py: 3731438354b5e53ee37f928d176d1ff1ec6c1dcb665917336ef854cf9985c138
+  tests/test_study_bot_regressions.py: 5f21d812c211bffa7193d1c082c8b94e873208932e24d85872bb9e7d7630cefb
+  tests/test_study_execution_fixes.py: 3cc1cfb8e4c291f1de9064f0e8717d85cfa082665a8a1fc446279113a163724c
+  tests/test_study_receipts.py: 19f0748963681f7340918db121d8e38206b50428c7861befbd6857f33878e9bb
   tests/test_tests_loader.py: 030b77d3631cc100e54dfa83d2dbdce8376e3158e3ef35838b7375fe2c487b50
   tests/test_three_way_split.py: 1424d802992d5b8a2c99d253ad755729bcd64f298c2384405047ceb2d4838298
   tests/test_validate.py: 85a6f14a43b2de51522eefe591e2a07ae80975445fa6067d25223bb465450fdd
 activation:
   required: true
-  reason: Fresh narrow review after confirmed per-run rubric pairing defect and authoring-mode
-    documentation corrections.
+  reason: New reproducible-study modes and optional model receipts/capped budgets
+    require fresh source review.
 independent_findings:
 - role: outcome-analyst
-  agent_task: /root/release_features_plan
-  phase: independent preimplementation audit
-  summary: Identified absent disassembly and general improvement engines; required
-    generic external-skill compatibility, evidence-labeled reports and source-safe
-    integration. These capabilities were implemented and then independently audited.
-  findings: []
-- role: scope-adversary
-  agent_task: /root/release_security_plan
-  phase: independent preimplementation audit
-  summary: Preserve existing security controls; implement bounded adversarial coverage
-    and actual separate Codex/Claude release execution evidence. Do not claim OS containment
-    or cryptographic reviewer identity.
-  findings: []
-- role: architecture-reviewer
-  agent_task: /root/release_validation_plan
-  phase: independent preimplementation audit
-  summary: Reuse current evaluation and packaging machinery, bind source/task/runtime
-    identities, retain separate immutable agent receipts and correct stale documentation.
-  findings: []
-- role: practices-reviewer
-  agent_task: /root/rubric_practices
-  phase: fresh-context source audit and adversarial reproductions
-  summary: Fresh independent narrow review found no remaining issues;60 focused tests
-    passed. Validated per-run expectation sets, aligned order/duplicates, unrecorded-model
-    warnings, report preservation and documentation. Prior full feature audit and
-    resolved findings remain recorded.
+  agent_task: /root/v381_outcome_audit
+  phase: fresh-context postimplementation source review
+  summary: Fresh outcome audit ran 49 focused tests and identified four evidence/authorization
+    gaps. These were fixed and then verified by fresh architecture and completion
+    reviewers. No completed live study or release readiness was asserted.
   findings:
-  - id: PRAC-001
+  - id: OUTCOME-AUDIT
     severity: high
-    finding: Unselected source filenames could leak credentials into model inventory.
-  - id: PRAC-002
-    severity: medium
-    finding: Excluded credential-shaped filenames could leak into inspection reports.
-  - id: PRAC-003
+    finding: Publication could bypass independent blinded audit and human adjudication.
+  - id: OUTCOME-RUBRIC
     severity: high
-    finding: Release evidence trusted claimed component coverage instead of checking
-      actual artifacts.
-  - id: PRAC-004
+    finding: Audit criteria had ambiguous pass polarity and lacked explicit task usability.
+  - id: OUTCOME-BUDGET
     severity: high
-    finding: Redacting private-key headers did not remove key bodies from model context.
-  - id: RUNTIME-001
+    finding: External audit costs and attempts were absent from the global allowance.
+  - id: OUTCOME-APPROVAL
     severity: medium
-    finding: Unfinished stdout bytes were omitted from the combined stdout/stderr
-      limit until queued.
-  - id: RUBRIC-001
+    finding: Numeric spending flag did not retain manifest-bound approval and estimate
+      provenance.
+  - id: CI-PORTABILITY
     severity: medium
-    finding: The user-reported union of expectation sets concealed differing rubrics
-      across runs; three failing regressions confirmed the issue before the fix.
-  practices_clean:
-  - trust-boundaries
-  - api-verification
-  - cross-platform
-  - concurrency-toctou
-  - optional-state
-  - version-drift
-  - perishable-facts
-  - blind-spots
-  - root-cause-discipline
+    finding: Frozen input identity differed across Windows write bits and Linux permissions
+      for identical text.
+  - id: AUDIT-UNCERTAINTY
+    severity: medium
+    finding: Independent undetermined verdicts prevented publication even after recorded
+      human resolution.
+- role: scope-adversary
+  agent_task: /root/v381_scope_review
+  phase: fresh-context postimplementation source review
+  summary: 'Passed with limitations: supplied-fact drafting pilot and optional transport
+    changes remain within authorized scope. Documented original-location replay dependency
+    as requested.'
+  findings:
+  - id: SCOPE-1
+    severity: low
+    finding: Study reproduction guidance does not yet explicitly distinguish same-location
+      local evidence replay from a fresh live rerun of the pinned manifest. Report
+      replay reads absolute candidate locations. Release acceptance docs already mention
+      original receipt locations, but the pilot-facing guidance should carry the same
+      practical limit.
+- role: architecture-reviewer
+  agent_task: /root/release_review_fixes_audit
+  phase: fresh-context external-review-fix audit plus final narrow rechecks
+  summary: Fresh audit passed 75 offline tests; final precision regressions independently
+    passed. Verified corpus binding, shared approval claims, snapshot use, paid stage
+    coverage, audit durability and exact combined costs. No live study or release
+    readiness claim.
+  findings:
+  - id: ARCH-CANDIDATE
+    severity: high
+    finding: Self-declared candidate digest allowed an unmeasured post-confirmation
+      edit.
+  - id: CR-0
+    severity: high
+    finding: Release gate accepted a different three-skill corpus.
+  - id: CR-1
+    severity: high
+    finding: Version badge linked to an unavailable release tag.
+  - id: CR-2
+    severity: high
+    finding: Binary float arithmetic rejected exact budget exhaustion.
+  - id: CR-4
+    severity: high
+    finding: Missing cost telemetry masked timeout/process failures.
+  - id: CR-5
+    severity: high
+    finding: Two requested models could share the same expected identity.
+  - id: CR-6
+    severity: high
+    finding: One approval could fund duplicate prepared directories.
+  - id: CR-7
+    severity: high
+    finding: CLI readiness failure consumed a one-use reservation.
+  - id: CR-8
+    severity: high
+    finding: Mutable source/control/suite inputs were not all bound at use.
+  - id: CR-9
+    severity: high
+    finding: Legal audit exports could exceed their reader limit.
+  - id: CR-10
+    severity: high
+    finding: A summary could leave paid candidate stages unreplayed.
+  - id: CR-11
+    severity: high
+    finding: Relative report paths rejected absolute candidate identities.
+  - id: CR-12
+    severity: high
+    finding: Known overage prevented a readable incomplete report.
+  - id: CR-13
+    severity: high
+    finding: Blind mappings could count one trial twice.
+  - id: CR-14
+    severity: high
+    finding: Non-object findings or criteria produced an uncaught traceback.
+  - id: CR-15
+    severity: high
+    finding: Interrupted audit report writing prevented an identical retry.
+  - id: CR-16
+    severity: high
+    finding: Audit mutation tests could fail provenance before testing content.
+  - id: CR-17
+    severity: high
+    finding: Publication tests did not isolate each guard or prove success.
+  - id: REV-PRECISION
+    severity: high
+    finding: Exact receipt sums lost precision when compared with serialized display
+      totals.
+  - id: REV-AUDIT-PRECISION
+    severity: high
+    finding: Combined audit enforcement used a rounded core display total.
+- role: practices-reviewer
+  agent_task: /root/release_review_fixes_audit
+  phase: fresh-context external-review-fix audit plus final narrow rechecks
+  summary: Fresh audit passed 75 offline tests; final precision regressions independently
+    passed. Verified corpus binding, shared approval claims, snapshot use, paid stage
+    coverage, audit durability and exact combined costs. No live study or release
+    readiness claim. Source/capture bounds and default compatibility remain preserved.
+  findings:
+  - id: PRAC-AUDIT
+    severity: high
+    finding: No-candidate outcomes automatically satisfied audit flags without evidence.
 disagreements: []
 consolidated_decision:
   accepted_findings:
-  - PRAC-001
-  - PRAC-002
-  - PRAC-003
-  - PRAC-004
-  - CA-01
-  - RUNTIME-001
-  - RUBRIC-001
-  rejected_findings: []
-  chosen_interpretation: Read-only external inspection; explicitly reviewed text-only
-    candidate improvement and evidence-cited technique learning; incomplete templates
-    and partial behavior stay labeled. Dual-engine execution evidence gates release
-    independently of author-supplied skill review.
+  - OUTCOME-AUDIT
+  - OUTCOME-RUBRIC
+  - OUTCOME-BUDGET
+  - OUTCOME-APPROVAL
+  - ARCH-CANDIDATE
+  - PRAC-AUDIT
+  - SCOPE-1
+  - COMPLETION-C1
+  - CI-PORTABILITY
+  - AUDIT-UNCERTAINTY
+  - CR-0
+  - CR-1
+  - CR-2
+  - CR-4
+  - CR-5
+  - CR-6
+  - CR-7
+  - CR-8
+  - CR-9
+  - CR-10
+  - CR-11
+  - CR-12
+  - CR-13
+  - CR-14
+  - CR-15
+  - CR-16
+  - CR-17
+  - REV-PRECISION
+  - REV-AUDIT-PRECISION
+  rejected_findings:
+  - id: CR-3
+    reason: 'Already disclosed: CLI ceiling can overshoot within an active call; the
+      user approved a reported-spend limit, not a hard provider billing guarantee.'
+  chosen_interpretation: Prepare an evidence-first text-drafting pilot without claiming
+    live outcomes. Preserve legacy defaults; freeze reviewed external inputs, explicitly
+    approve live allowance, then require complete pilot/audit/adjudication and independent
+    engineering evidence before publication.
 completion_adversary_report:
   role: completion-adversary
-  agent_task: /root/rubric_completion
+  agent_task: /root/release_review_completion
   verdict: complete
-  summary: Fresh independent completion review passed with60 focused tests and no
-    findings. Confirmed per-run comparisons, matching headers, corrected tables and
-    text_line coverage. Existing stdout accounting fix was verified rather than modified.
-    New frozen-commit Codex/Claude execution remains required.
+  scope: source preparation only; release not ready
+  summary: Fresh completion review passed 103 offline tests before final narrow currency
+    corrections; current-source display and raw combined-charge regressions independently
+    passed. Complete for source preparation only; token authentication, live pilot,
+    human adjudication, final independent acceptance and CI remain required.
   findings:
-  - id: CA-01
-    severity: medium
-    finding: Learning originally compared fixed structural labels without studying
-      relevant source techniques.
-  probes:
-  - Novel workflow extraction with tools/test parity
-  - Final-holdout failure and partial verification labels
-  - Credential-bearing source/gap blocked before calls
-  - Private key bodies absent from inspection reports
-  - Strict citations and frozen candidate test oracle
-  - Combined overflow with unfinished stdout in both capture modes
-  - Exact shared output limit without double counting
-  - Per-run rubric drift with equal condition unions
-  - Aligned expectation order and duplicate insensitivity
-  - Existing report bytes survive rejected comparisons
-  - Authoring mode call disclosure across headers and tables
+  - id: COMPLETION-C1
+    severity: high
+    finding: Original-only study could bypass required usefulness audit.
 adversarial_findings: []
 finding_disposition:
-- finding_id: PRAC-001
+- finding_id: OUTCOME-AUDIT
   disposition: fixed
-  note: Removed unselected inventory; selected context and paths are bounded and credential-checked
-    before dispatch.
-- finding_id: PRAC-002
+  note: Publish gate requires actual same-source assertion completion, independent
+    audit and human adjudication, including original-only outcomes.
+- finding_id: OUTCOME-RUBRIC
   disposition: fixed
-  note: Global report sanitization covers excluded names, dictionary keys and provenance;
-    complete private-key blocks/body lines are scrubbed.
-- finding_id: PRAC-003
+  note: All four success predicates have explicit pass polarity; task prompts, frozen
+    rubric, quotes and assertion shortcomings are bound to imports.
+- finding_id: OUTCOME-BUDGET
   disposition: fixed
-  note: Release verifier recomputes actual JUnit coverage, checks frozen commands/logs,
-    validates archive metadata and independently inspects actual archive bytes.
-- finding_id: PRAC-004
+  note: 858 core attempts reserve 42 external attempts; original audit telemetry is
+    reconciled against the combined approved dollar/call ceiling.
+- finding_id: OUTCOME-APPROVAL
   disposition: fixed
-  note: High-confidence credentials in selected raw source files/names or gap block
-    extraction before any charged call; original reproduction now produces zero calls.
-- finding_id: CA-01
+  note: Run requires a manifest-bound estimate and retained actual approval record;
+    exclusive reservation prevents resetting one allowance.
+- finding_id: ARCH-CANDIDATE
   disposition: fixed
-  note: Live extraction studies bounded passages, produces gap-relevant technique
-    summaries with validated source-line citations, and supplies summaries only to
-    candidate generation.
-- finding_id: RUNTIME-001
+  note: Replay reconstructs edits from captured proposals, recomputes static gates
+    and binds every measured candidate to its selected bytes.
+- finding_id: PRAC-AUDIT
   disposition: fixed
-  note: Both reader threads charge raw bytes to one lock-protected counter before
-    buffering; removed queue-side double accounting. Both original overflow repros
-    now fail promptly on byte limit; exact-limit output succeeds.
-- finding_id: RUBRIC-001
+  note: Actual audit and human evidence required even without candidates; explicit
+    false flags until imported.
+- finding_id: SCOPE-1
   disposition: fixed
-  note: Compare every run against the eval reference rubric before aggregation; preserve
-    aligned sets and unrecorded-model warnings. Rejected CLI comparisons preserve
-    existing JSON/Markdown outputs. Existing runtime byte-counter finding was already
-    fixed and left unchanged.
+  note: Pilot documentation distinguishes original-location replay from fresh pinned-manifest
+    execution and discloses relocation limitation.
+- finding_id: COMPLETION-C1
+  disposition: fixed
+  note: Completion reviewer independently verified removal of original-only audit
+    shortcut and final empty-output audit behavior.
+- finding_id: CI-PORTABILITY
+  disposition: fixed
+  note: Explicit portable content/executable manifest identity normalizes host write
+    bits; full-mode within-run candidate/source checks are preserved. Both final reviewers
+    ran seven affected tests.
+- finding_id: AUDIT-UNCERTAINTY
+  disposition: fixed
+  note: Completed assessment preserves independent uncertain IDs; human resolution
+    remains separate and records dissent. Unresolved human verdicts still block publication.
+- finding_id: CR-0
+  disposition: fixed
+  note: Gate compares the full logical manifest with committed pilot inputs while
+    allowing rewritten storage paths.
+- finding_id: CR-1
+  disposition: fixed
+  note: Neutral version badge links to available release history; metadata test still
+    binds both displayed versions.
+- finding_id: CR-2
+  disposition: fixed
+  note: Decimal receipt accounting accepts exact exhaustion and rejects actual overage;
+    JSON summaries are display-only.
+- finding_id: CR-4
+  disposition: fixed
+  note: Deferred cost exception preserves process failure precedence and unknown-cost
+    dispatch blocking.
+- finding_id: CR-5
+  disposition: fixed
+  note: Both requested and expected model identities must be distinct.
+- finding_id: CR-6
+  disposition: fixed
+  note: Canonical UUID4 approvals are exclusively claimed in a shared per-user ledger
+    and bound to local reservations.
+- finding_id: CR-7
+  disposition: fixed
+  note: Bounded non-spending version check precedes approval claim.
+- finding_id: CR-8
+  disposition: fixed
+  note: Optimization uses captured original and frozen suite; same captured control
+    is digest-validated before evaluation.
+- finding_id: CR-9
+  disposition: fixed
+  note: Dedicated bounded audit-document readers match serialized export capacity;
+    source/capture limits are unchanged.
+- finding_id: CR-10
+  disposition: fixed
+  note: Expected ordered protocol stages must account for every receipt and capture
+    exactly once.
+- finding_id: CR-11
+  disposition: fixed
+  note: Report normalizes output before containment and selected-iteration checks.
+- finding_id: CR-12
+  disposition: fixed
+  note: Known actual spend is retained in an over-budget incomplete report; verification/publication
+    remain closed.
+- finding_id: CR-13
+  disposition: fixed
+  note: Frozen stage cardinality and stage coverage both must match exactly.
+- finding_id: CR-14
+  disposition: fixed
+  note: Explicit shape validation returns the ordinary validation failure.
+- finding_id: CR-15
+  disposition: fixed
+  note: Accepted evidence stays immutable; identical retries atomically reconstruct
+    missing durable reports.
+- finding_id: CR-16
+  disposition: fixed
+  note: Replacement regressions bind mutated content to matching original transcript,
+    hashes and receipts; separate mismatch case retained.
+- finding_id: CR-17
+  disposition: fixed
+  note: Positive matching case and independent completion/source/audit/corpus rejection
+    cases use otherwise valid evidence.
+- finding_id: REV-PRECISION
+  disposition: fixed
+  note: Display comparison uses the same JSON numeric boundary; all authoritative
+    spend checks use exact raw receipt sums.
+- finding_id: REV-AUDIT-PRECISION
+  disposition: fixed
+  note: Combined enforcement recomputes exact sums directly from every core receipt
+    plus actual audit telemetry.
 completion_gate_status: passed
 accepted_limitations:
-- Behavior measurement is tool-free text-only over reviewed selected context; arbitrary
-  target scripts and integrations are not executed.
-- Structural scores and offline technique hints are not proof of correct behavior.
-  Learning/adoption remains pending until evidence, provenance and final diff are
-  reviewed.
-- Credential detection is finite; redaction and call caps do not create an OS sandbox
-  or fixed-dollar budget.
-- Reviewer identities are locally auditable, not cryptographically authenticated.
-  Separate Codex/Claude full execution reports and the canonical archive are mandatory
-  before release.
-- No live provider performance claim is made by the source/offline review; runtime
-  credentials and provider readiness require explicit configuration.
+- Source review is not a completed live pilot or evidence of efficacy; actual approval,
+  credential, pilot, audits and release verification remain required.
+- Three selected supplied-fact drafting skills and repeated trials do not establish
+  population-level efficacy or integration correctness.
+- Case-sensitive lexical assertions and a two-case semantic sample leave disclosed
+  false-accept/false-reject and generalization limits.
+- Explicit model names and reported identities are retained; immutable provider weights
+  and reviewer identity are not cryptographically authenticated.
+- CLI-reported dollar ceilings may overshoot within active calls; unknown charges
+  prevent subsequent dispatch.
+- Replay binds original absolute receipt locations; fresh execution elsewhere uses
+  pinned inputs rather than edited historical receipts.
+- Global approval claims provide local operator accounting; they are not cryptographic
+  authorization or a provider-side billing limit.
+- Global approval claims provide local operator accounting; they are not cryptographic
+  authorization or a provider-side billing limit.
 unresolved_decisive_questions: []
-workflow: feature_release

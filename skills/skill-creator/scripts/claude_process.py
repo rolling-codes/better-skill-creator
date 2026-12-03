@@ -13,6 +13,7 @@ import signal
 import subprocess
 import tempfile
 import threading
+from typing import Callable
 
 from scripts.call_budget import CallBudget, result_usage
 import time
@@ -301,32 +302,94 @@ def run_process(cmd, prompt: str, *, cwd: Path, timeout: float,
     return result
 
 
-def call_claude_text(prompt: str, *, cwd: Path, timeout=60, model=None, budget=None, stage=None) -> str:
+def _observed_models(event: dict) -> list[str]:
+    """Extract bounded provider model identifiers, never arbitrary response metadata."""
+    usage = event.get('modelUsage')
+    if not isinstance(usage, dict) or not 1 <= len(usage) <= 16:
+        return []
+    models = []
+    for key, value in usage.items():
+        identifier = value.get('canonicalModel', key) if isinstance(value, dict) else key
+        if (not isinstance(identifier, str) or len(identifier) > 160
+                or not re.fullmatch(r'claude-[A-Za-z0-9][A-Za-z0-9._-]*', identifier)):
+            return []
+        models.append(identifier)
+    return sorted(set(models))
+
+
+def call_claude_text(prompt: str, *, cwd: Path, timeout=60, model=None, budget=None, stage=None,
+                     receipt_callback: Callable[[dict], None] | None = None,
+                     max_cost_usd: float | None = None, effort: str | None = None) -> str:
     """Return Claude text from a disposable profile, charging one budget attempt.
 
     The cwd argument is retained for callers; execution uses a temporary directory.
     Raise TimeoutError on deadline expiry or RuntimeError on transport or exit failure.
     """
-    budget = budget if budget is not None else CallBudget()
-    with model_environment() as (env, work):
-        cmd = claude_command("-p", "--output-format", "json" if stage else "text",
-                             *isolation_args(), *model_args(model))
-        attempt = budget.consume(stage)
-        result = run_process(cmd, prompt, cwd=work, timeout=timeout, env=env)
+    if effort is not None and effort not in {'low', 'medium', 'high', 'xhigh', 'max'}:
+        raise ValueError('Unsupported effort level')
+    budget = budget if budget is not None else CallBudget(max_cost_usd=max_cost_usd)
+    remaining = budget.remaining_cost_usd()
+    if max_cost_usd is not None:
+        if type(max_cost_usd) not in (int, float) or not 0 < max_cost_usd < float('inf'):
+            raise ValueError('max-cost-usd must be a positive finite number')
+        remaining = min(remaining, max_cost_usd) if remaining is not None else max_cost_usd
+    json_mode = bool(stage or receipt_callback or remaining is not None)
+    attempt = budget.consume(stage)
+    receipt: dict = {'attempt': attempt, 'stage': stage, 'requested_model': model,
+                     'observed_models': [], 'usage': {}, 'status': 'incomplete',
+                     'is_error': True, 'error': 'launch_failure'}
+    if effort is not None:
+        receipt['effort'] = effort
+    try:
+        with model_environment() as (env, work):
+            cost_args = ['--max-budget-usd', str(remaining)] if remaining is not None else []
+            effort_args = ['--effort', effort] if effort is not None else []
+            cmd = claude_command("-p", "--output-format", "json" if json_mode else "text",
+                                 *isolation_args(), *model_args(model), *effort_args, *cost_args)
+            result = run_process(cmd, prompt, cwd=work, timeout=timeout, env=env)
+    except (OSError, ValueError, RuntimeError):
+        if receipt_callback:
+            receipt_callback(receipt)
+        raise
     event = None
-    if stage:
+    cost_error: ValueError | None = None
+    if json_mode:
         try:
             event = json.loads(result.stdout)
         except ValueError:
             event = None  # Invalid or absent telemetry is handled below.
         if isinstance(event, dict):
-            budget.record_usage(attempt, result_usage(event))
+            receipt.update(observed_models=_observed_models(event), usage=result_usage(event))
+            if stage or budget.max_cost_usd is not None:
+                try:
+                    budget.record_usage(attempt, receipt['usage'])
+                except ValueError as exc:
+                    # The charge remains recorded. A process failure is the
+                    # actionable cause; unknown spend still blocks later calls.
+                    cost_error = exc
     if result.timed_out:
+        receipt['error'] = 'timeout'
+        if receipt_callback:
+            receipt_callback(receipt)
         raise TimeoutError("Claude request timed out")
     if result.transport_error or result.returncode != 0:
+        receipt['error'] = 'transport_or_exit_failure'
+        if receipt_callback:
+            receipt_callback(receipt)
         raise RuntimeError(result.transport_error or f"Claude exited {result.returncode}; isolated runs require ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN")
-    if stage:
+    if json_mode:
         if not isinstance(event, dict) or event.get("is_error") or not isinstance(event.get("result"), str):
+            receipt['error'] = 'invalid_result'
+            if receipt_callback:
+                receipt_callback(receipt)
             raise RuntimeError("Claude did not return a successful JSON result")
+        if cost_error is not None:
+            receipt['error'] = 'cost_unavailable_or_exhausted'
+            if receipt_callback:
+                receipt_callback(receipt)
+            raise cost_error
+        receipt.update(status='completed', is_error=False, error=None)
+        if receipt_callback:
+            receipt_callback(receipt)
         return event["result"]
     return result.stdout

@@ -43,3 +43,15 @@ broken transport, unavailable Claude or skipped mandatory trials leave the
 applicable verification incomplete. Curated offline tests do not establish
 general safety or authenticated provider readiness. Tagging/publication remain
 separate from preparing this candidate.
+
+For the v3.8.1 study release, the ordinary `gate` establishes engineering
+acceptance only. Publication additionally requires the replayable live pilot:
+
+```bash
+python .github/scripts/release_evidence.py publish-gate --codex runs/release/codex/report.json --claude runs/release/claude/report.json --study runs/v381-study
+```
+
+This verifies study evidence against the same frozen release commit. Missing or
+incomplete live evidence blocks publication even when every offline test passes.
+Semantic usefulness remains unverified without blinded review and human
+adjudication; completed negative assertion-study outcomes may still be published.

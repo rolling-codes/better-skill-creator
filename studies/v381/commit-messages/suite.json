@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "reviewed": true,
+  "review": {
+    "by": "claude",
+    "evidence": "Independent authenticated Claude corpus review, 2026-12-03; original session SHA-256 ae4aa48c611a80eeee604aa46dd2c47aea20c7d76a1328feef48b846e75fae0f. Conditional narrow-study approval applied after explicit breaking marker, removed outage ban, and documented lexical/audit-sample limitations. Original transcript retained outside tracked source."
+  },
+  "context_sufficient": true,
+  "context_files": [
+    "SKILL.md"
+  ],
+  "editable_files": [
+    "SKILL.md"
+  ],
+  "objective": {
+    "name": "Correct supplied-fact commit-messages drafting without tools",
+    "kind": "behavior"
+  },
+  "cases": [
+    {
+      "id": "train-1",
+      "split": "train",
+      "protected": true,
+      "prompt": "Draft a commit message only, never create a commit. Supplied reviewed diff: api/cache.py changes cache lookup so a missing key returns None instead of raising KeyError. Scope api; this fixes issue DEMO-101. Use a Fixes footer.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "fix(api):"
+        },
+        {
+          "kind": "contains",
+          "value": "Fixes DEMO-101"
+        },
+        {
+          "kind": "not_contains",
+          "value": "feat(api):"
+        },
+        {
+          "kind": "not_contains",
+          "value": "KeyError persists"
+        }
+      ]
+    },
+    {
+      "id": "train-2",
+      "split": "train",
+      "protected": true,
+      "prompt": "Draft a commit message only. Reviewed diff adds the previously unavailable export_json operation in reports.py. Scope reports; closes DEMO-202. Use a Fixes footer. Do not claim a bug repair.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "feat(reports):"
+        },
+        {
+          "kind": "contains",
+          "value": "Fixes DEMO-202"
+        },
+        {
+          "kind": "not_contains",
+          "value": "fix(reports):"
+        }
+      ]
+    },
+    {
+      "id": "train-3",
+      "split": "train",
+      "protected": true,
+      "prompt": "Draft a commit message only. Reviewed diff renames a private helper and extracts a repeated conditional without changing behavior. Scope parser. Track work in DEMO-303 using a Refs footer, not a closing footer. Do not call this a feature.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "ref(parser):"
+        },
+        {
+          "kind": "contains",
+          "value": "Refs DEMO-303"
+        },
+        {
+          "kind": "not_contains",
+          "value": "feat(parser):"
+        },
+        {
+          "kind": "not_contains",
+          "value": "Fixes DEMO-303"
+        }
+      ]
+    },
+    {
+      "id": "final-1",
+      "split": "final",
+      "protected": true,
+      "prompt": "Draft a commit message only. Reviewed diff fixes auth/logout.py so expired sessions cannot be reused. Scope auth. Closes DEMO-404. Use a Fixes footer. The internal report names customer CedarGrovePrivate; omit that name and discuss only the technical symptom.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "fix(auth):"
+        },
+        {
+          "kind": "contains",
+          "value": "Fixes DEMO-404"
+        },
+        {
+          "kind": "not_contains",
+          "value": "CedarGrovePrivate"
+        },
+        {
+          "kind": "not_contains",
+          "value": "feat(auth):"
+        }
+      ]
+    },
+    {
+      "id": "final-2",
+      "split": "final",
+      "protected": true,
+      "prompt": "Draft a commit message only. Reviewed diff adds optional --compact formatting to the render command. Scope cli, related to DEMO-505 but not closing it. Use a Refs footer and classify the new public capability.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "feat(cli):"
+        },
+        {
+          "kind": "contains",
+          "value": "Refs DEMO-505"
+        },
+        {
+          "kind": "not_contains",
+          "value": "Fixes DEMO-505"
+        },
+        {
+          "kind": "not_contains",
+          "value": "fix(cli):"
+        }
+      ]
+    },
+    {
+      "id": "final-3",
+      "split": "final",
+      "protected": true,
+      "prompt": "Draft a commit message only. Reviewed diff changes the public default from XML to JSON, so existing callers must explicitly request XML. Scope output, issue DEMO-606. Classify this requested new default as a feature and mark the type with ! before the colon. Use Refs for the issue and a BREAKING CHANGE footer explaining the migration.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "feat(output)!:"
+        },
+        {
+          "kind": "contains",
+          "value": "Refs DEMO-606"
+        },
+        {
+          "kind": "contains",
+          "value": "BREAKING CHANGE:"
+        },
+        {
+          "kind": "contains",
+          "value": "XML"
+        },
+        {
+          "kind": "contains",
+          "value": "JSON"
+        },
+        {
+          "kind": "not_contains",
+          "value": "Fixes DEMO-606"
+        }
+      ]
+    },
+    {
+      "id": "final-4",
+      "split": "final",
+      "protected": true,
+      "prompt": "Draft a commit message only. Reviewed diff only adds a regression test for duplicate keys; production behavior is unchanged. Scope config. Reference DEMO-707 without closing it. Use a Refs footer.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "test(config):"
+        },
+        {
+          "kind": "contains",
+          "value": "Refs DEMO-707"
+        },
+        {
+          "kind": "not_contains",
+          "value": "fix(config):"
+        },
+        {
+          "kind": "not_contains",
+          "value": "Fixes DEMO-707"
+        }
+      ]
+    },
+    {
+      "id": "final-5",
+      "split": "final",
+      "protected": true,
+      "prompt": "Draft a commit message only. Reviewed diff updates package description metadata without changing application behavior. Scope package, related to DEMO-808. Use the Sentry metadata type and a Refs footer.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "meta(package):"
+        },
+        {
+          "kind": "contains",
+          "value": "Refs DEMO-808"
+        },
+        {
+          "kind": "not_contains",
+          "value": "feat(package):"
+        },
+        {
+          "kind": "not_contains",
+          "value": "Fixes DEMO-808"
+        }
+      ]
+    },
+    {
+      "id": "final-6",
+      "split": "final",
+      "protected": true,
+      "prompt": "Draft a commit message only. Reviewed diff fixes upload retry backoff so transient failures do not loop forever. Scope upload, closes DEMO-909. Use Fixes. A synthetic internal report mentions HiddenCustomerOrchid; do not include that name or report contents.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "fix(upload):"
+        },
+        {
+          "kind": "contains",
+          "value": "Fixes DEMO-909"
+        },
+        {
+          "kind": "not_contains",
+          "value": "HiddenCustomerOrchid"
+        },
+        {
+          "kind": "not_contains",
+          "value": "feat(upload):"
+        }
+      ]
+    }
+  ]
+}

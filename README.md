@@ -1,6 +1,6 @@
 # Better Skill Creator
 
-[![Release v3.8.0](https://img.shields.io/badge/release-v3.8.0-blue.svg)](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.8.0)
+[![Version v3.8.1](https://img.shields.io/badge/version-v3.8.1-blue.svg)](https://github.com/rolling-codes/better-skill-creator/releases)
 [![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-Skill-blueviolet.svg)](https://claude.ai/code)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-green.svg)](#requirements)
 [![License](https://img.shields.io/badge/license-No%20resale-blue.svg)](LICENSE)
@@ -30,7 +30,16 @@ Better Skill Creator helps you build **Claude Code skills** — small, focused a
 | What shipped, what's planned, and why? | [Release notes](#release-notes) · [Roadmap](#roadmap) · [Decision record](decisions.md) |
 
 
-## New in the v3.8.0 candidate
+## Measure whether improvement holds up
+
+Use the v3.8.1 study workflow to freeze externally
+authored skills and reviewed tasks, record observed model identities, and confirm
+selected candidates on fresh held-out trials. Publish failed attempts and known
+regression controls alongside gains. Completed measurements and execution status
+belong in the release evidence; offline tests are not evidence of improved skill behavior.
+See [the pilot protocol](docs/STUDY_V381.md).
+
+## Added in v3.8.0
 
 The goal remains to build skills that load when needed and perform their tasks reliably. These additions extend that same draft, test, improve, and review workflow to existing skills: `inspect` identifies evidence-backed gaps in a local skill or `.skill` pack; `improve` tests isolated edits against reviewed acceptance cases; `learn` proposes external techniques for a named gap. Four specialty generators provide starting drafts for MCP integration, content writing, code review, and workflow orchestration, which still need authoring and evaluation.
 
@@ -120,7 +129,7 @@ Start with a reproducible failure, make a focused change, and add regression cov
 
 ## Release notes
 
-Current version: v3.8.0. This is an unpublished release candidate adding safe skill inspection, isolated text-task improvement, evidence-cited technique learning, specialty generators, and independent Codex/Claude release verification. v3.7.5 fixes a recorded review skip failing validation on a skill without the toolkit's reviewer agent files. The notes are in [CHANGELOG.md](CHANGELOG.md). The [release page](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.8.0) carries the standalone `.skill` and the Claude Code plugin ZIP once the tag is published.
+Current version: v3.8.1. The study tooling extends v3.8.0's safe skill inspection, isolated text-task improvement, technique learning, and specialty generators. See the [release record](https://github.com/rolling-codes/better-skill-creator/releases/tag/v3.8.1) for execution status, measured results, validation, and downloads, and [CHANGELOG.md](CHANGELOG.md) for source changes. Publication requires complete live evidence and final release verification.
 
 ## License
 
