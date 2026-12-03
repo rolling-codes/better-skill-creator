@@ -32,7 +32,9 @@ Better Skill Creator helps you build **Claude Code skills** — small, focused a
 
 ## New in the v3.8.0 candidate
 
-Inspect local skill directories or `.skill` packs, preview whole-skill changes in isolated candidates, and study external techniques against a named gap. Four specialty generators cover MCP integration, content writing, code review, and workflow orchestration. Reports distinguish observed structure, inferred intent, and untested behavior.
+The goal remains to build skills that load when needed and perform their tasks reliably. These additions extend that same draft, test, improve, and review workflow to existing skills: `inspect` identifies evidence-backed gaps in a local skill or `.skill` pack; `improve` tests isolated edits against reviewed acceptance cases; `learn` proposes external techniques for a named gap. Four specialty generators provide starting drafts for MCP integration, content writing, code review, and workflow orchestration, which still need authoring and evaluation.
+
+The improvement loop must earn a training gain without reducing any protected case's successful-trial count. It then compares the selected candidate with the original on held-out cases that generation never sees, rejecting regressions or zero-success results. Partial success stays explicitly partial. This checks the reviewed tool-free text tasks; trigger tests, broader behavior evaluation, independent review, and packaging checks remain necessary before adoption. The original skill is never automatically replaced.
 
 [Inspection and improvement](docs/INSPECTION_AND_IMPROVEMENT.md) ? [Dual-agent release verification](docs/RELEASE_VERIFICATION.md)
 

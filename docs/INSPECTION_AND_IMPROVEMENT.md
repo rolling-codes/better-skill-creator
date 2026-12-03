@@ -1,5 +1,13 @@
 # Inspect, improve, and learn
 
+Better Skill Creator's workflow is to define a skill's purpose, test when it
+loads and what it does, improve it using evidence, and review it before sharing.
+These commands extend that workflow to existing skills, including external ones.
+Inspection locates possible gaps; reviewed acceptance cases turn a gap into a
+measurable target; improvement tests a proposed fix; learning supplies techniques
+to try against that target. Inspection alone does not verify behavior, and an
+improved text-task score does not replace trigger evaluation or release review.
+
 Run from the repository root. Reports and candidates use new directories under
 `runs/`; choose a `--runs-dir` outside source/target skills. Originals remain intact.
 
@@ -34,8 +42,26 @@ review. Freeze the oracle before optimization. The [runtime reference](../skills
 documents the complete reviewed-suite format, training/final splits, selected
 context and editable paths. Assertions support exact text, contains and
 not-contains; every case needs positive evidence. Each condition receives three
-valid trials per case. Selection uses training outcomes, then the final holdout
-is evaluated once. A protected regression rejects the candidate.
+valid trials per case. The loop checks regressions as follows:
+
+1. Review and freeze the acceptance suite before generation. Every case is
+   protected; proposals cannot rewrite the tests to make themselves pass.
+2. Measure the original on training cases, then compare each candidate with the
+   current best (initially the original). A candidate needs more successful trials
+   overall and no decrease for any protected case. Static-error counts must not
+   increase relative to the original.
+3. After selection, evaluate the original and selected candidate on the final
+   holdout, once per condition with three trials per case. Generation never sees
+   these cases. Any per-case decrease or zero total successful candidate trials
+   rejects the candidate.
+4. Report full verification only when every final case passes all three trials.
+   A retained candidate with remaining failures is explicitly partial; process
+   failures or exhausted budgets remain incomplete. Review the saved diff and
+   evidence before adopting it.
+
+These checks detect regressions covered by the reviewed suite, rather than prove
+that every possible task still works. Continue the existing trigger, behavior,
+independent-review, and packaging workflow for the skill's intended use.
 
 This runner evaluates tool-free text outputs. It does not execute unfamiliar
 scripts or verify remote integrations; tool-dependent cases require a restricted
