@@ -23,6 +23,10 @@ verification are pending; this section does not claim measured behavioral gains.
 
 ### Reliability
 
+- Normalize frozen study input write permissions across Windows and Linux while
+  retaining byte/executable identity and strict mode-sensitive within-run checks.
+- Preserve independent audit uncertainty and allow recorded human resolution;
+  unresolved human verdicts still block publication.
 - Preserve ordinary hash-only improvement reports while allowing explicitly
   requested bounded study captures and one shared call/spending allowance.
 - Reject incomplete or mismatched provenance instead of treating an unverified

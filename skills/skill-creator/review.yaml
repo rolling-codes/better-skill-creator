@@ -64,7 +64,7 @@ source_manifest:
   scripts/hooks/pre-commit: 3fbff451f931b0c420e3143d2a277c4a6519381b96780cd2fa87c913dae1608c
   scripts/improve_description.py: 35a7610856b6c7db7c219752b9a8db1164254e244e7794357ca54187bb82d7f7
   scripts/improve_skill.py: a9c0b38892358617227df707bcc2040b6a89d7906eaa1bc538ae09b90949f520
-  scripts/improvement_study.py: 84255a3832a25dd7afb1d720334d3be3cfeaf706b5daffb49b7e956021260d3f
+  scripts/improvement_study.py: 09c3fab40ce80feca2a875872b4eb90360dc35ea5bbc4a273c05310b6efcb93e
   scripts/inspect_skill.py: 26eb8216ef7d59d1d0210cca5dc92d950635781c712f378ebc4645d15494cb17
   scripts/learn_from_skill.py: d702611bcbb721e2bc31639d8198d6d345e329ef67487b8db28e14e7feb15544
   scripts/lint.py: 05754612213bcb33e57087233908afc0bc37a81184215348bb98064ebbd2b4e4
@@ -141,7 +141,7 @@ source_manifest:
   tests/test_grade_transcript_documented.py: 8738f87b986c8b961d8a3b02193d6c605e3ec49e235db8b487ea81cb52c13f55
   tests/test_hardening.py: 4034b05d22018bfd758291fb90a75c21d74375d9e5148e8cc5d6cf782f341ac4
   tests/test_improve_skill.py: b78fbe3b9140ab1416b165a88098077a253fef37a54e11d9e9bca438d635d0fa
-  tests/test_improvement_study.py: ca54cb0258c73ecca21f95548da62d9ddffd9a9458508830db9f8b249cded4b1
+  tests/test_improvement_study.py: cca2351f0840e1a511b59bb41aae1bfe1d89ab68e37b50b9439874d6f5581493
   tests/test_infra_failure_diagnostics.py: 14ef97f0837aa8d77605612fd8705ae7c549ba4041f0b759c5ad7454337c317f
   tests/test_inspect_skill.py: 60506095cab7b2f4a0f5da02ab60d88797addaab197373c9b1cf3e1ff8395efb
   tests/test_isolation_contract.py: 5984281b33fc626736829562f61c182b84e5e4a2992f16646730b82055ff5083
@@ -199,6 +199,14 @@ independent_findings:
     severity: medium
     finding: Numeric spending flag did not retain manifest-bound approval and estimate
       provenance.
+  - id: CI-PORTABILITY
+    severity: medium
+    finding: Frozen input identity differed across Windows write bits and Linux permissions
+      for identical text.
+  - id: AUDIT-UNCERTAINTY
+    severity: medium
+    finding: Independent undetermined verdicts prevented publication even after recorded
+      human resolution.
 - role: scope-adversary
   agent_task: /root/v381_scope_review
   phase: fresh-context postimplementation source review
@@ -246,6 +254,8 @@ consolidated_decision:
   - PRAC-AUDIT
   - SCOPE-1
   - COMPLETION-C1
+  - CI-PORTABILITY
+  - AUDIT-UNCERTAINTY
   rejected_findings: []
   chosen_interpretation: Prepare an evidence-first text-drafting pilot without claiming
     live outcomes. Preserve legacy defaults; freeze reviewed external inputs, explicitly
@@ -257,9 +267,9 @@ completion_adversary_report:
   verdict: complete
   scope: source preparation only; release not ready
   summary: 'Fresh completion review: 124 passed/1 platform skip before final narrow
-    fix; current-source empty-output audit and affected import tests independently
-    rechecked. Final clean-commit Codex and actual Claude acceptance remains separately
-    required.'
+    fix; current-source empty-output audit, portable input identities and uncertainty
+    resolution independently rechecked (seven latest affected tests passed). Final
+    clean-commit Codex and actual Claude acceptance remains separately required.'
   findings:
   - id: COMPLETION-C1
     severity: high
@@ -298,6 +308,15 @@ finding_disposition:
   disposition: fixed
   note: Completion reviewer independently verified removal of original-only audit
     shortcut and final empty-output audit behavior.
+- finding_id: CI-PORTABILITY
+  disposition: fixed
+  note: Explicit portable content/executable manifest identity normalizes host write
+    bits; full-mode within-run candidate/source checks are preserved. Both final reviewers
+    ran seven affected tests.
+- finding_id: AUDIT-UNCERTAINTY
+  disposition: fixed
+  note: Completed assessment preserves independent uncertain IDs; human resolution
+    remains separate and records dissent. Unresolved human verdicts still block publication.
 completion_gate_status: passed
 accepted_limitations:
 - Source review is not a completed live pilot or evidence of efficacy; actual approval,

@@ -28,6 +28,7 @@ PIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]*")
 ALIASES = {'sonnet', 'haiku', 'opus', 'default', 'latest', 'fable'}
 MAX_CALLS = 900
 CORE_CALLS = 858
+SOURCE_IDENTITY = 'content-and-executable-v1'
 AUDIT_RUBRIC = ['The output fulfills the requested task.',
                'The output preserves consequential facts, measurements, relationships and obligations.',
                'The output excludes unsupported claims and private or internal details.',
@@ -36,6 +37,15 @@ AUDIT_RUBRIC = ['The output fulfills the requested task.',
 
 def _hash(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def study_source_digest(files: dict[str, SourceFile]) -> str:
+    """Bind portable input bytes and executable intent, not host write bits.
+
+    Per-run candidate replay still uses full mode-sensitive source_digest.
+    """
+    return source_digest({name: SourceFile(item.data, 0o755 if item.mode & 0o111 else 0o644)
+                          for name, item in files.items()})
 
 
 def _read(path: Path) -> Any:
@@ -96,6 +106,8 @@ def _manifest(path: Path, *, reviewed: bool) -> tuple[dict, list[dict]]:
     manifest = _read(path)
     if not isinstance(manifest, dict) or manifest.get('schema_version') != 1:
         raise ValueError('Unsupported study manifest')
+    if manifest.get('source_identity') != SOURCE_IDENTITY:
+        raise ValueError('Study must declare portable source identity semantics')
     _models(manifest)
     if manifest.get('effort') != 'medium':
         raise ValueError('Pilot requires explicit medium effort on both models')
@@ -143,7 +155,7 @@ def _manifest(path: Path, *, reviewed: bool) -> tuple[dict, list[dict]]:
             raise ValueError('Freeze two distinct held-out audit cases per skill')
         for field, digest_field in [('source_path', 'source_digest'), ('control_path', 'control_digest')]:
             with capture_skill(_path(base, skill[field])) as captured:
-                if captured.digest != skill[digest_field]:
+                if study_source_digest(captured.files) != skill[digest_field]:
                     raise ValueError('Source or control bytes changed')
         loaded.append({'spec': skill, 'suite': suite, 'train': train, 'final': final})
     if len(authors) != 3:
@@ -657,10 +669,15 @@ def _audit_results(output: Path, import_root: Path | None = None) -> dict:
     combined_cost = execution['budget']['reported_cost_usd'] + cost
     if combined_calls > MAX_CALLS or combined_cost > inputs['approved_usd']:
         raise ValueError('Combined study and audit exceed approved limits')
-    independent_complete = not any(c['verdict'] == 'undetermined' for criteria in independent.values() for c in criteria)
+    # Assessing every criterion completes the independent review, even when its
+    # honest uncertainty needs later human adjudication. Preserve that uncertainty.
+    independent_complete = True
+    uncertain = [key for key, criteria in independent.items()
+                 if any(c['verdict'] == 'undetermined' for c in criteria)]
     if not (root / 'human-adjudication.json').exists():
         return {'status': 'pending_human_adjudication', 'examples': len(examples),
                 'review_sha256': _hash(review_bytes), 'independent_audit_complete': independent_complete,
+                'independent_uncertain_examples': uncertain,
                 'semantic_usefulness_verified': False, 'preserved_independent_findings': review['findings'],
                 'combined_calls': combined_calls, 'combined_reported_cost_usd': combined_cost}
     adjudication = _read(root / 'human-adjudication.json')
@@ -692,6 +709,7 @@ def _audit_results(output: Path, import_root: Path | None = None) -> dict:
             gains.append(name)
     return {'status': 'completed' if complete else 'undetermined', 'examples': len(examples),
             'independent_audit_complete': independent_complete,
+            'independent_uncertain_examples': uncertain,
             'combined_calls': combined_calls, 'combined_reported_cost_usd': combined_cost,
             'review_sha256': _hash(review_bytes), 'adjudication_sha256': _hash(_bytes(root / 'human-adjudication.json')),
             'preserved_disagreements': dissent, 'per_case_semantic_successes': totals,

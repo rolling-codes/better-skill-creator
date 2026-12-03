@@ -12,6 +12,7 @@ CORPUS = ROOT / 'studies/v381'
 sys.path.insert(0, str(ROOT / 'skills/skill-creator'))
 from scripts.skill_input import capture_skill
 from scripts.improve_skill import _assertions
+from scripts.improvement_study import study_source_digest, SOURCE_IDENTITY
 
 
 def manifest() -> dict:
@@ -28,6 +29,7 @@ def safe_path(relative: str) -> Path:
 def test_pilot_has_three_distinct_sources_and_two_explicit_models() -> None:
     data = manifest()
     assert data['schema_version'] == 1
+    assert data['source_identity'] == SOURCE_IDENTITY
     assert data['study_id'] == 'v381-pilot'
     assert data['max_calls'] == 900
     assert data['effort'] == 'medium'
@@ -53,8 +55,8 @@ def test_pinned_source_license_and_control_identity(index: int) -> None:
     source = safe_path(row['source_path'])
     control = safe_path(row['control_path'])
     with capture_skill(source) as original, capture_skill(control) as broken:
-        assert original.digest == row['source_digest']
-        assert broken.digest == row['control_digest']
+        assert study_source_digest(original.files) == row['source_digest']
+        assert study_source_digest(broken.files) == row['control_digest']
         assert broken.digest != original.digest
         assert original.files.keys() == broken.files.keys()
         for name, item in original.files.items():

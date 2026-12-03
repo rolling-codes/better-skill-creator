@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parents[1] / 'skills/skill-creator'))
 from scripts.skill_input import capture_skill
+from scripts.improvement_study import study_source_digest, SOURCE_IDENTITY
 from fetch_sources import SOURCES
 
 
@@ -74,7 +75,7 @@ STATUS_CASES = [(prompt + ' Preserve this exact metric phrase: ' + phrase + '.',
 if __name__ == '__main__':
     if any((ROOT / source[0] / 'control').exists() for source in SOURCES):
         raise SystemExit('Refusing to rewrite an existing corpus; create a new study version')
-    manifest = {'schema_version': 1, 'study_id': 'v381-pilot',
+    manifest = {'schema_version': 1, 'study_id': 'v381-pilot', 'source_identity': SOURCE_IDENTITY,
                 'models': [{'requested': 'claude-sonnet-5-5', 'expected': 'claude-sonnet-5-5'},
                            {'requested': 'claude-haiku-5-5', 'expected': 'claude-haiku-5-5'}],
                 'max_calls': 900, 'effort': 'medium', 'reviewed': False, 'skills': []}
@@ -101,10 +102,10 @@ if __name__ == '__main__':
                    'source_commit': commit, 'license': 'MIT' if repo.startswith('github/') else 'Apache-2.0',
                    'license_path': f'{name}/LICENSE',
                    'license_sha256': hashlib.sha256((folder / 'LICENSE').read_bytes()).hexdigest(),
-                   'source_path': f'{name}/original', 'source_digest': source.digest,
+                   'source_path': f'{name}/original', 'source_digest': study_source_digest(source.files),
                    'suite_path': f'{name}/suite.json',
                    'suite_sha256': hashlib.sha256((folder / 'suite.json').read_bytes()).hexdigest(),
-                   'control_path': f'{name}/control', 'control_digest': broken.digest,
+                   'control_path': f'{name}/control', 'control_digest': study_source_digest(broken.files),
                    'audit_cases': ['final-1', 'final-2']}
         manifest['skills'].append(row)
     write_json(ROOT / 'manifest.json', manifest)

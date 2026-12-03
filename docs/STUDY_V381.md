@@ -10,6 +10,11 @@ and six held-out tasks each. Original bytes remain intact. The scope is supplied
 fact drafting: release notes, commit messages, and 3P status updates. Tool actions
 described by the upstream skills are outside the measured scope.
 
+Frozen inputs use `content-and-executable-v1` identity: literal filenames and
+bytes plus executable intent, with ordinary text modes normalized to 0644. This
+avoids treating Windows write bits as different source content from Linux. Actual
+within-run source and candidate verification still binds full captured modes.
+
 ## Execution and evidence
 
 Run the study module from `skills/skill-creator/`:
@@ -122,6 +127,9 @@ Human adjudication is a separate JSON record with `schema_version: 1`, `kind:
 example in the same criterion format. Changed verdicts require a rationale.
 Imports preserve the initial assessment; they cannot overwrite it after labels
 are revealed. Unresolved judgments keep semantic verification incomplete.
+An independent reviewer may finish an assessment with `undetermined` verdicts;
+those uncertainties remain visible and can be resolved through the separate human
+record. Human uncertainty still blocks adjudication completion and publication.
 
 Receipts bind original absolute prepared/candidate locations as well as hashes.
 Retained-evidence replay currently requires those original locations and the same

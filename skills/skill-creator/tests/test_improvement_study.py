@@ -38,9 +38,9 @@ def manifest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         dump(base / name / 'suite.json', suite)
         (base / name / 'LICENSE').write_text('MIT license fixture', encoding='utf-8')
         with study.capture_skill(base / name / 'original') as captured:
-            source_digest = captured.digest
+            source_digest = study.study_source_digest(captured.files)
         with study.capture_skill(base / name / 'control') as captured:
-            control_digest = captured.digest
+            control_digest = study.study_source_digest(captured.files)
         skills.append({'id': name, 'author': f'org-{index}', 'source_url': f'https://example.org/{name}',
                        'source_commit': str(index) * 40, 'license': 'MIT', 'license_path': f'{name}/LICENSE',
                        'license_sha256': study._hash((base / name / 'LICENSE').read_bytes()),
@@ -49,7 +49,8 @@ def manifest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
                        'suite_path': f'{name}/suite.json', 'suite_sha256': study._hash((base / name / 'suite.json').read_bytes()),
                        'audit_cases': ['final-0', 'final-1']})
     path = base / 'manifest.json'
-    dump(path, {'schema_version': 1, 'study_id': 'fixture', 'max_calls': 900, 'skills': skills,
+    dump(path, {'schema_version': 1, 'study_id': 'fixture', 'source_identity': study.SOURCE_IDENTITY,
+                'max_calls': 900, 'skills': skills,
                 'effort': 'medium', 'reviewed': True, 'review': {'by': 'human', 'evidence': 'fixture review'},
                 'models': [{'requested': 'claude-model-20261201-a', 'expected': 'claude-model-20261201-a'},
                            {'requested': 'claude-model-20261201-b', 'expected': 'claude-model-20261201-b'}]})
@@ -338,6 +339,42 @@ def test_empty_task_output_can_be_audited_as_failure_but_never_positive_evidence
     findings[0]['criteria'][0]['verdict'] = 'pass'
     with pytest.raises(ValueError, match='quote the actual measured response'):
         study._audit_verdicts(findings, examples)
+
+
+def test_study_input_identity_ignores_host_write_bits_but_binds_bytes_and_execution() -> None:
+    from scripts.file_policy import SourceFile
+
+    windows = {'SKILL.md': SourceFile(b'original', 0o666)}
+    linux = {'SKILL.md': SourceFile(b'original', 0o644)}
+    assert study.study_source_digest(windows) == study.study_source_digest(linux)
+    assert study.source_digest(windows) != study.source_digest(linux)
+    assert study.study_source_digest(linux) != study.study_source_digest({'SKILL.md': SourceFile(b'changed', 0o644)})
+    assert study.study_source_digest(linux) != study.study_source_digest({'SKILL.md': SourceFile(b'original', 0o755)})
+
+
+def test_human_can_resolve_preserved_independent_uncertainty(manifest: Path, tmp_path: Path, fake_runtime: None) -> None:
+    output = execute(manifest, tmp_path)
+    review, human, transcript = audit_files(output, tmp_path)
+    assessment = study._read(review)
+    key = assessment['findings'][0]['id']
+    assessment['findings'][0]['criteria'][0]['verdict'] = 'undetermined'
+    telemetry = study._read(transcript)
+    telemetry['result'] = json.dumps({name: value for name, value in assessment.items() if name != 'transcript_sha256'})
+    dump(transcript, telemetry)
+    assessment['transcript_sha256'] = study._hash(transcript.read_bytes())
+    dump(review, assessment)
+    receipt_path = tmp_path / 'audit-receipts.json'
+    ledger = study._read(receipt_path)
+    ledger['calls'][0]['transcript_sha256'] = assessment['transcript_sha256']
+    dump(receipt_path, ledger)
+    adjudication = study._read(human)
+    adjudication['review_sha256'] = study._hash(review.read_bytes())
+    adjudication['findings'][0]['rationale'] = 'The human resolved the preserved uncertainty from the supplied task facts.'
+    dump(human, adjudication)
+    result = study.import_audit(output, review, human, transcript, receipt_path)
+    assert result['independent_audit_complete'] and result['human_adjudication_complete']
+    assert key in result['audit']['independent_uncertain_examples']
+    assert key in result['audit']['preserved_disagreements']
 
 
 def test_audit_keeps_original_review_and_separate_human_adjudication(manifest: Path, tmp_path: Path, fake_runtime: None) -> None:
