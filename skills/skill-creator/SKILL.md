@@ -450,6 +450,7 @@ The core loop is the same everywhere, but Claude.ai has no subagents and Cowork 
 
 **Scripts** (run during the workflow or standalone):
 - `scripts/skill_input.py` captures inert inputs; `scripts/inspect_skill.py`, `scripts/improve_skill.py`, and `scripts/learn_from_skill.py` power the root CLI's inspection, candidate improvement and technique study modes.
+- `scripts/improvement_study.py` prepares, runs, reports and verifies frozen multi-skill studies; read `references/inspection-and-improvement.md` before opting into model receipts or response capture.
 - `scripts/review.py` records independent findings and dispositions against current source bytes.
 - `scripts/quick_validate.py` (structural gate), `scripts/validate.py` (unified structural + lint + static-analysis gate; `--commit` is the pre-commit subset), and `scripts/validate_all.sh` (shell runner for all checks) — validate a skill before shipping.
 - `scripts/run_eval.py` runs trigger/behavior evals, `scripts/generate_report.py` renders the report, and `scripts/skill_test.py` grades behavior transcripts.

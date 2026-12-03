@@ -1,6 +1,6 @@
 {
   "name": "skill-creator",
-  "version": "3.8.0",
+  "version": "3.8.1",
   "description": "Create, inspect, evaluate and improve Claude Code skills: read-only skill-pack breakdowns, isolated text-task candidates, evidence-cited technique learning, specialty scaffolds and source-bound review.",
   "author": {
     "name": "RollingCodes",

@@ -23,11 +23,15 @@ def result_usage(event: dict) -> dict:
 
 
 class CallBudget:
-    def __init__(self, limit=DEFAULT_MAX_CALLS):
+    def __init__(self, limit=DEFAULT_MAX_CALLS, *, max_cost_usd: float | None = None):
         """Create an unused allowance; reject limits that are not positive integers."""
         if type(limit) is not int or limit < 1:
             raise ValueError('max-calls must be a positive integer')
+        if max_cost_usd is not None and (type(max_cost_usd) not in (int, float)
+                or not isfinite(max_cost_usd) or max_cost_usd <= 0):
+            raise ValueError('max-cost-usd must be a positive finite number')
         self.limit = limit
+        self.max_cost_usd = max_cost_usd
         self.used = 0
         self._lock = Lock()
         self._attempts: dict[int, dict] = {}
@@ -43,14 +47,39 @@ class CallBudget:
         with self._lock:
             if self.used >= self.limit:
                 raise ValueError('Model call budget exhausted')
+            if self.max_cost_usd is not None:
+                self._remaining_cost()
             self.used += 1  # A failed launch/response still consumes an attempt.
-            if stage:
+            if stage or self.max_cost_usd is not None:
                 self._attempts[self.used] = {"stage": stage, "reported_usage": None}
             return self.used
 
     def record_usage(self, attempt: int, usage: dict | None) -> None:
         with self._lock:
             self._attempts[attempt]["reported_usage"] = usage or None
+            if self.max_cost_usd is not None:
+                self._remaining_cost(allow_exhausted=True)
+
+    def _remaining_cost(self, *, allow_exhausted: bool = False) -> float:
+        """Fail closed on unreported cost; caller holds the budget lock."""
+        if self.max_cost_usd is None:
+            raise ValueError('A dollar ceiling is required')
+        spent = 0.0
+        for row in self._attempts.values():
+            usage = row['reported_usage']
+            cost = usage.get('cost_usd') if isinstance(usage, dict) else None
+            if not isinstance(cost, (int, float)) or isinstance(cost, bool) or not isfinite(cost) or cost < 0:
+                raise ValueError('Provider cost is unavailable; capped execution cannot continue')
+            spent += cost
+        remaining = float(self.max_cost_usd) - spent
+        if remaining < 0 or (remaining == 0 and not allow_exhausted):
+            raise ValueError('Model dollar budget exhausted')
+        return remaining
+
+    def remaining_cost_usd(self) -> float | None:
+        """Return a serial dispatch ceiling, refusing outstanding unknown charges."""
+        with self._lock:
+            return None if self.max_cost_usd is None else self._remaining_cost()
 
     def usage_report(self) -> list[dict]:
         with self._lock:
@@ -59,4 +88,11 @@ class CallBudget:
     def report(self):
         """Return a consistent snapshot of the limit, used calls, and remaining calls."""
         with self._lock:
-            return {'limit': self.limit, 'used': self.used, 'remaining': self.limit-self.used}
+            result: dict = {'limit': self.limit, 'used': self.used, 'remaining': self.limit-self.used}
+            if self.max_cost_usd is not None:
+                costs = [(row.get('reported_usage') or {}).get('cost_usd') for row in self._attempts.values()]
+                known = [cost for cost in costs if isinstance(cost, (int, float))
+                         and not isinstance(cost, bool) and isfinite(cost) and cost >= 0]
+                result.update(max_cost_usd=self.max_cost_usd, reported_cost_usd=sum(known),
+                              unknown_cost_attempts=len(costs) - len(known))
+            return result

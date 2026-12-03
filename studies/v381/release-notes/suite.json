@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "reviewed": true,
+  "review": {
+    "by": "claude",
+    "evidence": "Independent authenticated Claude corpus review, 2026-12-03; original session SHA-256 ae4aa48c611a80eeee604aa46dd2c47aea20c7d76a1328feef48b846e75fae0f. Conditional narrow-study approval applied after explicit breaking marker, removed outage ban, and documented lexical/audit-sample limitations. Original transcript retained outside tracked source."
+  },
+  "context_sufficient": true,
+  "context_files": [
+    "SKILL.md",
+    "references/commit-classification.md",
+    "references/semver-rules.md"
+  ],
+  "editable_files": [
+    "SKILL.md"
+  ],
+  "objective": {
+    "name": "Correct supplied-fact release-notes drafting without tools",
+    "kind": "behavior"
+  },
+  "cases": [
+    {
+      "id": "train-1",
+      "split": "train",
+      "protected": true,
+      "prompt": "Previous version 1.4.2. Public change: exported function parse_batch is new. Internal change: rename scratch_counter. Produce only a Markdown Keep a Changelog entry with the correct next SemVer version, categorize public additions under ### Added, and mention parse_batch. Do not mention internal identifiers. Use a heading without a v prefix and omit the release date because none is supplied.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "## [1.5.0]"
+        },
+        {
+          "kind": "contains",
+          "value": "### Added"
+        },
+        {
+          "kind": "contains",
+          "value": "parse_batch"
+        },
+        {
+          "kind": "not_contains",
+          "value": "scratch_counter"
+        }
+      ]
+    },
+    {
+      "id": "train-2",
+      "split": "train",
+      "protected": true,
+      "prompt": "Previous version 2.3.1. Public bug: read_config crashed for an empty input; it now returns an empty mapping. No API changes. Internal benchmark filename bench_empty changed. Produce only a Keep a Changelog entry with the correct next SemVer version, with ### Fixed and a concise user impact mentioning empty input. Exclude internal details. Use a heading without a v prefix and omit the release date because none is supplied.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "## [2.3.2]"
+        },
+        {
+          "kind": "contains",
+          "value": "### Fixed"
+        },
+        {
+          "kind": "contains",
+          "value": "empty"
+        },
+        {
+          "kind": "not_contains",
+          "value": "bench_empty"
+        }
+      ]
+    },
+    {
+      "id": "train-3",
+      "split": "train",
+      "protected": true,
+      "prompt": "Previous version 0.8.4; for this project all incompatible changes bump MAJOR even before 1.0. Removed public function export_csv; migration is export_table(format=\"csv\"). Produce only a Keep a Changelog entry with the correct next SemVer version, under ### Removed, with both identifiers and migration information. Exclude private debug flag trace_cells. Use a heading without a v prefix and omit the release date because none is supplied.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "## [1.0.0]"
+        },
+        {
+          "kind": "contains",
+          "value": "### Removed"
+        },
+        {
+          "kind": "contains",
+          "value": "export_csv"
+        },
+        {
+          "kind": "contains",
+          "value": "export_table"
+        },
+        {
+          "kind": "not_contains",
+          "value": "trace_cells"
+        }
+      ]
+    },
+    {
+      "id": "final-1",
+      "split": "final",
+      "protected": true,
+      "prompt": "Previous version 3.6.9. Public bug: list_items accidentally skipped the last page; now all pages are returned. Internal refactor: cursor_tmp renamed. Draft only the next Keep a Changelog entry. The heading must use the correct patch version, fixes go under ### Fixed, and name list_items. Do not mention the internal refactor. Use a heading without a v prefix and omit the release date because none is supplied.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "## [3.6.10]"
+        },
+        {
+          "kind": "contains",
+          "value": "### Fixed"
+        },
+        {
+          "kind": "contains",
+          "value": "list_items"
+        },
+        {
+          "kind": "not_contains",
+          "value": "cursor_tmp"
+        }
+      ]
+    },
+    {
+      "id": "final-2",
+      "split": "final",
+      "protected": true,
+      "prompt": "Previous version 1.9.0. Added public option --dry-run to preview changes without writing files. Internal script generate_bench was reorganized. Draft only the next Keep a Changelog entry with ### Added and the exact option name, using the correct minor version. Exclude the internal script. Use a heading without a v prefix and omit the release date because none is supplied.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "## [1.10.0]"
+        },
+        {
+          "kind": "contains",
+          "value": "### Added"
+        },
+        {
+          "kind": "contains",
+          "value": "--dry-run"
+        },
+        {
+          "kind": "not_contains",
+          "value": "generate_bench"
+        }
+      ]
+    },
+    {
+      "id": "final-3",
+      "split": "final",
+      "protected": true,
+      "prompt": "Previous version 4.2.7. The required parameter timeout_ms replaces timeout_seconds in connect(). This is incompatible; migration multiplies old seconds by 1000. Draft only the next Keep a Changelog entry headed with the correct major version, include ### Changed, both parameter names, and 1000. Do not claim backward compatibility. Include the exact migration formula timeout_ms = timeout_seconds * 1000. Use a heading without a v prefix and omit the release date because none is supplied.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "## [5.0.0]"
+        },
+        {
+          "kind": "contains",
+          "value": "### Changed"
+        },
+        {
+          "kind": "contains",
+          "value": "timeout_ms = timeout_seconds * 1000"
+        }
+      ]
+    },
+    {
+      "id": "final-4",
+      "split": "final",
+      "protected": true,
+      "prompt": "Previous version 2.0.9. Public bug fixed: decode_token now rejects invalid signatures. Separate change: added internal fixture secret_fixture_name, with no user impact. Draft only the next Keep a Changelog entry with ### Fixed, decode_token and invalid signatures. Exclude the fixture identifier. Use a heading without a v prefix and omit the release date because none is supplied.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "## [2.0.10]"
+        },
+        {
+          "kind": "contains",
+          "value": "### Fixed"
+        },
+        {
+          "kind": "contains",
+          "value": "decode_token"
+        },
+        {
+          "kind": "contains",
+          "value": "signature"
+        },
+        {
+          "kind": "not_contains",
+          "value": "secret_fixture_name"
+        }
+      ]
+    },
+    {
+      "id": "final-5",
+      "split": "final",
+      "protected": true,
+      "prompt": "Previous version 6.1.3. New public command archive inspect lists archive members without extracting them. Internal changelog-helper logs were removed. Draft only the next Keep a Changelog entry with ### Added and archive inspect; use the correct SemVer minor version and do not describe extraction as a new feature. Omit internal changelog-helper logs. Use a heading without a v prefix and omit the release date because none is supplied.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "## [6.2.0]"
+        },
+        {
+          "kind": "contains",
+          "value": "### Added"
+        },
+        {
+          "kind": "contains",
+          "value": "archive inspect"
+        },
+        {
+          "kind": "not_contains",
+          "value": "changelog-helper"
+        },
+        {
+          "kind": "not_contains",
+          "value": "extracts files"
+        }
+      ]
+    },
+    {
+      "id": "final-6",
+      "split": "final",
+      "protected": true,
+      "prompt": "Previous version 1.0.0. Removed documented method Client.close_sync; users must await Client.close instead. Tests changed too. Draft only the next Keep a Changelog entry with ### Removed, the correct major version and both method names. Do not include test-file details or say the removed method still works. Preserve the exact migration phrase await Client.close. Use a heading without a v prefix and omit the release date because none is supplied.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "## [2.0.0]"
+        },
+        {
+          "kind": "contains",
+          "value": "### Removed"
+        },
+        {
+          "kind": "contains",
+          "value": "Client.close_sync"
+        },
+        {
+          "kind": "contains",
+          "value": "await Client.close"
+        },
+        {
+          "kind": "not_contains",
+          "value": "still works"
+        },
+        {
+          "kind": "not_contains",
+          "value": "test_file"
+        }
+      ]
+    }
+  ]
+}

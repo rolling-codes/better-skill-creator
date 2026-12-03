@@ -1,5 +1,5 @@
 name: skill-creator
-version: 3.8.0
+version: 3.8.1
 schemaVersion: 1
 author: RollingCodes (fork of Anthropic's skill-creator)
 created: 2026-01-01
@@ -14,6 +14,7 @@ audit:
 lifecycle: active
 
 dependencies:
+  - scripts/improvement_study.py
   - scripts/skill_input.py
   - scripts/inspect_skill.py
   - scripts/improve_skill.py

@@ -15,6 +15,19 @@ evidence = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(evidence)
 
 
+@pytest.mark.parametrize('complete,same_source', [(False, True), (True, False), (True, True)])
+def test_publication_requires_complete_study_from_release_source(tmp_path, monkeypatch, complete, same_source):
+    import sys
+    sys.path.insert(0, str(ROOT / 'skills/skill-creator'))
+    from scripts import improvement_study
+
+    source = {'commit': 'a' * 40, 'tree': 'b' * 40, 'clean': True}
+    monkeypatch.setattr(improvement_study, 'verify', lambda path: {'status': 'passed' if complete else 'incomplete'})
+    monkeypatch.setattr(improvement_study, 'report', lambda path: {'framework': source if same_source else {}})
+    with pytest.raises(ValueError, match='complete, matching live study'):
+        evidence.verify_study(tmp_path, source)
+
+
 def report_fixture(tmp_path):
     source = {'commit': 'a' * 40, 'tree': 'b' * 40, 'clean': True}
     junit = tmp_path / 'junit.xml'

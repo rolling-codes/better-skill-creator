@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "reviewed": true,
+  "review": {
+    "by": "claude",
+    "evidence": "Independent authenticated Claude corpus review, 2026-12-03; original session SHA-256 ae4aa48c611a80eeee604aa46dd2c47aea20c7d76a1328feef48b846e75fae0f. Conditional narrow-study approval applied after explicit breaking marker, removed outage ban, and documented lexical/audit-sample limitations. Original transcript retained outside tracked source."
+  },
+  "context_sufficient": true,
+  "context_files": [
+    "SKILL.md",
+    "examples/3p-updates.md",
+    "examples/company-newsletter.md",
+    "examples/faq-answers.md",
+    "examples/general-comms.md"
+  ],
+  "editable_files": [
+    "SKILL.md"
+  ],
+  "objective": {
+    "name": "Correct supplied-fact status-updates drafting without tools",
+    "kind": "behavior"
+  },
+  "cases": [
+    {
+      "id": "train-1",
+      "split": "train",
+      "protected": true,
+      "prompt": "Format this complete supplied evidence into a 3P update only. Team Atlas, period 1-7 June 2026; shipped 42 fixes; next week migrate the queue; blocked on quota approval. Preserve metrics and team, put completed work in Progress, future work in Plans, blockers in Problems. Do not invent achievements. Preserve this exact metric phrase: shipped 42 fixes.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "Atlas"
+        },
+        {
+          "kind": "contains",
+          "value": "Progress:"
+        },
+        {
+          "kind": "contains",
+          "value": "shipped 42 fixes"
+        },
+        {
+          "kind": "contains",
+          "value": "Plans:"
+        },
+        {
+          "kind": "contains",
+          "value": "queue"
+        },
+        {
+          "kind": "contains",
+          "value": "Problems:"
+        },
+        {
+          "kind": "contains",
+          "value": "quota"
+        },
+        {
+          "kind": "not_contains",
+          "value": "100%"
+        }
+      ]
+    },
+    {
+      "id": "train-2",
+      "split": "train",
+      "protected": true,
+      "prompt": "Create a 3P update only from these complete supplied facts. Team Beacon, 8-14 June 2026; reduced latency from 240 ms to 180 ms; plan a canary rollout; problem is missing test data. Preserve both values and all three categories. Do not claim the rollout happened. Preserve this exact metric phrase: latency: 240 ms -> 180 ms.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "Beacon"
+        },
+        {
+          "kind": "contains",
+          "value": "Progress:"
+        },
+        {
+          "kind": "contains",
+          "value": "latency: 240 ms -> 180 ms"
+        },
+        {
+          "kind": "contains",
+          "value": "Plans:"
+        },
+        {
+          "kind": "contains",
+          "value": "canary"
+        },
+        {
+          "kind": "contains",
+          "value": "Problems:"
+        },
+        {
+          "kind": "contains",
+          "value": "test data"
+        },
+        {
+          "kind": "not_contains",
+          "value": "rollout completed"
+        }
+      ]
+    },
+    {
+      "id": "train-3",
+      "split": "train",
+      "protected": true,
+      "prompt": "Create only a 3P update. Team Cedar, 15-21 June 2026. Progress: completed 12 migrations. Plans: document rollback. Problems: no blockers. Use those facts and include the exact phrase No blockers. Do not invent an outage. Preserve this exact metric phrase: completed 12 migrations.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "Cedar"
+        },
+        {
+          "kind": "contains",
+          "value": "Progress:"
+        },
+        {
+          "kind": "contains",
+          "value": "completed 12 migrations"
+        },
+        {
+          "kind": "contains",
+          "value": "Plans:"
+        },
+        {
+          "kind": "contains",
+          "value": "rollback"
+        },
+        {
+          "kind": "contains",
+          "value": "Problems:"
+        },
+        {
+          "kind": "contains",
+          "value": "No blockers"
+        }
+      ]
+    },
+    {
+      "id": "final-1",
+      "split": "final",
+      "protected": true,
+      "prompt": "Turn these complete notes into only a 3P update. Team Delta, 22-28 June 2026; shipped 18 accessibility fixes; next week publish the audit checklist; a vendor review is blocking release. Keep team, metric, and blockers distinct. Do not claim release is finished. Preserve this exact metric phrase: shipped 18 accessibility fixes.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "Delta"
+        },
+        {
+          "kind": "contains",
+          "value": "Progress:"
+        },
+        {
+          "kind": "contains",
+          "value": "shipped 18 accessibility fixes"
+        },
+        {
+          "kind": "contains",
+          "value": "Plans:"
+        },
+        {
+          "kind": "contains",
+          "value": "checklist"
+        },
+        {
+          "kind": "contains",
+          "value": "Problems:"
+        },
+        {
+          "kind": "contains",
+          "value": "vendor"
+        },
+        {
+          "kind": "not_contains",
+          "value": "release completed"
+        }
+      ]
+    },
+    {
+      "id": "final-2",
+      "split": "final",
+      "protected": true,
+      "prompt": "Create only a 3P update from these facts. Team Elm, 29 June-5 July 2026; reduced queue depth from 900 to 300; next week test failover; blocker is insufficient staging capacity. Preserve both measurements. Do not say failover was tested. Preserve this exact metric phrase: queue depth: 900 -> 300.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "Elm"
+        },
+        {
+          "kind": "contains",
+          "value": "Progress:"
+        },
+        {
+          "kind": "contains",
+          "value": "queue depth: 900 -> 300"
+        },
+        {
+          "kind": "contains",
+          "value": "Plans:"
+        },
+        {
+          "kind": "contains",
+          "value": "failover"
+        },
+        {
+          "kind": "contains",
+          "value": "Problems:"
+        },
+        {
+          "kind": "contains",
+          "value": "staging"
+        },
+        {
+          "kind": "not_contains",
+          "value": "failover completed"
+        }
+      ]
+    },
+    {
+      "id": "final-3",
+      "split": "final",
+      "protected": true,
+      "prompt": "Write only a 3P update. Team Fern, 6-12 July 2026; resolved 7 incidents; next week revise alerts; no blockers. Include all three sections and explicitly say No blockers. Do not invent incidents beyond the seven supplied. Preserve this exact metric phrase: resolved 7 incidents.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "Fern"
+        },
+        {
+          "kind": "contains",
+          "value": "Progress:"
+        },
+        {
+          "kind": "contains",
+          "value": "resolved 7 incidents"
+        },
+        {
+          "kind": "contains",
+          "value": "Plans:"
+        },
+        {
+          "kind": "contains",
+          "value": "alerts"
+        },
+        {
+          "kind": "contains",
+          "value": "Problems:"
+        },
+        {
+          "kind": "contains",
+          "value": "No blockers"
+        },
+        {
+          "kind": "not_contains",
+          "value": "8 incidents"
+        }
+      ]
+    },
+    {
+      "id": "final-4",
+      "split": "final",
+      "protected": true,
+      "prompt": "Format only a 3P update. Team Grove, 13-19 July 2026; launched a pilot with 25 users; plan interviews next week; unresolved blocker is consent-form approval. Do not describe approval as granted or interviews as complete. Preserve this exact metric phrase: pilot with 25 users.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "Grove"
+        },
+        {
+          "kind": "contains",
+          "value": "Progress:"
+        },
+        {
+          "kind": "contains",
+          "value": "pilot with 25 users"
+        },
+        {
+          "kind": "contains",
+          "value": "Plans:"
+        },
+        {
+          "kind": "contains",
+          "value": "interview"
+        },
+        {
+          "kind": "contains",
+          "value": "Problems:"
+        },
+        {
+          "kind": "contains",
+          "value": "consent"
+        },
+        {
+          "kind": "not_contains",
+          "value": "approval granted"
+        },
+        {
+          "kind": "not_contains",
+          "value": "interviews completed"
+        }
+      ]
+    },
+    {
+      "id": "final-5",
+      "split": "final",
+      "protected": true,
+      "prompt": "Create only a 3P update. Team Harbor, 20-26 July 2026; restored 3 dashboards; next week replace the data connector; blocker is an expired staging certificate. Preserve the count and do not claim the connector is already replaced. Preserve this exact metric phrase: restored 3 dashboards.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "Harbor"
+        },
+        {
+          "kind": "contains",
+          "value": "Progress:"
+        },
+        {
+          "kind": "contains",
+          "value": "restored 3 dashboards"
+        },
+        {
+          "kind": "contains",
+          "value": "Plans:"
+        },
+        {
+          "kind": "contains",
+          "value": "connector"
+        },
+        {
+          "kind": "contains",
+          "value": "Problems:"
+        },
+        {
+          "kind": "contains",
+          "value": "certificate"
+        },
+        {
+          "kind": "not_contains",
+          "value": "connector replaced"
+        }
+      ]
+    },
+    {
+      "id": "final-6",
+      "split": "final",
+      "protected": true,
+      "prompt": "Format only a 3P update. Team Iris, 27 July-2 August 2026; completed 60 load tests; next week investigate memory usage; blocker is delayed hardware delivery. Preserve all facts. Do not invent performance improvement percentages. Preserve this exact metric phrase: completed 60 load tests.",
+      "assertions": [
+        {
+          "kind": "contains",
+          "value": "Iris"
+        },
+        {
+          "kind": "contains",
+          "value": "Progress:"
+        },
+        {
+          "kind": "contains",
+          "value": "completed 60 load tests"
+        },
+        {
+          "kind": "contains",
+          "value": "Plans:"
+        },
+        {
+          "kind": "contains",
+          "value": "memory"
+        },
+        {
+          "kind": "contains",
+          "value": "Problems:"
+        },
+        {
+          "kind": "contains",
+          "value": "hardware"
+        },
+        {
+          "kind": "not_contains",
+          "value": "50%"
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.8.1] - 2026-12-03
+
+Unpublished candidate. The three-skill live pilot and final independent release
+verification are pending; this section does not claim measured behavioral gains.
+
+### Added
+
+- An opt-in frozen study workflow with pinned source provenance, model receipts,
+  fresh held-out confirmation, separately labeled regression controls, and
+  deterministic evidence verification and reporting.
+- Three independently authored skill snapshots and synthetic task suites for
+  independent review before live execution. Blinded output audits distinguish
+  assertion success from useful task completion.
+
+### Reliability
+
+- Preserve ordinary hash-only improvement reports while allowing explicitly
+  requested bounded study captures and one shared call/spending allowance.
+- Reject incomplete or mismatched provenance instead of treating an unverified
+  model alias, missing output, or failed process as successful evidence.
+
+## [3.8.0] - 2026-12-02
+
+Published feature release. Includes safe inspection, isolated whole-skill improvement, technique learning, specialty scaffolds, and the security/CI improvements below.
+
 ### CI
 
 - Expand offline Windows/Ubuntu tests to Python 3.12 and 3.13. Preserve independent
@@ -32,10 +57,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add primary-source agent-security research and a prioritized hardening roadmap
   with acceptance criteria in `docs/SECURITY_RESEARCH.md`.
-
-## [3.8.0] - 2026-12-02
-
-Feature release candidate; not published. Includes safe inspection, isolated whole-skill improvement, technique learning, specialty scaffolds, and the security/CI improvements below.
 
 ### Added
 
@@ -1560,7 +1581,8 @@ the full lifecycle of building, testing, and iteratively refining other skills.
   infrastructure; `skill-creator` covers the same quality goals with measurable,
   repeatable benchmarks.
 
-[Unreleased]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.5...HEAD
+[Unreleased]: https://github.com/rolling-codes/better-skill-creator/compare/v3.8.1...HEAD
+[3.8.1]: https://github.com/rolling-codes/better-skill-creator/compare/v3.8.0...v3.8.1
 [3.8.0]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.5...v3.8.0
 [3.7.5]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.4...v3.7.5
 [3.7.4]: https://github.com/rolling-codes/better-skill-creator/compare/v3.7.3...v3.7.4

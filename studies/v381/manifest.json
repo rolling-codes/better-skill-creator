@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "study_id": "v381-pilot",
+  "models": [
+    {
+      "requested": "claude-sonnet-5-5",
+      "expected": "claude-sonnet-5-5"
+    },
+    {
+      "requested": "claude-haiku-5-5",
+      "expected": "claude-haiku-5-5"
+    }
+  ],
+  "max_calls": 900,
+  "reviewed": true,
+  "skills": [
+    {
+      "id": "release-notes",
+      "author": "github",
+      "source_url": "https://github.com/github/awesome-copilot/tree/248b8a4c2574212218cf6b219c9d8c6eca1eefca/skills/github-release",
+      "source_commit": "248b8a4c2574212218cf6b219c9d8c6eca1eefca",
+      "license": "MIT",
+      "license_path": "release-notes/LICENSE",
+      "license_sha256": "e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823",
+      "source_path": "release-notes/original",
+      "source_digest": "d8270d12c2c12fad589a7604a82798844c6d49e87db6514b8bd890b61ae8b1cd",
+      "suite_path": "release-notes/suite.json",
+      "suite_sha256": "e4e3a7aa0e0486a0440af21d43d77792b252975976fddcb07d2e9dcfcb3dc4df",
+      "control_path": "release-notes/control",
+      "control_digest": "107750ee829115e966c9f037121ec2b1b4ebc03da5f9173446dd4ccf0d61cc50",
+      "audit_cases": [
+        "final-1",
+        "final-2"
+      ]
+    },
+    {
+      "id": "commit-messages",
+      "author": "getsentry",
+      "source_url": "https://github.com/getsentry/skills/tree/a582c51ee29d0f35e6ac321340796f77d43da733/skills/commit",
+      "source_commit": "a582c51ee29d0f35e6ac321340796f77d43da733",
+      "license": "Apache-2.0",
+      "license_path": "commit-messages/LICENSE",
+      "license_sha256": "96e78a9ce85795b117c8929887bdb78f88bf23f7b85a31f0872cde4dff7e92cd",
+      "source_path": "commit-messages/original",
+      "source_digest": "92c7c1fd91890e008eaac339966600f1dcffa6600d640055773587f5d8f51ca4",
+      "suite_path": "commit-messages/suite.json",
+      "suite_sha256": "c51484c560d52575dc0a8a0774a6cd1c88417302f10fc47d992e68ee5da2a5ea",
+      "control_path": "commit-messages/control",
+      "control_digest": "b71b91367b3cf4a57975aa959578fa1a6de4ea20eceeca804fa687ac9086be4a",
+      "audit_cases": [
+        "final-1",
+        "final-2"
+      ]
+    },
+    {
+      "id": "status-updates",
+      "author": "anthropics",
+      "source_url": "https://github.com/anthropics/skills/tree/6e83444ffacecd38b93d1be8381967de84a427f6/skills/internal-comms",
+      "source_commit": "6e83444ffacecd38b93d1be8381967de84a427f6",
+      "license": "Apache-2.0",
+      "license_path": "status-updates/LICENSE",
+      "license_sha256": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362",
+      "source_path": "status-updates/original",
+      "source_digest": "1eb25c013c00844ab8f29b778770f0309559bc41858c50ac1419cf8ad7d9b0bd",
+      "suite_path": "status-updates/suite.json",
+      "suite_sha256": "b28543e4cc3c7ca243b163985cec381741112b43e5efc761b0fd4d61343a6f25",
+      "control_path": "status-updates/control",
+      "control_digest": "15748c535e78404a8e6dced476f890e8deb5c28d43a4f761ef7c0be4a27e04a3",
+      "audit_cases": [
+        "final-1",
+        "final-2"
+      ]
+    }
+  ],
+  "effort": "medium",
+  "review": {
+    "by": "claude",
+    "evidence": "Independent authenticated Claude corpus review, 2026-12-03; original session SHA-256 ae4aa48c611a80eeee604aa46dd2c47aea20c7d76a1328feef48b846e75fae0f. Conditional narrow-study approval applied after explicit breaking marker, removed outage ban, and documented lexical/audit-sample limitations. Original transcript retained outside tracked source."
+  }
+}

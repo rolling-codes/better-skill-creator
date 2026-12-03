@@ -67,6 +67,48 @@ def test_preview_is_offline_and_does_not_mutate_input(source, suite, tmp_path, m
     assert (source / 'SKILL.md').read_bytes() == before
 
 
+def test_opt_in_study_uses_shared_budget_and_captures_all_stages(source, suite, tmp_path, monkeypatch):
+    from scripts.call_budget import CallBudget
+
+    budget = CallBudget(30)
+    budget.consume('earlier-study-call')
+    calls: list[dict] = []
+    receipts: list[dict] = []
+    captures: list[tuple[str, str]] = []
+    original = fake_model(source, calls)
+
+    def transport(prompt, *, receipt_callback, **kwargs):
+        text = original(prompt, **kwargs)
+        receipt_callback({'stage': kwargs['stage'], 'requested_model': kwargs['model']})
+        return text
+
+    monkeypatch.setattr(engine, 'call_claude_text', transport)
+    report = engine.improve_skill(source, suite, output=tmp_path / 'observed', live=True,
+                                 max_iterations=1, budget=budget,
+                                 receipt_callback=receipts.append,
+                                 response_callback=lambda stage, text: captures.append((stage, text)))
+    assert report['decision'] == 'keep'
+    assert budget.used == 14
+    assert len(receipts) == len(captures) == 13
+    assert any(stage.startswith('proposal:') for stage, _ in captures)
+    assert 'SAFE' in [text for stage, text in captures if ':final:' in stage]
+
+
+def test_confirmation_trial_count_does_not_change_optimization_default(source, monkeypatch):
+    from scripts.call_budget import CallBudget
+
+    calls = []
+    monkeypatch.setattr(engine, 'call_claude_text', fake_model(source, calls))
+    case = {'id': 'boundary', 'prompt': 'boundary',
+            'assertions': [{'kind': 'exact_text', 'value': 'SAFE'}]}
+    files = {'SKILL.md': SourceFile((source / 'SKILL.md').read_bytes(), 0o644)}
+    result = engine._evaluate(files, [case], cwd=source, model='fixed-model',
+                              budget=CallBudget(10), stage='confirmation',
+                              context_files=['SKILL.md'], trials=5)
+    assert result['passed'] == result['trials'] == 5
+    assert engine.TRIALS == 3
+
+
 def test_missing_suite_remains_pending_review(source, tmp_path):
     report = engine.improve_skill(source, output=tmp_path / 'proposal')
     assert report['status'] == 'pending_review'

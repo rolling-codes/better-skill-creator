@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 COMPONENTS = {
+    'reproducible-study': ('test_improvement_study', 'test_study_receipts'),
     'inspection-learning': ('test_inspect_skill', 'test_learn_from_skill'),
     'improvement': ('test_improve_skill',),
     'generators': ('test_specialty_generators', 'test_spec_archetype'),
@@ -175,6 +176,20 @@ def verify_report(path: Path, expected: dict, acceptance: str) -> dict:
     return report
 
 
+def verify_study(path: Path, source: dict) -> dict:
+    """Require replayable pilot evidence from the same frozen release source."""
+    sys.path.insert(0, str(ROOT / 'skills/skill-creator'))
+    from scripts.improvement_study import report, verify
+
+    result = verify(path)
+    actual = report(path)
+    if (result.get('status') != 'passed' or actual.get('framework') != source
+            or actual.get('independent_audit_complete') is not True
+            or actual.get('human_adjudication_complete') is not True):
+        raise ValueError('The frozen release lacks a complete, matching live study')
+    return actual
+
+
 def main() -> int:
     """Run one agent's checks or gate release readiness on both independent passes."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -186,6 +201,10 @@ def main() -> int:
     gate = sub.add_parser('gate')
     gate.add_argument('--codex', type=Path, required=True)
     gate.add_argument('--claude', type=Path, required=True)
+    publish_gate = sub.add_parser('publish-gate')
+    publish_gate.add_argument('--codex', type=Path, required=True)
+    publish_gate.add_argument('--claude', type=Path, required=True)
+    publish_gate.add_argument('--study', type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.mode == 'run':
@@ -195,6 +214,8 @@ def main() -> int:
         acceptance = acceptance_digest(ROOT)
         codex = verify_report(args.codex, source, acceptance)
         claude = verify_report(args.claude, source, acceptance)
+        if args.mode == 'publish-gate':
+            verify_study(args.study, source)
         if codex.get('runner') != 'codex' or claude.get('runner') != 'claude' or args.codex.resolve() == args.claude.resolve():
             raise ValueError('Separate Codex and Claude executions are required')
         canonical = 'archive/skill-creator.skill'
