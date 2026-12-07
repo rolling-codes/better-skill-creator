@@ -93,6 +93,15 @@ Any existing test that passes incidentally — matching a keyword that would pas
 or asserting something that never fails? A regression test should fail when the behavior it
 covers is broken, not just when the file is missing.
 
+For a security or correctness fix, inspect an accepted valid control and the
+reproducing rejection test. Establish that the latter reaches the intended guard
+and fails on the pre-fix behavior (or a narrowly reverted guard in a disposable
+copy). Probe adjacent boundaries relevant to the change: persisted data must be
+readable under the same limits, per-run evidence must agree with summaries, and
+native platform behavior must be exercised rather than inferred from mocks.
+Report missing evidence and skipped platform cases explicitly. Use the comment
+closure procedure in `references/independent-review.md` for external findings.
+
 ## Output Format
 
 ```json

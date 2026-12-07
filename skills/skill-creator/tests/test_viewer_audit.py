@@ -1,6 +1,7 @@
 """Local adversarial checks for viewer reads and HTTP trust boundaries."""
 from functools import partial
 import http.client
+from http.client import HTTPMessage
 from http.server import HTTPServer
 import importlib.util
 import json
@@ -193,3 +194,127 @@ def test_optional_nested_json_falls_back_and_runs_sort_numerically(tmp_path: Pat
     found = viewer.find_runs(tmp_path)
     assert [run["eval_id"] for run in found] == [2, 10, None]
     assert all(run["grading"] is None for run in found)
+
+
+@pytest.mark.parametrize("host", ["localhost", "127.0.0.1", "localhost:80", "127.0.0.1:80"])
+def test_default_http_port_accepts_canonical_host_and_origin(host: str) -> None:
+    viewer = load_viewer()
+    handler = viewer.ReviewHandler.__new__(viewer.ReviewHandler)
+    handler.headers = HTTPMessage()
+    handler.headers["Host"] = host
+    handler.server = type("Server", (), {"server_address": ("127.0.0.1", 80)})()
+    assert handler._host_allowed()
+    assert viewer.feedback_origin_allowed(f"http://{host}", 80)
+    handler.server = type("Server", (), {"server_address": ("127.0.0.1", 3117)})()
+    assert not handler._host_allowed()
+    assert not viewer.feedback_origin_allowed(f"http://{host}", 3117)
+
+
+def test_cyclic_output_is_inert_before_resolution(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    viewer = load_viewer()
+    outputs = tmp_path / "run-1" / "outputs"
+    outputs.mkdir(parents=True)
+    path = outputs / "loop.txt"
+    sibling = outputs / "valid.txt"
+    sibling.write_text("valid sibling", encoding="utf-8")
+    try:
+        path.symlink_to("loop.txt")
+    except OSError:
+        pytest.skip("Symlink creation unavailable")
+    original_resolve = Path.resolve
+
+    def guarded_resolve(self: Path, *args, **kwargs):
+        if self == path:
+            raise AssertionError("Cyclic link must be rejected before resolve")
+        return original_resolve(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "resolve", guarded_resolve)
+    found = viewer.find_runs(tmp_path)
+    assert found[0]["outputs"] == [
+        {"name": "loop.txt", "type": "text", "content": "(Error reading file)"},
+        {"name": "valid.txt", "type": "text", "content": "valid sibling"},
+    ]
+    handler = partial(viewer.ReviewHandler, tmp_path, "demo", tmp_path / "feedback.json", {}, None)
+    httpd = HTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        for content in ("valid sibling", "refreshed sibling"):
+            sibling.write_text(content, encoding="utf-8")
+            connection = http.client.HTTPConnection("127.0.0.1", httpd.server_address[1], timeout=5)
+            try:
+                connection.request("GET", "/")
+                response = connection.getresponse()
+                assert response.status == 200
+                page = response.read().decode("utf-8")
+                assert f'"content": "{content}"' in page
+                assert '"name": "loop.txt", "type": "text", "content": "(Error reading file)"' in page
+            finally:
+                connection.close()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)
+
+
+def test_feedback_expansion_is_rejected_and_boundary_round_trips(server, monkeypatch: pytest.MonkeyPatch) -> None:
+    viewer, port, feedback = server
+    nested = [0] * 40000
+    for _ in range(60):
+        nested = [nested]
+    payload = json.dumps({"reviews": nested}, separators=(",", ":")).encode("utf-8")
+    assert len(payload) < viewer.MAX_FEEDBACK_BYTES
+    before = feedback.read_bytes()
+
+    def post(body: bytes) -> int:
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        try:
+            connection.request("POST", "/api/feedback", body, {
+                "Origin": f"http://127.0.0.1:{port}", "Content-Type": "application/json",
+            })
+            response = connection.getresponse()
+            response.read()
+            return response.status
+        finally:
+            connection.close()
+
+    assert post(payload) == 413
+    assert feedback.read_bytes() == before
+    assert not list(feedback.parent.glob(".feedback-*"))
+    data = {"reviews": ["café"]}
+    rendered = (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    monkeypatch.setattr(viewer, "MAX_PREVIEW_BYTES", len(rendered))
+    assert post(json.dumps(data).encode("utf-8")) == 200
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    try:
+        connection.request("GET", "/api/feedback")
+        response = connection.getresponse()
+        assert response.status == 200
+        assert json.loads(response.read()) == data
+    finally:
+        connection.close()
+    assert feedback.read_bytes() == rendered
+    monkeypatch.setattr(viewer, "MAX_PREVIEW_BYTES", len(rendered) - 1)
+    assert post(json.dumps(data).encode("utf-8")) == 413
+    assert feedback.read_bytes() == rendered
+
+
+def test_cli_advertises_actual_ephemeral_port(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    viewer = load_viewer()
+    outputs = tmp_path / "run-1" / "outputs"
+    outputs.mkdir(parents=True)
+    (outputs / "ok.txt").write_text("ok", encoding="utf-8")
+    urls = []
+    addresses = []
+
+    class Server(HTTPServer):
+        def serve_forever(self, poll_interval: float = 0.5) -> None:
+            addresses.append(self.server_address)
+            self.server_close()
+
+    monkeypatch.setattr(viewer, "HTTPServer", Server)
+    monkeypatch.setattr(viewer.webbrowser, "open", urls.append)
+    monkeypatch.setattr(viewer.sys, "argv", ["generate_review.py", str(tmp_path), "--port", "0"])
+    viewer.main()
+    assert addresses[0][1] != 0
+    assert urls == [f"http://localhost:{addresses[0][1]}"]

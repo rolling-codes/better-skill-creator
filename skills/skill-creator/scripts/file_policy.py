@@ -69,7 +69,7 @@ def validate_source_name(name: str) -> None:
     for part in parts:
         if (not part or part in {'.', '..'} or part.endswith(('.', ' '))
                 or any(ch in '\\:<>"|?*' or ord(ch) < 32 for ch in part)
-                or part.split('.')[0].casefold() in reserved):
+                or part.split('.')[0].rstrip(' ').casefold() in reserved):
             raise ValueError(f'Unsafe portable source path: {name!r}')
 
 

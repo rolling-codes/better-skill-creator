@@ -283,7 +283,8 @@ changes through a feature branch and PR. Run the documented offline gates and
 
 Run `python security_audit.py --output security-results.json` from the repository
 root to execute separate offline filesystem, process, evaluation, review, source,
-viewer and reporting suites. See root SECURITY.md for scope, independent-agent
+viewer, reporting, portability and improvement suites with JUnit execution counts.
+See root SECURITY.md for scope, independent-agent
 review procedure, platform limitations and the distinction from OS sandboxing.
 The runner clears ambient pytest options/plugins and uses bounded shared process
 transport; errors and unavailable suites cannot count as passes.

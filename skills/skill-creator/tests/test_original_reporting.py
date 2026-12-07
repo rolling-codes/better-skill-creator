@@ -92,6 +92,52 @@ def test_nonfinite_and_extreme_values_do_not_bias_metrics() -> None:
     assert stats["mean"] == 1
 
 
+@pytest.mark.parametrize("legacy_failed", [1, 2])
+def test_loaded_grades_keep_three_outcomes_disjoint(tmp_path: Path, legacy_failed: int) -> None:
+    run = tmp_path / "eval-1/with_skill/run-1"
+    run.mkdir(parents=True)
+    rows = [{"text": verdict, "verdict": verdict, "evidence": "Observed outcome"}
+            for verdict in ("PASS", "FAIL", "UNDETERMINED")]
+    grading = {"expectations": rows, "summary": {
+        "passed": 1, "failed": legacy_failed, "undetermined": 1, "total": 3,
+        "pass_rate": 1 / 3}}
+    (run / "grading.json").write_text(json.dumps(grading), encoding="utf-8")
+    result = benchmark.load_run_results(tmp_path)["with_skill"][0]
+    assert (result["passed"], result["failed"], result["undetermined"]) == (1, 1, 1)
+    assert result["passed"] + result["failed"] + result["undetermined"] == result["total"]
+    with pytest.raises(ValueError, match="Resolve undetermined"):
+        benchmark.generate_benchmark(tmp_path)
+
+
+def test_contradictory_undetermined_summary_is_rejected() -> None:
+    grading = {"expectations": [{"text": "Unproven", "verdict": "UNDETERMINED",
+                                 "evidence": "Missing evidence"}],
+               "summary": {"undetermined": 0}}
+    with pytest.raises(ValueError, match="conflicts"):
+        benchmark._check_grade_summary(grading)
+
+
+@pytest.mark.parametrize("invalid", [-1, False, "10", 2**63])
+def test_emitted_measurements_match_summary_policy(tmp_path: Path, invalid: object) -> None:
+    for index, duration in enumerate((10, invalid, 0), 1):
+        run = tmp_path / f"eval-1/with_skill/run-{index}"
+        run.mkdir(parents=True)
+        (run / "grading.json").write_text(json.dumps({
+            "timing": {"total_duration_seconds": duration},
+            "execution_metrics": {"total_tool_calls": duration, "errors_encountered": duration}
+        }), encoding="utf-8")
+        (run / "timing.json").write_text(json.dumps({"total_tokens": duration}), encoding="utf-8")
+    report = benchmark.generate_benchmark(tmp_path)
+    for metric in ("time_seconds", "tokens", "tool_calls", "errors"):
+        values = [run["result"][metric] for run in report["runs"]]
+        assert values == [10, None, 0]
+        if metric in ("time_seconds", "tokens"):
+            summary = report["run_summary"]["with_skill"][metric]
+            assert summary["n"] == 2
+            assert summary["mean"] == sum(value for value in values if value is not None) / 2
+    json.dumps(report, allow_nan=False)
+
+
 def test_large_finite_metrics_do_not_overflow_statistics() -> None:
     stats = benchmark.calculate_stats([0.0, 1e308, 1e308])
     assert stats["n"] == 3

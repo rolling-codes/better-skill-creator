@@ -43,7 +43,10 @@ def feedback_origin_allowed(origin: str | None, port: int) -> bool:
     """Allow only the loopback page this server is actually serving."""
     if not origin or not isinstance(port, int):
         return False
-    return origin in {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
+    allowed = {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
+    if port == 80:
+        allowed.update({"http://127.0.0.1", "http://localhost"})
+    return origin in allowed
 
 # Extensions we render as inline text
 TEXT_EXTENSIONS = {
@@ -72,14 +75,17 @@ MAX_PREVIEW_RUNS = 64
 
 def _read_bytes(path: Path, root: Path | None = None) -> bytes:
     """Read bounded regular evidence; reject observed links and require a stable tree."""
-    boundary = (root or path.parent).resolve()
-    if not path.resolve().is_relative_to(boundary):
-        raise OSError("Preview escapes workspace")
+    # Inspect lexical components first: resolving a cyclic link raises
+    # RuntimeError on Python 3.12 instead of the OSError used by callers.
     for component in (path, *path.parents):
         if component.is_symlink() or component.is_junction():
             raise OSError("Linked preview input")
-        if component == boundary:
-            break
+    try:
+        boundary = (root or path.parent).resolve()
+        if not path.resolve().is_relative_to(boundary):
+            raise OSError("Preview escapes workspace")
+    except RuntimeError as exc:
+        raise OSError("Unresolvable preview input") from exc
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     with os.fdopen(os.open(path, flags), "rb") as stream:
         if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
@@ -443,7 +449,10 @@ class ReviewHandler(BaseHTTPRequestHandler):
         headers = self.headers.get_all("Host", [])
         address = self.server.server_address
         port = address[1] if isinstance(address, tuple) else 0
-        return len(headers) == 1 and headers[0] in {f"127.0.0.1:{port}", f"localhost:{port}"}
+        allowed = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        if port == 80:
+            allowed.update({"127.0.0.1", "localhost"})
+        return len(headers) == 1 and headers[0] in allowed
 
     def do_GET(self) -> None:
         """Serve the refreshed review page or saved feedback, returning 404 otherwise."""
@@ -593,7 +602,9 @@ class ReviewHandler(BaseHTTPRequestHandler):
                 raise ValueError("Expected JSON object with 'reviews' list")
             rendered = json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
             # Validate UTF-8 before creating any temporary output.
-            rendered.encode("utf-8")
+            if len(rendered.encode("utf-8")) > MAX_PREVIEW_BYTES:
+                self._json_response(413, {"error": "Saved feedback would exceed read allowance"})
+                return
         except (ValueError, RecursionError):
             self._json_response(400, {"error": "Invalid feedback JSON"})
             return
@@ -675,9 +686,9 @@ def main() -> None:
     try:
         server = HTTPServer(("127.0.0.1", port), handler)
     except OSError:
-        # Port still in use after kill attempt — find a free one
+        # Requested port is unavailable; let the OS choose a free one.
         server = HTTPServer(("127.0.0.1", 0), handler)
-        port = server.server_address[1]
+    port = server.server_address[1]
 
     url = f"http://localhost:{port}"
     print(f"\n  Eval Viewer")

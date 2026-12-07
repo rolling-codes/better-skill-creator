@@ -105,9 +105,11 @@ def _check_grade_summary(grading: dict) -> None:
     if not isinstance(summary, dict):
         raise ValueError("Incomplete grade: expected summary object")
     passed = sum(row["passed"] for row in rows)
-    failed = len(rows) - passed
     undetermined = sum(row.get("verdict") == "UNDETERMINED" for row in rows)
-    expected = {"passed": {passed}, "failed": {failed, failed-undetermined}, "total": {len(rows)}}
+    failed = len(rows) - passed - undetermined
+    # Accept the legacy non-pass count on input, but publish disjoint outcomes.
+    expected = {"passed": {passed}, "failed": {failed, failed + undetermined},
+                "undetermined": {undetermined}, "total": {len(rows)}}
     for key, permitted in expected.items():
         if key in summary and (type(summary[key]) is not int or summary[key] not in permitted):
             raise ValueError("Grade summary conflicts with expectation judgments")
@@ -115,8 +117,17 @@ def _check_grade_summary(grading: dict) -> None:
     if (type(rate) not in (int, float) or not 0 <= rate <= 1
             or not math.isclose(rate, passed / len(rows), abs_tol=0.005000001)):
         raise ValueError("Grade summary conflicts with expectation judgments")
-    grading["summary"] = {**summary, "passed": passed, "failed": failed, "total": len(rows),
+    grading["summary"] = {**summary, "passed": passed, "failed": failed,
+                          "undetermined": undetermined, "total": len(rows),
                           "pass_rate": passed / len(rows)}
+
+
+def _measurement(value: object) -> int | float | None:
+    """Use one validity policy for summary statistics and serialized run values."""
+    if ((type(value) is int and 0 <= value < 2**63)
+            or (type(value) is float and math.isfinite(value) and value >= 0)):
+        return value
+    return None
 
 
 def calculate_stats(values: list) -> dict:
@@ -125,8 +136,7 @@ def calculate_stats(values: list) -> dict:
     ``n`` is the number of values actually measured. ``n == 0`` with ``mean == 0``
     means "not measured" — distinct from a real measured zero (``n > 0``).
     """
-    values = [v for v in values if (type(v) is int and 0 <= v < 2**63)
-              or (type(v) is float and math.isfinite(v) and v >= 0)]
+    values = [measured for value in values if (measured := _measurement(value)) is not None]
     if not values:
         return {"mean": 0.0, "stddev": 0.0, "min": 0.0, "max": 0.0, "n": 0}
 
@@ -248,6 +258,7 @@ def load_run_results(benchmark_dir: Path, *, require_identity: bool = False) -> 
                     "pass_rate": grading.get("summary", {}).get("pass_rate", 0.0),
                     "passed": grading.get("summary", {}).get("passed", 0),
                     "failed": grading.get("summary", {}).get("failed", 0),
+                    "undetermined": grading.get("summary", {}).get("undetermined", 0),
                     "total": grading.get("summary", {}).get("total", 0),
                     # Model is None until instrumentation records it; the pairing
                     # guard treats all-None as "unverified" (warning), mixed as error.
@@ -280,6 +291,8 @@ def load_run_results(benchmark_dir: Path, *, require_identity: bool = False) -> 
                 metrics = grading.get("execution_metrics", {})
                 result["tool_calls"] = metrics.get("total_tool_calls")
                 result["errors"] = metrics.get("errors_encountered", 0)
+                for metric in ("time_seconds", "tokens", "tool_calls", "errors"):
+                    result[metric] = _measurement(result[metric])
 
                 # Extract expectations — viewer requires fields: text, passed, evidence
                 raw_expectations = grading.get("expectations", [])
@@ -529,7 +542,7 @@ def generate_benchmark(benchmark_dir: Path, skill_name: str = "", skill_path: st
                     "time_seconds": result.get("time_seconds"),
                     "tokens": result.get("tokens"),
                     "tool_calls": result.get("tool_calls"),
-                    "errors": result.get("errors") or 0,
+                    "errors": result.get("errors"),
                 },
                 "expectations": result["expectations"],
                 "notes": result["notes"]

@@ -25,11 +25,13 @@ PY=""
 for candidate in python3 python; do
     # A command's presence is insufficient: reject non-running Store aliases,
     # unsupported Python versions, and installations missing PyYAML.
-    if [ "$("$candidate" -c 'import sys
+    # Accept startup banners; emit the final marker without Windows CRLF.
+    if probe="$("$candidate" -c 'import sys
 if sys.version_info < (3, 12):
     raise SystemExit(1)
 import yaml
-print("bsc-python-ready")' 2>/dev/null)" = "bsc-python-ready" ]; then
+sys.stdout.write("bsc-python-ready")' 2>/dev/null)" &&
+            [ "${probe##*$'\n'}" = "bsc-python-ready" ]; then
         PY="$candidate"
         break
     fi

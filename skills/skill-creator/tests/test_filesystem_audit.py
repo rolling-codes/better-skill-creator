@@ -22,6 +22,7 @@ UNSAFE_NAMES = [
     r'..\outside.txt', r'nested\..\outside.txt', r'C:\outside.txt',
     'notes.txt:payload', 'nested//file.txt', 'nested/./file.txt',
     'NUL', 'con.txt', 'nested/LPT1.txt', 'COM¹.log', 'file.', 'file ',
+    'NUL .txt', 'nested/cOn  .md', 'LPT² .log', 'COM³.txt',
     'line\nbreak.txt', 'nul\x00.txt',
 ]
 
@@ -41,7 +42,10 @@ def test_package_files_rejects_unsafe_archive_members(name):
         package_files({name: SourceFile(b'attack', 0o644)})
 
 
-@pytest.mark.parametrize('name', ['SKILL.md', 'references/guide.md', 'my skill/notes.txt', '日本語.md'])
+@pytest.mark.parametrize('name', [
+    'SKILL.md', 'references/guide.md', 'my skill/notes.txt', '日本語.md',
+    'null.txt', 'NUL-notes.txt', 'COM10.txt', 'my file .txt',
+])
 def test_portable_source_names_remain_supported(name):
     validate_source_name(name)
 
