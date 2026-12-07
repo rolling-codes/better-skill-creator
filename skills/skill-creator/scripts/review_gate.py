@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import os
 import sys
+import unicodedata
 from pathlib import Path
 
 from scripts.skill_ir import Skill
@@ -110,9 +111,21 @@ def _check_behavior_evidence(
         key = Path(os.path.abspath(evidence_target)).relative_to(root).as_posix()
         captured = snapshot(skill.skill_path, review=True) if files is None else files
         evidence = captured.get(key)
-        if evidence is None and os.name == "nt":
-            matches = [item for name, item in captured.items()
-                       if os.path.normcase(name) == os.path.normcase(key)]
+        if evidence is None:
+            # Volume case sensitivity is not determined by the OS (macOS can
+            # use either). Compare metadata identity for case-equivalent names;
+            # never reopen the pathname for its bytes, or alias files on a
+            # case-sensitive volume merely because their names casefold alike.
+            folded = unicodedata.normalize("NFC", key).casefold()
+            matches = []
+            for name, item in captured.items():
+                if unicodedata.normalize("NFC", name).casefold() != folded:
+                    continue
+                try:
+                    if os.path.samefile(evidence_target, root / name):
+                        matches.append(item)
+                except FileNotFoundError:
+                    continue
             if len(matches) > 1:
                 raise ValueError("Ambiguous case-insensitive behavioral evidence path")
             evidence = matches[0] if matches else None

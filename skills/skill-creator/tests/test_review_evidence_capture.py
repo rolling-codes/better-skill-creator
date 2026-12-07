@@ -50,12 +50,36 @@ def test_valid_captured_evidence(evidence_skill: Skill, location: str) -> None:
     assert review_gate._check_behavior_evidence(rec, evidence_skill) == []
 
 
-@pytest.mark.skipif(os.name != "nt", reason="Windows case-insensitive path compatibility")
 def test_evidence_path_case_variation(evidence_skill: Skill) -> None:
     path = evidence_skill.skill_path / "behavior_evidence.json"
     path.write_bytes(valid_evidence(evidence_skill))
     rec = ReviewRecord(behavior_evidence_path="BEHAVIOR_EVIDENCE.JSON")
+    findings = review_gate._check_behavior_evidence(rec, evidence_skill)
+    if (evidence_skill.skill_path / rec.behavior_evidence_path).exists():
+        assert findings == []
+    else:
+        assert [item.rule for item in findings] == ["review-evidence-missing"]
+
+
+def test_case_lookup_uses_volume_identity_not_os_name(
+    evidence_skill: Skill, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = evidence_skill.skill_path / "behavior_evidence.json"
+    path.write_bytes(valid_evidence(evidence_skill))
+    requested = evidence_skill.skill_path / "BEHAVIOR_EVIDENCE.JSON"
+    real_samefile = os.path.samefile
+    checked = []
+
+    def volume_identity(left: Path, right: Path) -> bool:
+        checked.append((left, right))
+        if left == requested and right == path:
+            return True
+        return real_samefile(left, right)
+
+    monkeypatch.setattr(os.path, "samefile", volume_identity)
+    rec = ReviewRecord(behavior_evidence_path=requested.name)
     assert review_gate._check_behavior_evidence(rec, evidence_skill) == []
+    assert (requested, path) in checked
 
 
 def _link(path: Path, target: Path) -> None:
@@ -65,21 +89,38 @@ def _link(path: Path, target: Path) -> None:
         pytest.skip(f"Symlink creation unavailable: {exc}")
 
 
+def _observe_evidence_opens(monkeypatch: pytest.MonkeyPatch, evidence: Path) -> list[object]:
+    """Observe both pathname APIs without disabling descriptor-anchored traversal."""
+    opened: list[object] = []
+    real_path_open = Path.open
+    real_os_open = os.open
+
+    def observe_path_open(path: Path, *args, **kwargs):
+        if path == evidence:
+            opened.append(path)
+        return real_path_open(path, *args, **kwargs)
+
+    def observe_os_open(path, *args, **kwargs):
+        # POSIX snapshot passes an entry basename plus dir_fd; Windows passes
+        # the whole pathname. Both must remain observable by this regression.
+        if Path(os.fsdecode(path)).name == evidence.name:
+            opened.append(path)
+        return real_os_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", observe_path_open)
+    monkeypatch.setattr(os, "open", observe_os_open)
+    if real_os_open in os.supports_dir_fd:
+        monkeypatch.setattr(os, "supports_dir_fd", os.supports_dir_fd | {observe_os_open})
+    return opened
+
+
 def test_contained_evidence_link_is_not_opened(evidence_skill: Skill, monkeypatch: pytest.MonkeyPatch) -> None:
     root = evidence_skill.skill_path
     target = root / "actual.json"
     target.write_text("{}", encoding="utf-8")
     linked = root / "behavior_evidence.json"
     _link(linked, target)
-    opened = []
-    real_open = Path.open
-
-    def observe_open(path: Path, *args, **kwargs):
-        if path == linked:
-            opened.append(path)
-        return real_open(path, *args, **kwargs)
-
-    monkeypatch.setattr(Path, "open", observe_open)
+    opened = _observe_evidence_opens(monkeypatch, linked)
     findings = review_gate._check_behavior_evidence(
         ReviewRecord(behavior_evidence_path=linked.name), evidence_skill,
     )
@@ -97,8 +138,7 @@ def test_swap_after_containment_is_not_opened(evidence_skill: Skill, monkeypatch
     _link(probe, outside)
     probe.unlink()
     real_contained = review_gate.reference_contained
-    real_open = Path.open
-    opened = []
+    opened = _observe_evidence_opens(monkeypatch, path)
 
     def swap_after_check(base: Path, reference: str) -> bool:
         contained = real_contained(base, reference)
@@ -106,18 +146,25 @@ def test_swap_after_containment_is_not_opened(evidence_skill: Skill, monkeypatch
         path.symlink_to(outside)
         return contained
 
-    def observe_open(candidate: Path, *args, **kwargs):
-        if candidate == path:
-            opened.append(candidate)
-        return real_open(candidate, *args, **kwargs)
-
     monkeypatch.setattr(review_gate, "reference_contained", swap_after_check)
-    monkeypatch.setattr(Path, "open", observe_open)
     findings = review_gate._check_behavior_evidence(
         ReviewRecord(behavior_evidence_path=path.name), evidence_skill,
     )
     assert any(item.severity == "error" for item in findings)
     assert opened == []
+
+
+def test_open_spy_observes_regular_snapshot_reads(evidence_skill: Skill, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = evidence_skill.skill_path / "behavior_evidence.json"
+    path.write_bytes(valid_evidence(evidence_skill))
+    anchored_before = os.open in os.supports_dir_fd
+    opened = _observe_evidence_opens(monkeypatch, path)
+    assert (os.open in os.supports_dir_fd) == anchored_before
+    findings = review_gate._check_behavior_evidence(
+        ReviewRecord(behavior_evidence_path=path.name), evidence_skill,
+    )
+    assert findings == []
+    assert opened
 
 
 def test_evidence_over_snapshot_limit_is_rejected(evidence_skill: Skill, monkeypatch: pytest.MonkeyPatch) -> None:

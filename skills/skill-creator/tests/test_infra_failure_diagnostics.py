@@ -117,7 +117,7 @@ def test_run_loop_propagates_infra_error(monkeypatch, tmp_path):
 def test_run_loop_infra_error_none_on_clean_exit(monkeypatch, tmp_path):
     passing = {
         "results": [
-            {"query": "q1", "should_trigger": True, "pass": True,
+            {"query": "q1", "should_trigger": True, "pass": True, "status": "passed",
              "triggers": 1, "runs": 1, "ok_runs": 1, "failed_runs": 0, "trigger_rate": 1.0},
         ],
         "summary": {"total": 1, "passed": 1, "failed": 0,
@@ -171,7 +171,7 @@ def test_held_out_infra_failure_leaves_score_none(monkeypatch, tmp_path):
         if call_count[0] != 1:
             return held_infra_fail
         queries = {case["query"] for case in kw["eval_set"]}
-        rows = [dict(row, ok_runs=1, failed_runs=0) for row in passing["results"] if row["query"] in queries]
+        rows = [dict(row, status="passed", ok_runs=1, failed_runs=0) for row in passing["results"] if row["query"] in queries]
         return {"results": rows, "summary": {"total": len(rows), "passed": len(rows),
                 "failed": 0, "errored": 0, "infrastructure_failed": False}}
 

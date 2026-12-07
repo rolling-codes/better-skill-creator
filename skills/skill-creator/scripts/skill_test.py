@@ -86,7 +86,7 @@ _TEXT_ACTIVITY_RE = re.compile(
 
 
 def verify_transcript_integrity(path: Path | str, text: str | None = None) -> dict:
-    """Check captured activity and a final, non-failing structured terminal event.
+    """Check captured activity and a final successful Claude session result.
 
     Plain text cannot establish completeness, even with shell output or balanced
     code fences. This is an evidence check, not authentication of the capture.
@@ -119,11 +119,47 @@ def verify_transcript_integrity(path: Path | str, text: str | None = None) -> di
 
     if is_jsonl:
         issues = []
-        tool_uses = set()
-        tool_results = set()
+        # Full invocation/result events own matching. Raw stream_event previews
+        # are deliberately ignored so the same streamed tool is not counted twice.
+        tool_calls: dict[str, bool] = {}
         has_terminal = False
         has_activity = False
         session_ended = False
+
+        def tool_activity(item: dict, keys: tuple[str, ...], *, result: bool, line: int) -> None:
+            nonlocal has_activity
+            tool_id = next((item[key] for key in keys if key in item), None)
+            if not isinstance(tool_id, str) or not tool_id.strip():
+                issues.append(f'Line {line}: tool activity requires a nonempty string ID')
+                return
+            if result:
+                if tool_id not in tool_calls:
+                    issues.append(f'Line {line}: tool result precedes or lacks its invocation')
+                elif tool_calls[tool_id]:
+                    issues.append(f'Line {line}: duplicate tool result ID')
+                else:
+                    tool_calls[tool_id] = True
+                    has_activity = True
+            elif tool_id in tool_calls:
+                issues.append(f'Line {line}: duplicate tool invocation ID')
+            else:
+                tool_calls[tool_id] = False
+                has_activity = True
+
+        def meaningful_text(content: object) -> bool:
+            if isinstance(content, str):
+                return bool(content.strip())
+            if isinstance(content, list):
+                return any(
+                    isinstance(block, dict) and (
+                        (block.get('type') == 'text' and isinstance(block.get('text'), str)
+                         and bool(block['text'].strip())) or
+                        (block.get('type') == 'thinking' and isinstance(block.get('thinking'), str)
+                         and bool(block['thinking'].strip()))
+                    ) for block in content
+                )
+            return False
+
         for idx, line in enumerate(stripped_lines):
             try:
                 event = json.loads(line)
@@ -136,72 +172,66 @@ def verify_transcript_integrity(path: Path | str, text: str | None = None) -> di
                 has_terminal = False
                 continue
 
-            if isinstance(event, dict):
-                etype = event.get('type')
-                role = event.get('role')
-                if session_ended:
-                    issues.append(f'Line {idx+1}: event follows terminal session event')
-                # A turn-level stop may precede another turn. Only a stop on the
-                # final event establishes that the captured stream finished.
-                has_terminal = False
-                if (etype in ('error', 'aborted', 'interrupted') or
-                        (etype in ('result', 'stop', 'end', 'done') and event.get('is_error'))):
-                    issues.append(f'Line {idx+1}: transcript records an execution error')
-                if etype in ('tool_use', 'tool_call', 'tool_result', 'tool_response', 'assistant') or role in ('assistant', 'tool'):
-                    has_activity = True
-                if etype in ('tool_use', 'tool_call'):
-                    tid = event.get('id') or event.get('tool_call_id')
-                    if tid:
-                        tool_uses.add(tid)
-                elif event.get('role') == 'assistant' and isinstance(event.get('tool_calls'), list):
-                    for tc in event['tool_calls']:
-                        if isinstance(tc, dict) and tc.get('id'):
-                            tool_uses.add(tc['id'])
+            etype = event.get('type')
+            role = event.get('role')
+            message = event.get('message')
+            content = message.get('content') if isinstance(message, dict) else None
+            assistant = etype == 'assistant' or role == 'assistant'
+            if etype == 'message' and isinstance(message, dict) and message.get('role') == 'assistant':
+                assistant = True
+            if session_ended:
+                issues.append(f'Line {idx+1}: event follows terminal session event')
+            # Assistant end_turn and API message_stop end a model response,
+            # not the Claude agent loop. Only its result can finish a capture.
+            has_terminal = False
+            if (etype in ('error', 'aborted', 'interrupted') or
+                    (etype in ('result', 'stop', 'end', 'done') and event.get('is_error')) or
+                    (assistant and (event.get('is_error') or
+                                    (isinstance(message, dict) and message.get('is_error'))))):
+                issues.append(f'Line {idx+1}: transcript records an execution error')
+            if assistant and (meaningful_text(event.get('content')) or meaningful_text(content)):
+                has_activity = True
+            if etype in ('tool_use', 'tool_call'):
+                tool_activity(event, ('id', 'tool_call_id'), result=False, line=idx+1)
+            elif assistant and 'tool_calls' in event:
+                calls = event['tool_calls']
+                if not isinstance(calls, list):
+                    issues.append(f'Line {idx+1}: tool_calls must be a list')
+                else:
+                    for call in calls:
+                        if not isinstance(call, dict):
+                            issues.append(f'Line {idx+1}: expected a structured tool invocation')
+                        else:
+                            tool_activity(call, ('id',), result=False, line=idx+1)
 
-                if etype in ('tool_result', 'tool_response'):
-                    tid = event.get('tool_use_id') or event.get('id')
-                    if tid:
-                        tool_results.add(tid)
-                elif event.get('role') == 'tool':
-                    tid = event.get('tool_call_id') or event.get('id')
-                    if tid:
-                        tool_results.add(tid)
+            if etype in ('tool_result', 'tool_response'):
+                tool_activity(event, ('tool_use_id', 'id'), result=True, line=idx+1)
+            elif role == 'tool':
+                tool_activity(event, ('tool_call_id', 'id'), result=True, line=idx+1)
 
-                message = event.get('message')
-                content = message.get('content') if isinstance(message, dict) else None
-                if isinstance(content, list):
-                    for block in content:
-                        if not isinstance(block, dict):
-                            continue
-                        if block.get('type') == 'tool_use' and block.get('id'):
-                            tool_uses.add(block['id'])
-                            has_activity = True
-                        elif block.get('type') == 'tool_result' and block.get('tool_use_id'):
-                            tool_results.add(block['tool_use_id'])
-                            has_activity = True
+            if isinstance(content, list):
+                for block in content:
+                    if not isinstance(block, dict):
+                        continue
+                    if block.get('type') == 'tool_use':
+                        tool_activity(block, ('id',), result=False, line=idx+1)
+                    elif block.get('type') == 'tool_result':
+                        tool_activity(block, ('tool_use_id',), result=True, line=idx+1)
 
-                stop_reason = event.get('stop_reason')
-                if stop_reason is None and isinstance(message, dict):
-                    stop_reason = message.get('stop_reason')
-                clean_stop = stop_reason in ('end_turn', 'stop_sequence', 'complete')
-                if etype in ('result', 'stop', 'end', 'done'):
-                    session_ended = True
-                    subtype = event.get('subtype')
-                    if subtype is not None and subtype != 'success':
-                        issues.append(f'Line {idx+1}: terminal event does not report success')
-                    if stop_reason is not None and not clean_stop:
-                        issues.append(f'Line {idx+1}: terminal event has an unsuccessful stop reason')
-                    has_terminal = subtype == 'success' or event.get('is_error') is False or clean_stop
-                elif (etype in ('assistant', 'message') or role == 'assistant') and clean_stop:
-                    has_terminal = True
+            if etype == 'result':
+                session_ended = True
+                subtype = event.get('subtype')
+                if subtype != 'success':
+                    issues.append(f'Line {idx+1}: terminal event does not report success')
+                has_terminal = subtype == 'success' and not event.get('is_error')
 
-        missing_results = tool_uses - tool_results
+        missing_results = sum(not complete for complete in tool_calls.values())
         if missing_results:
-            issues.append(f'Missing tool results for {len(missing_results)} tool invocation(s)')
+            issues.append(f'Missing tool results for {missing_results} tool invocation(s)')
         if not has_activity:
             issues.append('JSONL stream has no agent or tool activity')
         if not has_terminal:
-            issues.append('JSONL stream lacks terminal session event or clean stop indicator')
+            issues.append('JSONL stream lacks a final successful Claude session result')
 
         return {'complete': len(issues) == 0, 'format': 'jsonl', 'issues': issues}
 

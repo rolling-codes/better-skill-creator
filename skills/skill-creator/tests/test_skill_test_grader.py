@@ -265,7 +265,7 @@ def test_transcript_integrity_complete_jsonl(tmp_path):
         json.dumps({"type": "session_start"}),
         json.dumps({"type": "tool_use", "id": "t1", "tool": "read_file"}),
         json.dumps({"type": "tool_result", "tool_use_id": "t1", "content": "file data"}),
-        json.dumps({"type": "stop", "stop_reason": "end_turn"}),
+        json.dumps({"type": "result", "subtype": "success", "is_error": False}),
     ]
     jsonl.write_text("\n".join(lines), encoding="utf-8")
     integrity = ST.verify_transcript_integrity(jsonl)
@@ -279,7 +279,7 @@ def test_transcript_integrity_missing_tool_result_jsonl(tmp_path):
     lines = [
         json.dumps({"type": "session_start"}),
         json.dumps({"type": "tool_use", "id": "t1", "tool": "write_file"}),
-        json.dumps({"type": "stop", "stop_reason": "end_turn"}),
+        json.dumps({"type": "result", "subtype": "success", "is_error": False}),
     ]
     jsonl.write_text("\n".join(lines), encoding="utf-8")
     integrity = ST.verify_transcript_integrity(jsonl)

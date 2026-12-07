@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 import sys
 import tempfile
@@ -96,7 +97,9 @@ def split_three_way(
     return tr_t + tr_n, va_t + va_n, he_t + he_n
 
 
-def _validated_results(evaluation: object, cases: list[dict], runs_per_query: int) -> list[dict]:
+def _validated_results(
+    evaluation: object, cases: list[dict], runs_per_query: int, trigger_threshold: float,
+) -> list[dict]:
     """Reject incomplete or mismatched evaluator output before scoring a partition."""
     if not isinstance(evaluation, dict):
         raise ValueError("Evaluation must be an object")
@@ -124,8 +127,18 @@ def _validated_results(evaluation: object, cases: list[dict], runs_per_query: in
         for field, value in (("runs", runs_per_query), ("ok_runs", runs_per_query), ("failed_runs", 0)):
             if type(row.get(field)) is not int or row[field] != value:
                 raise ValueError("Evaluation has missing or inconsistent clean execution counts")
-        if row.get("execution_error") or row.get("errors") or row.get("status") not in (None, "passed", "failed"):
+        if row.get("execution_error") or row.get("errors"):
             raise ValueError("Evaluation contains an execution failure")
+        triggers = row.get("triggers")
+        rate = row.get("trigger_rate")
+        if type(triggers) is not int or not 0 <= triggers <= runs_per_query:
+            raise ValueError("Evaluation trigger count must be an integer within the clean run count")
+        if (not isinstance(rate, (int, float)) or isinstance(rate, bool) or not 0 <= rate <= 1
+                or not math.isfinite(rate) or rate != triggers / runs_per_query):
+            raise ValueError("Evaluation trigger rate does not match its clean observations")
+        observed_pass = rate >= trigger_threshold if expected[query] else rate < trigger_threshold
+        if row["pass"] is not observed_pass or row.get("status") != ("passed" if observed_pass else "failed"):
+            raise ValueError("Evaluation verdict or status contradicts its trigger observations")
     passed = sum(row["pass"] for row in rows)
     for field, value in (("total", len(rows)), ("passed", passed), ("failed", len(rows) - passed)):
         if type(summary.get(field)) is not int or summary[field] != value:
@@ -237,7 +250,7 @@ def run_loop(
         eval_elapsed = time.time() - t0
 
         try:
-            result_rows = _validated_results(all_results, all_queries, runs_per_query)
+            result_rows = _validated_results(all_results, all_queries, runs_per_query, trigger_threshold)
         except ValueError as exc:
             exit_reason = f"infrastructure_failed (iteration {iteration})"
             infra_error = all_results.get("infrastructure_error") if isinstance(all_results, dict) else None
@@ -426,7 +439,7 @@ def run_loop(
             budget=budget,
         )
         try:
-            held_rows = _validated_results(held_eval, held_set, runs_per_query)
+            held_rows = _validated_results(held_eval, held_set, runs_per_query, trigger_threshold)
         except ValueError as exc:
             exit_reason = "infrastructure_failed (held-out evaluation)"
             infra_error = held_eval.get("infrastructure_error") if isinstance(held_eval, dict) else None

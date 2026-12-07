@@ -8,11 +8,15 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from scripts import run_loop as RL
+from scripts.run_eval import _aggregate_results
+from scripts.structured_logging import QueryOutcome
 
 
 def _result(cases: list[dict], runs: int = 2, passed: bool = True) -> dict:
     rows = [dict(case, **{"pass": passed, "runs": runs, "ok_runs": runs,
-                         "failed_runs": 0, "status": "passed" if passed else "failed"})
+                         "failed_runs": 0, "status": "passed" if passed else "failed",
+                         "triggers": runs if case["should_trigger"] == passed else 0,
+                         "trigger_rate": 1.0 if case["should_trigger"] == passed else 0.0})
             for case in cases]
     return {"results": rows, "summary": {"total": len(rows),
             "passed": len(rows) if passed else 0, "failed": 0 if passed else len(rows),
@@ -20,12 +24,12 @@ def _result(cases: list[dict], runs: int = 2, passed: bool = True) -> dict:
             "status": "passed" if passed else "failed"}}
 
 
-def _run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, evaluate) -> dict:
+def _run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, evaluate, threshold: float = 0.5) -> dict:
     cases = [{"query": f"q{i}", "should_trigger": bool(i % 2)} for i in range(12)]
     monkeypatch.setattr(RL, "run_eval", evaluate)
     monkeypatch.setattr(RL, "parse_skill_md", lambda path: ("demo", "description", "body"))
     monkeypatch.setattr(RL, "improve_description", lambda **kwargs: pytest.fail("must not optimize invalid results"))
-    return RL.run_loop(cases, tmp_path, None, 1, 5, 1, 2, 0.5, 0.2, "test", False,
+    return RL.run_loop(cases, tmp_path, None, 1, 5, 1, 2, threshold, 0.2, "test", False,
                        val_holdout=0.2, max_calls=100)
 
 
@@ -54,6 +58,9 @@ def test_valid_final_partition_accepts_reordering_and_clean_task_failures(monkey
     "errors", "incomplete-status", "summary-total", "summary-passed", "summary-failed",
     "summary-errored", "summary-status", "missing-summary", "missing-results",
     "nonobject", "infrastructure-failed",
+    "contradictory-status", "contradictory-pass", "missing-status", "missing-triggers",
+    "missing-rate", "boolean-triggers", "negative-triggers", "excess-triggers", "float-triggers",
+    "boolean-rate", "negative-rate", "excess-rate", "nan-rate", "infinite-rate", "inconsistent-rate",
 ])
 def test_malformed_partition_stops_without_a_score(monkeypatch, tmp_path, phase, corruption):
     calls = 0
@@ -115,6 +122,24 @@ def test_malformed_partition_stops_without_a_score(monkeypatch, tmp_path, phase,
             return None
         elif corruption == "infrastructure-failed":
             result["summary"]["infrastructure_failed"] = True
+        elif corruption == "contradictory-status":
+            row["status"] = "failed"
+        elif corruption == "contradictory-pass":
+            row["triggers"] = 0 if row["should_trigger"] else 2
+            row["trigger_rate"] = row["triggers"] / 2
+        elif corruption == "missing-status":
+            row.pop("status")
+        elif corruption == "missing-triggers":
+            row.pop("triggers")
+        elif corruption == "missing-rate":
+            row.pop("trigger_rate")
+        elif corruption in ("boolean-triggers", "negative-triggers", "excess-triggers", "float-triggers"):
+            row["triggers"] = {"boolean-triggers": True, "negative-triggers": -1,
+                               "excess-triggers": 3, "float-triggers": 1.0}[corruption]
+        elif corruption in ("boolean-rate", "negative-rate", "excess-rate", "nan-rate", "infinite-rate", "inconsistent-rate"):
+            row["trigger_rate"] = {"boolean-rate": True, "negative-rate": -0.1,
+                                   "excess-rate": 1.1, "nan-rate": float("nan"),
+                                   "infinite-rate": float("inf"), "inconsistent-rate": 0.5}[corruption]
         else:
             pytest.fail(f"Unhandled corruption: {corruption}")
         return result
@@ -128,3 +153,41 @@ def test_malformed_partition_stops_without_a_score(monkeypatch, tmp_path, phase,
     if phase == "loop":
         assert output["best_score"] is None
         assert output["best_train_score"] is None
+
+
+@pytest.mark.parametrize("threshold", [0.0, 1 / 3, 0.5, 1.0])
+@pytest.mark.parametrize("triggers", [0, 1, 2, 3])
+def test_verdict_validation_accepts_actual_aggregator_boundaries(threshold: float, triggers: int) -> None:
+    cases = [{"query": "positive", "should_trigger": True}, {"query": "negative", "should_trigger": False}]
+    observations = [QueryOutcome.triggered_ok() for _ in range(triggers)]
+    observations += [QueryOutcome.not_triggered_ok() for _ in range(3 - triggers)]
+    rows, summary = _aggregate_results(
+        {case["query"]: observations for case in cases},
+        {case["query"]: case for case in cases}, threshold,
+    )
+    assert RL._validated_results({"results": rows, "summary": summary}, cases, 3, threshold) == rows
+    assert rows[0]["pass"] is (triggers / 3 >= threshold)
+    assert rows[1]["pass"] is (triggers / 3 < threshold)
+
+
+def test_final_verdict_uses_requested_threshold(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    calls = 0
+    held: list[dict] = []
+
+    def evaluate(eval_set: list[dict], **kwargs) -> dict:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return _result(eval_set)
+        held.extend(eval_set)
+        observations = [QueryOutcome.triggered_ok(), QueryOutcome.not_triggered_ok()]
+        rows, summary = _aggregate_results(
+            {case["query"]: observations for case in eval_set},
+            {case["query"]: case for case in eval_set}, kwargs["trigger_threshold"],
+        )
+        return {"results": rows, "summary": summary}
+
+    output = _run(monkeypatch, tmp_path, evaluate, threshold=0.75)
+    assert calls == 2
+    assert output["held_out_score"] == f"{sum(not case['should_trigger'] for case in held)}/{len(held)}"
+    assert not output["exit_reason"].startswith("infrastructure_failed")
