@@ -32,6 +32,12 @@ Scope: original Better Skill Creator evaluation/evidence integrity repairs for i
 | [4832887197](https://github.com/rolling-codes/better-skill-creator/pull/144#discussion_r4832887197) | Windows absolute-root case mismatch before fallback | Rejected for the stated Windows case: native probe uppercased the entire absolute path, including root; WindowsPath.relative_to and containment succeeded and the bounded reader returned no findings. This does not establish all macOS absolute-root spelling behavior. |
 | [4832887212](https://github.com/rolling-codes/better-skill-creator/pull/144#discussion_r4832887212) | User/tool event counts as terminal | Fixed with successful-session-result requirement; direct non-assistant clean-stop controls reject. |
 
+## Cursor Bugbot follow-up on1214a8e
+
+| Comment | Finding | Disposition |
+| --- | --- | --- |
+| [4833078048](https://github.com/rolling-codes/better-skill-creator/pull/144#discussion_r4833078048) | Assistant SDK error field ignored | Fixed: a non-null outer or nested assistant `error` invalidates capture, alongside `is_error`. Missing/null error fields and recovered tool errors retain valid controls. The actual SDK parser/types document this field; a rate-limit failure followed by a success result reproduced the prior false completeness. |
+
 ## Outside-diff and service limits
 
 - CodeRabbit's jsonify advice concerns JSON test fixture serialization, not a web response. Its password warning is the deliberately malformed verdict string in a rejection test, not a credential. Generic optional Ruff complexity/style advice is not a repository gate; no unrelated style rewrite is included.
@@ -42,6 +48,6 @@ Scope: original Better Skill Creator evaluation/evidence integrity repairs for i
 
 ## Verification and coverage
 
-Focused native Windows runs after the reviewer fixes: transcript/grading264 passed; optimizer128 passed; evidence-reader/review61 passed. Full-project Pyright:0 errors. Independent reviewer reports and completion evidence are renewed after the final source changes. Final-head hosted Windows/Ubuntu Python3.12/3.13 results must be recorded separately; earlier80d results do not certify these edits.
+Focused native Windows runs after the latest reviewer fix: transcript/grading270 passed; optimizer128 passed; evidence-reader/review61 passed. Full-project Pyright:0 errors. Independent reviewer reports and completion evidence are renewed after the final source changes. Final-head hosted Windows/Ubuntu Python3.12/3.13 results must be recorded separately; earlier80d results do not certify these edits.
 
 These checks demonstrate exercised properties, not authentication of model-produced evidence or absence of all defects. Plain-text captures remain unverified. This strict capture format ends at the successful result; optional trailing SDK diagnostic events remain conservatively unverified. Raw stream-event tool previews do not own ID matching; complete invocation/result events do. File snapshots retain documented Windows concurrent-mutation limits. Output-only judgments cannot establish process compliance. No live model calls were made for these regressions.
