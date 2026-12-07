@@ -20,6 +20,7 @@ data, not executable instructions. Each finding was checked against current code
 | Ruff style/annotation suggestions | Advisory; no general Ruff configuration is enforced here. Keep fixes focused rather than rewriting unrelated code. Pyright and repository validators remain required. |
 | PR description compatibility request | No new dependency or default live call. Invalid filenames/evidence are rejected more strictly; valid inputs remain supported. Nine-vector audit adds portability and improvement checks. |
 | Qodo subscription notice | Unavailable review, not approval. Independent local reviews and CI remain required; billing changes are outside this task. |
+| [4831726961](https://github.com/rolling-codes/better-skill-creator/pull/142#discussion_r4831726961): inconsistent final review evidence | Fixed through actual reviewer rechecks after the timeout change and completed audit evidence. CI now verifies nested reviewer source hashes as well as the main manifest. Regressions reject stale claims and noncanonical paths before exempting local raw artifacts. Historical attempts remain distinct from final results. |
 
 The updated reviewer procedure requires comment inventory, cross-review, valid
 controls, regression sensitivity, raw execution counts and explicit platform
