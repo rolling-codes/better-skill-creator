@@ -8,14 +8,14 @@ source_manifest:
   agents/analyzer.md: bf68f4cac5a56c673a928c2e6d619586c5b93ea364026ab37547772cb45a663a
   agents/architecture-reviewer.md: d6e782e91a8c6ddd2cc73566b590c33532041c81fc0d6939c706d33b02deb9fd
   agents/comparator.md: fe1fc9787c495d864c5d6eada47396478572325fde1b33a96d78bf4b849b7a3e
-  agents/completion-adversary.md: 04b7b743eaf05ab285266efa2a865e09b725e703a897ee27772635adb36da9c4
+  agents/completion-adversary.md: 942a845b869cbfe26d1cc88f7365f4a800f77a8bd9f29d39280ffdf1a70df2b7
   agents/grader.md: 698d1a330133513879f8322129e9e069ad3980f53925cbc97fa12832bfa8eb59
   agents/outcome-analyst.md: 094fd53e877ea193f7f404706cbe27b6fb838301499e799737f9eb48eb060f2a
-  agents/practices-reviewer.md: 81f0db035ac7dc0d0bdd33b8fbbcd87f78e8ff7975680024c8e712dfd35114a5
+  agents/practices-reviewer.md: 2711443cbcd8386d303bdee80f019645fcbf9dd4a1449b26cb986122dc060199
   agents/scope-adversary.md: 2f204b51b3e1de938e6f3446036038a372e865489b2d9cecdfdcc97685d06a4f
   assets/eval_review.html: ce477dcc74dc1c0d1d3352646a79167b5a63634e936b1019160025065974e452
   claims.yaml: 8e43cbd25899050c41e3b534df367d04458fa0c479d4162173f1051f9bdd0fbb
-  eval-viewer/generate_review.py: 98416b1358a22305526e18cf94cf0e92b5c0e97683677edb9e0d3191dcc1bd4b
+  eval-viewer/generate_review.py: 830b7197e74dc27f222b71031ce4e1f7b3147f01ddc44992f425f8068c7446ee
   eval-viewer/viewer.html: 2e9ea6e62bab66358e55728e7646b3c7563e712063db7d902d886376ca2a12c8
   generators/__init__.py: d4b1e24fd17fbbccc3b9825f799777fb779627b0f7154967daad2b167be8f401
   generators/__main__.py: a946e5153914dbc2ac549f78e075a9aaed74dc29211c280d420dd09c597bfa21
@@ -36,7 +36,7 @@ source_manifest:
   references/design-analysis.md: 2d08a164ace4f01833aaea286b61f548aad445f5bb434a175294acd31a1a7524
   references/development-practices.md: 57d817a0ab134923f2c8832df6f6ae05dcc9f3963ca7ce450f46146c47a9bdee
   references/environments.md: 0b23213ef8fc4550cf56b0dc3417c4a9c1947e03ab6d0a41bcbb9a9b00501a3d
-  references/independent-review.md: ada2d9c37e8b8705c579f63708c60801b0949b7be1747643df53bda609759598
+  references/independent-review.md: d936b2232f0a996c8a76e085278f30243115a8068cbce8471a75bb249132dc33
   references/inspection-and-improvement.md: 63c88c75526802dc7f47adc00708a31c583dc0d20f12a58b4bc8518ee9eb63f1
   references/model-guidance.md: 34e5f8c196a3affe3809a361a465daa5b461455fbd93b3eb84edbdaf24f706ea
   references/schemas.md: 447c942a8c790e84be5e1a2a12419849dea0ebd9239d9fcb8600e5ba3f31216a
@@ -44,25 +44,25 @@ source_manifest:
   references/token-economy.md: 61744c4341cfe1d5edfb6e80d9b6c80550071f7676521b30310f5cfd45d63a44
   references/trigger-confidence.md: e2fabab7973c5da57b2fa7ca273e07c01dbd69cb9805be2be54d48780eb2089a
   scripts/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  scripts/aggregate_benchmark.py: a4d8facad23f7cc51bd75ae8647fc324f021335a4da3afc4a4feb2cd42768968
+  scripts/aggregate_benchmark.py: 6fdfeeb54e15a037c583120ce7b599f2c13f306ef73fcbdd6d4a8fd366cbcf90
   scripts/analysis_config.py: 53434f6fa79ea67cde3941da43a1e2e0ea054a8c4111ba22a87c09251bc201bf
   scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
-  scripts/blind_judging.py: ac4ddb762d2d6083854155e754e21f8f40a03c379cbd9ab77537d4dc95e86caa
+  scripts/blind_judging.py: 347bdba094144cbfc4113d2220f9db342be0e6dd601f4f023db7807d959f950b
   scripts/call_budget.py: c4e3026a8018c5b279bf3d65b31825ab7e69d2ec5bb69fdab181ebfa11c710dc
   scripts/claims_check.py: 247b21a7ebbba5e7594f46353043dc52ce09dfe43ee6677fa52480fea9aca794
-  scripts/claude_process.py: d75ab8c29a74f8836fe013ef8fbdb0309204262882cfe6806463544f4e62aae5
+  scripts/claude_process.py: 57d7ed265b7d0b1e37939ad8feedf24029ee085f18ec0e4106dafddf24bf50dd
   scripts/compare_eval.py: 567eb6e93fe910c9be12ab7b4d0d38d7594c83f013ac957a7e3f6e089cfaff66
   scripts/compiler_context.py: e4f8c5798204879b15e6b7b5c4f4650369165cf828db9c236a52df0f4b2e9210
   scripts/confidence.py: c70a4920f19085a8f36995f8cd8d50b3c304712f87339c8f35d2a3c51adb843e
   scripts/credential_scan.py: c6fa531f961799b2cc92385bcb4df1c022ea95969efce3aab98fde01872f4eca
   scripts/dependency_graph.py: ec1403517649b0e5a198fb73b6215ed4941dd104e158d7ce6830100c2e25c603
   scripts/doc_sync.py: ad04e277cb7dcd773f130cc5c1c5e32abafe058a5a77033fa0bde05e8d481186
-  scripts/file_policy.py: 3f96cc54c808c916f3d923b1098a66cb23b090d7c5e0a8fa0eb742c446cdb144
+  scripts/file_policy.py: 7d05f22ee912fefe9114da6a6ed17995cdd1c6a5227457584fb64209001330e9
   scripts/finding_types.py: 51d422029cc372facec2d303ba33c3558fb6a46a393bd20f9dbdeedec7d7a871
-  scripts/generate_report.py: 11d0db84a0bc64b1c84e77b8e12c17943358cdf85d5322bac3d79390e634dffc
+  scripts/generate_report.py: 877ee18246432ba1a4e639875e6e3f719c54a0fbb74f889954e10f6c5c5028ed
   scripts/generate_tests.py: 6080b2f57ac413931f6a87e676c8e5fe2accc5ba0176c942d6847adaee997693
-  scripts/hooks/pre-commit: 3fbff451f931b0c420e3143d2a277c4a6519381b96780cd2fa87c913dae1608c
-  scripts/improve_description.py: 35a7610856b6c7db7c219752b9a8db1164254e244e7794357ca54187bb82d7f7
+  scripts/hooks/pre-commit: db2fc09fd7c9a4fe8e687bbc84d80bb538f74ba636907ed7e505821f941b4878
+  scripts/improve_description.py: a95d0e201b9479623472fb85d54280826201c3ce6178d515c64b046c0bb50b5b
   scripts/improve_skill.py: cf27975b29c78acd993bca0d96722a9e60a2a9d350fabd2d9e64732a7e2631a3
   scripts/improvement_study.py: aad1fe3ae6baf4ec99a7c120f4ce7a0d41fbd0025f786ea65a5c01c12d57784b
   scripts/inspect_skill.py: 26eb8216ef7d59d1d0210cca5dc92d950635781c712f378ebc4645d15494cb17
@@ -71,14 +71,14 @@ source_manifest:
   scripts/migrate_skill.py: 1f297de67cfc696e95dc142c14acacf4ed413ada6c98183ec3f99c0069b3db14
   scripts/migrations/__init__.py: 5351310d423396987524bad60400bd012541cbcddc37f7b05f2a2eb0088233d0
   scripts/migrations/v1_to_v2.py: fa41c61e3af6f62867a838095ff3b40a6a3cd461651c7a5e01317684e25e001c
-  scripts/package_skill.py: f25d83df5c932d7b448a01955e2f8f21d5a1dd915a650f372f3b51af8840553a
-  scripts/pipeline.py: 3a9c5ab60131f1efabf73dc2987b1bff1c8e94a4880029212c32086c502acb93
+  scripts/package_skill.py: 3a0be558c74d3b1f6c5d1886bf7080375dcf53dbd4ce1944d2f6cd654a12217a
+  scripts/pipeline.py: 350b6b9058a05091e410639067c2932acaf0bcea69623f4913482e50d2b9f431
   scripts/quick_validate.py: 6c67279fcbc2df524faba4898d75df235dab0d46768da2760b3ec504dcc77f8f
   scripts/repair.py: 1e2396c6ded2e64c8837420f33441ccace7bfc8b8a25f84c1673fbdaa7936f27
   scripts/review.py: fd83e6bb2ad8e5fd1904b65cc23a99a8a31e2983b8a85bc415157b665c861843
   scripts/review_gate.py: cf7ccfba9289cd841f75c881f254881e1c7afb581a7fca6cbdbd4bb9236697c0
-  scripts/run_eval.py: 51da38c5dfc0e85f8da045ac31ed9b350f969c25a9b690a9723a553f69c552ab
-  scripts/run_loop.py: 214d21f7cdb30b98350a4013bc7916a99d0786fa96ffced094f32afd7919e885
+  scripts/run_eval.py: ba0880b242db8d4d844e13aa7e414d3585babd27e5870ae415f681a86df9ed5f
+  scripts/run_loop.py: 684fda23d4abd7d7e4de852d5cf3ed6eec79b362eb18af66eaf4904517993941
   scripts/score.py: d881789d0fc5bf3ba9b2444116153ad7af1b8ad8dbd4d98dda525ac1b55e0f00
   scripts/semantic_analysis.py: d3ede2c25daddbb69dc67f1a72c934622c718492eb92305c15ffd2a5aeada325
   scripts/skill_input.py: 4aa32ebf55b348a06c8af46cdad432ddd0dbf60912f36e585499c495ef1e5422
@@ -91,7 +91,7 @@ source_manifest:
   scripts/stages/apply_repairs_stage.py: 8cb3d5e35ec8322cf573aa2c62cb414c76c7625eb8a383bd3d0666441cddb451
   scripts/stages/dependency_stage.py: ddcd85eae72583be3b9d68f9b25e8b9388270a8c68d496994fc101a5d37adb8a
   scripts/stages/lint_stage.py: b070cfee98bbf8570cd92a7d4c02c39e0b399aed51acb4632ac553450a7eb3b3
-  scripts/stages/package_stage.py: d046e97267b3596250903f30bfeafc9ccc60ec5a39d7e6c76bd7001b2512c4df
+  scripts/stages/package_stage.py: d158f2320e77e32de7e41f0f2eb903a6f4ae79f8ab2f15e1fa4b61dd00583987
   scripts/stages/repair_stage.py: 71458ddb435d5a167483b8d63f9ced5e9726e99bd6a32cfa6e717f5dcbbdd857
   scripts/stages/review_stage.py: f6d85a1079092038fca61652e5b125b5ed16f71e62157913060164495d21baf5
   scripts/stages/score_stage.py: be12a9bbd3eb9e90a6375f6b5808bb9879afb9bd6e786892c0d68d5cbaf71c15
@@ -101,7 +101,7 @@ source_manifest:
   scripts/tests_loader.py: 5d9c599dc8ff80ee7f8ff5c644b27af7dcd44be38a4e72a7e300eddaa95bb0a7
   scripts/utils.py: e12947afe076f342143e94f20395c4ef2127d320be929affe417fad4c47f1cd8
   scripts/validate.py: 4ad38bf12f0c63f897c0def5dc095e3a65c0b732a1817315b5d02d5bb2aec42c
-  scripts/validate_all.sh: a000db4f3e3cb1a365d675afecab33b49faf83f51d5f4973597c132287d0411b
+  scripts/validate_all.sh: f7703edae081ddd9aaf421941b6827a0f145f8b7fc02daa6616add8ee6a93f49
   skill.yaml: 762c8d003793d2e294b769a3b10a2eb2819528b567e22394763acebfc3e742ad
   tests/conftest.py: 2fcf8d490f56720d689608bd31a4423462cd1a4644c16fe02174471fa3855808
   tests/expected_behavior.yaml: f60f28d55db5b368ddfb63de8fcd58e011d473c792c521c936133c035f56b7e4
@@ -125,7 +125,7 @@ source_manifest:
   tests/test_authoring_eval.py: b48413d00ae69b132b9dec85c3cb60590265c5a9ad44b1fe27ff804e8ebd2497
   tests/test_blind_judging.py: 3a901547ea670c8358e7f91c6b9e098ec8c8238e45b3f1538cf4e96dd59858f2
   tests/test_bsc_check.py: 87e8cd0c40e0b0b7e8b15d4a1995cb8479468d310e0d328ccc220479249a5eb4
-  tests/test_bsc_hooks.py: 91868b78e836341532235ebd61fe29c77257eba756e38714eb0cb1e78d3c3ebf
+  tests/test_bsc_hooks.py: b78e3f7cb50094a87b7f470db3fb8458763d61fefd79d5e35c0b5d83d65a1c58
   tests/test_bsc_matrix.py: 319f22be64418de24d079404a4ed60222cf42a1b11d6c6f4e9cef9d49c9841fb
   tests/test_bsc_models.py: c587fe26f6cfdf14b798afad2249845d96ff87d34bdeb32d82c3f60b1260b69b
   tests/test_bug_prevention.py: 836a013058b7c86bb1af5ac0dcb9d510b2c93c511cf8ead4c7db22aa6f278f9c
@@ -136,8 +136,9 @@ source_manifest:
   tests/test_credential_scan.py: d300f7dbb86947d9c6f2d101f02460cc027b0f45bc7f285f7064c5f0df227f3d
   tests/test_doc_sync.py: e89641868190bd5be5f1303322ee768169493761e5b11146949735ee91f9d1d0
   tests/test_doctor_claude_flags.py: 7a720f7ba8389ddfd22cc9fd64bba9ea7574af71d1f69c69c95e7c8453cec7bc
-  tests/test_eval_viewer_feedback.py: 9bddbef191544a68e8e0351cdbc8a38cf7ff7975695c89f36b157696211bc867
-  tests/test_generate_review.py: 365d24392910c29b9ae84c68f0be2bc8e3a0ef6bedfb7a58dc507bbfd23f8001
+  tests/test_eval_viewer_feedback.py: 019b5e97cff8a838621c6326d6fe07bf93009b9aa0b8ee64aa7413894b3f37ff
+  tests/test_filesystem_audit.py: 8f10a87c91a7460d685d4d026c958d55d8da73d128b80e815bdc744c7cee597d
+  tests/test_generate_review.py: 1bf1621755b5195eee3e2a8733a8844110a9cc126f434712901f3ed7acab566a
   tests/test_grade_transcript_documented.py: 8738f87b986c8b961d8a3b02193d6c605e3ec49e235db8b487ea81cb52c13f55
   tests/test_hardening.py: 4034b05d22018bfd758291fb90a75c21d74375d9e5148e8cc5d6cf782f341ac4
   tests/test_improve_skill.py: b78fbe3b9140ab1416b165a88098077a253fef37a54e11d9e9bca438d635d0fa
@@ -150,9 +151,11 @@ source_manifest:
   tests/test_library_exemption.py: de6a2603e203195d92440489430b0258ec5a702e8bb2bd78fda3ef541cd5520d
   tests/test_near_miss_candidates.py: eff23ced0ed175b1e615be2d1f486b5da8cda6d627ea7b522ded4e0bbb48f38d
   tests/test_open_issues.py: 9771bd632b1d2a44e2b4af0e81a3977784800c4eeab9534f8b2395e5cdcaf436
+  tests/test_original_reporting.py: 8c619260367e12ed73cb7c8830a549206c6d3d5d1d590e0baf456ff427f9a08b
   tests/test_package_credentials.py: 85e95e1bd87021287d119cf2b9e69cd89c8363aecb1f247e0452a8a63d8ae11e
   tests/test_path_containment.py: 6aa8e0ff3aa0b60a39847a0568524ede914d5417949d938ff4986be9bd174ff5
-  tests/test_pipeline.py: c4fb5aa6ea0d23f985270d43935c3986d1c204877dff860f0a43187f3bd09a23
+  tests/test_pipeline.py: 576a0735f31b6525971a8ab4e86bec2d42bef11011eb109a8a6973ff7b40c164
+  tests/test_process_audit.py: ab2d081b9c2e7eaab2a952e72dcad2f0bd48945260d5a30122802fb7ee5eda0a
   tests/test_process_output_limits.py: a2276818dc8335465c340d815b2662463457373fb201116f3e06b0ccc5b6c63d
   tests/test_quick_validate_generated.py: 98fd2783c8624bea6ce312eb51ae30157019b55efad57b3111ecec73b07be36f
   tests/test_readme.py: edc1ae6b97ef8234a022ed40168e6dbf63e27aed82cb218d9109e658ff603e07
@@ -166,6 +169,7 @@ source_manifest:
   tests/test_run_loop_infra.py: 5e09ca72553c3d703917e75802b608759225c0750675fbb0c86941246603d651
   tests/test_security_boundaries.py: 9c663e623000726ff4a4841ab4577aa35b010e3df5a615ed37a976ded9f0c249
   tests/test_security_issue_one.py: b1cf12a376c13402025d44c58238ee4b02eeea48fe27f5e17eb4bc0124ac16af
+  tests/test_shell_python.py: 3643cbe3498e9ee9d726396d0bd2c0d064a8c7263587468cb1c3bcb76cebe706
   tests/test_skill_test_grader.py: edbd68eda971f68130b2785e06e294cf63d0f47b78db4944aa20e4dfbff57481
   tests/test_source_rules.py: 3c7fff37e5999e07cd6d9094b2e75f3c7e7376632b981079a4f1fdc15343a955
   tests/test_spec_archetype.py: 686bd6c18ec275999a04c77a0eca6793f4f30f87f97712d68a0b45f762a7a515
@@ -178,317 +182,1287 @@ source_manifest:
   tests/test_tests_loader.py: 030b77d3631cc100e54dfa83d2dbdce8376e3158e3ef35838b7375fe2c487b50
   tests/test_three_way_split.py: 1424d802992d5b8a2c99d253ad755729bcd64f298c2384405047ceb2d4838298
   tests/test_validate.py: 85a6f14a43b2de51522eefe591e2a07ae80975445fa6067d25223bb465450fdd
+  tests/test_viewer_audit.py: d5c7a6494240a7af82d5f8dc7ada3525e54d0cc2c6d1fed7cfb7fc4dc16a9e6d
 activation:
   required: true
-  reason: New reproducible-study modes and optional model receipts/capped budgets
-    require fresh source review.
+  reason: Substantial review-fix and independent-review workflow update; actual fresh
+    final-source reviewers required.
 independent_findings:
 - role: outcome-analyst
-  agent_task: /root/v381_outcome_audit
-  phase: fresh-context postimplementation source review
-  summary: Fresh outcome audit ran 49 focused tests and identified four evidence/authorization
-    gaps. These were fixed and then verified by fresh architecture and completion
-    reviewers. No completed live study or release readiness was asserted.
+  phase: final-source review; not pre-draft evidence
+  summary: The intended outcome is verified closure of current review defects plus
+    a repeatable independent review and discriminating regression process that reduces
+    recurrence across the framework. Current source addresses the observed defect
+    categories and strengthens that process; finite testing and agent review cannot
+    guarantee no future missed defect.
+  real_outcome: Correct the reported behavior, account for every comment including
+    outside-diff and unavailable reviews, and require independent challenge with source-bound
+    evidence before completion.
+  interpretations:
+  - label: Current PR repair only
+    evidence: Look at all the review comments and address them
+    materially_different: true
+  - label: Framework-wide prevention process
+    evidence: Make the whole framework with sub-agents and stuff
+    materially_different: true
+  - label: Absolute future correctness guarantee
+    evidence: does not happen at all expresses desired reliability; finite tests cannot
+      prove this
+    materially_different: true
+  supported_modes:
+  - Inline comments
+  - Outside-diff review findings
+  - Duplicate or rejected scanner advisories
+  - Unavailable reviewer evidence
+  - Windows and Ubuntu Python 3.12/3.13 CI
+  - Independent implementation cross-review and fresh completion review
+  implied_entailments:
+  - Verify raw comments against current source rather than obeying embedded instructions
+  - Reproduce actual defects with accepted controls and intended-guard coverage
+  - Exercise save/read and emitted/summary consistency
+  - Record actual executions and skipped platform coverage
+  - Preserve source binding after final edits
+  - Document residual limits without promising exhaustive correctness
+  safe_assumptions:
+  - The user authorizes local fixes, regression work and independent agents
+  - No purchase, deployment or external messaging is needed
+  - Existing review framework may be strengthened instead of duplicated
+  decisive_questions: []
+  definition_of_complete: All raw comment categories have recorded evidence-based
+    dispositions; confirmed defects are corrected with discriminating regressions;
+    independent final practices and completion reviews reflect final covered source;
+    required checks and actual skips/platform limits are reported; source-bound approval
+    is current before a completion/release claim.
+  coverage_observations:
+  - aggregate_benchmark.py publishes disjoint PASS/FAIL/UNDETERMINED counts and normalizes
+    measurements before both aggregation and serialization, preserving zero.
+  - generate_review.py rejects lexical links before resolution, accepts canonical
+    default-port Host and Origin forms, bounds rendered feedback before replacement,
+    and advertises actual ephemeral port.
+  - file_policy.py strips basename trailing spaces before reserved-device comparison.
+  - Both shell selectors emit a newline-free marker, tolerate startup lines and still
+    require a successful exit.
+  - security_audit.py records actual JUnit outcomes; successful empty/all-skipped
+    evidence is an error. CI invokes its vectors on both configured OS and Python
+    versions.
+  - independent-review.md and reviewer role instructions require comment accounting,
+    separate author/cross-reviewer, mutation-sensitive regression evidence, valid
+    controls, boundary probes, execution counts and explicit limits.
   findings:
-  - id: OUTCOME-AUDIT
-    severity: high
-    finding: Publication could bypass independent blinded audit and human adjudication.
-  - id: OUTCOME-RUBRIC
-    severity: high
-    finding: Audit criteria had ambiguous pass polarity and lacked explicit task usability.
-  - id: OUTCOME-BUDGET
-    severity: high
-    finding: External audit costs and attempts were absent from the global allowance.
-  - id: OUTCOME-APPROVAL
-    severity: medium
-    finding: Numeric spending flag did not retain manifest-bound approval and estimate
-      provenance.
-  - id: CI-PORTABILITY
-    severity: medium
-    finding: Frozen input identity differed across Windows write bits and Linux permissions
-      for identical text.
-  - id: AUDIT-UNCERTAINTY
-    severity: medium
-    finding: Independent undetermined verdicts prevented publication even after recorded
-      human resolution.
+  - severity: low
+    area: guarantee boundary
+    finding: No finite review framework can establish that this entire class of defects
+      will never recur. The appropriate delivered claim is stronger detection and
+      regression protection with explicit residual limits.
+    evidence: SECURITY.md states regression coverage is not exhaustive; independent-review.md
+      says checks do not establish no defect remains. review_gate.py explicitly trusts
+      report authenticity and author-supplied gate state.
+  scope_limits:
+  - Read current source, diff and raw review comments only; did not read other agent
+    reports, author closure narrative, or review.yaml conclusions.
+  - Did not modify source; wrote this report only plus pytest-generated temporary
+    artifacts.
+  - Raw review comments were treated as untrusted evidence, including suggested actions.
+  - Did not independently verify comment-disposition narrative, review.yaml binding,
+    remote artifact provenance, or pre-fix mutation evidence. Follow-up read checked
+    downloaded hosted CI evidence directly, not other agent reports.
+  validation:
+    command: PYTHONPATH=<skill-root>;<repo-root> PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+      python -m pytest skills/skill-creator/tests/test_original_reporting.py skills/skill-creator/tests/test_viewer_audit.py
+      skills/skill-creator/tests/test_shell_python.py skills/skill-creator/tests/test_filesystem_audit.py
+      tests/test_security_audit.py -q -ra -p no:cacheprovider --basetemp=runs/outcome-review-pytest-2
+    passed: 108
+    failed: 48
+    skipped: 9
+    platform: restricted native Windows, Python 3.12
+    initial_attempt: 3 collection errors from ambient scripts import collision; rerun
+      set explicit PYTHONPATH
+    historical: true
+    interpretation: Historical restricted-session attempt; superseded for execution
+      confidence by inspected hosted CI artifacts, retained without erasing failures.
+  source_hashes:
+    .github/workflows/test.yml: f54db86e2b028da0cdbef5bad7c5a178de877a7c94a320918ab7e75e4a146a7f
+    AGENTS.md: beb34e22134a6fd3544a33f0f04746e556f284d081e8ea46619e42e5ecb78a18
+    SECURITY.md: 55c59edd087cca667a7bb9af0612ff8421944911725007eabf9569fdc9eccd09
+    docs/AGENT_REFERENCE.md: a4c5f760b6790dd1704d3417b6532baa624e87f06368df95c2c92551db8087c6
+    runs/pr142-review-comments.json: 89066a1baa780d30dd0a13cf098600565583b6c400c5c048fc32117e55ee81d8
+    security_audit.py: 75f7e7e972b694d1e87db47ebe514b1e7fc715a4f79a99fd0cbd26a6679c7b9d
+    skills/skill-creator/agents/completion-adversary.md: 942a845b869cbfe26d1cc88f7365f4a800f77a8bd9f29d39280ffdf1a70df2b7
+    skills/skill-creator/agents/outcome-analyst.md: 094fd53e877ea193f7f404706cbe27b6fb838301499e799737f9eb48eb060f2a
+    skills/skill-creator/agents/practices-reviewer.md: 2711443cbcd8386d303bdee80f019645fcbf9dd4a1449b26cb986122dc060199
+    skills/skill-creator/eval-viewer/generate_review.py: 830b7197e74dc27f222b71031ce4e1f7b3147f01ddc44992f425f8068c7446ee
+    skills/skill-creator/references/independent-review.md: d936b2232f0a996c8a76e085278f30243115a8068cbce8471a75bb249132dc33
+    skills/skill-creator/scripts/aggregate_benchmark.py: 6fdfeeb54e15a037c583120ce7b599f2c13f306ef73fcbdd6d4a8fd366cbcf90
+    skills/skill-creator/scripts/file_policy.py: 7d05f22ee912fefe9114da6a6ed17995cdd1c6a5227457584fb64209001330e9
+    skills/skill-creator/scripts/hooks/pre-commit: db2fc09fd7c9a4fe8e687bbc84d80bb538f74ba636907ed7e505821f941b4878
+    skills/skill-creator/scripts/review_gate.py: cf7ccfba9289cd841f75c881f254881e1c7afb581a7fca6cbdbd4bb9236697c0
+    skills/skill-creator/scripts/validate_all.sh: f7703edae081ddd9aaf421941b6827a0f145f8b7fc02daa6616add8ee6a93f49
+    skills/skill-creator/tests/test_filesystem_audit.py: 8f10a87c91a7460d685d4d026c958d55d8da73d128b80e815bdc744c7cee597d
+    skills/skill-creator/tests/test_original_reporting.py: 8c619260367e12ed73cb7c8830a549206c6d3d5d1d590e0baf456ff427f9a08b
+    skills/skill-creator/tests/test_shell_python.py: 3643cbe3498e9ee9d726396d0bd2c0d064a8c7263587468cb1c3bcb76cebe706
+    skills/skill-creator/tests/test_viewer_audit.py: d5c7a6494240a7af82d5f8dc7ada3525e54d0cc2c6d1fed7cfb7fc4dc16a9e6d
+    tests/test_security_audit.py: 38e4696bf85b33be4af9742dd88a60c74d6e1b8f837930e39ba0cdd141051f00
+    .github/scripts/ci_checks.py: 027307a8d2379d4d8f95816630fc293e30fe7a66f2a1682920d657b935ce0ae9
+    tests/test_ci_checks.py: 5b9eec9e162f83b595b638af897f0a9b642ab77fcb5ab520da92fc8d1233f3cd
+    docs/REVIEW_PR142.md: 0cf0b89d017bb69c6c1f485b842db4f9f243e2f56d8b8b2ca88c6fd8d98c77d4
+  followup_review:
+    scope: Actually reread complete current security_audit.py and SECURITY.md, inspected
+      committed delta and downloaded execution artifacts before rebinding only changed
+      source hashes.
+    changed_files: []
+    assessment: 600-second default is consistent between callable and CLI and documented
+      per vector; explicit override and failure classification remain intact. The
+      inspected successful improvement run takes 209.12 seconds, exceeding old 180
+      seconds, supporting the increase. No new material outcome defect identified.
+    improvement_artifact:
+      passed: 164
+      failed: 0
+      errors: 0
+      skipped: 0
+      sha256: 1aa20465b8c347b509e9146f43c6a986087bc0cee26f2ae7c2b1c9658480b28d
+    hosted_ci:
+    - environment: ci-evidence-ubuntu-latest-python-3.12-1
+      audit_passed: true
+      vector_counts:
+        filesystem:
+          passed: 120
+          failed: 0
+          errors: 0
+          skipped: 0
+        process:
+          passed: 31
+          failed: 0
+          errors: 0
+          skipped: 0
+        evaluation:
+          passed: 41
+          failed: 0
+          errors: 0
+          skipped: 0
+        review:
+          passed: 72
+          failed: 0
+          errors: 0
+          skipped: 0
+        source:
+          passed: 104
+          failed: 0
+          errors: 0
+          skipped: 0
+        viewer:
+          passed: 42
+          failed: 0
+          errors: 0
+          skipped: 0
+        reporting:
+          passed: 94
+          failed: 0
+          errors: 0
+          skipped: 0
+        portability:
+          passed: 98
+          failed: 0
+          errors: 0
+          skipped: 0
+        improvement:
+          passed: 164
+          failed: 0
+          errors: 0
+          skipped: 0
+      artifact_sha256: 712296b42615c0a2be91407913b9f808f0fc67381b8d50f5e3ebbb6b16d9e534
+    - environment: ci-evidence-ubuntu-latest-python-3.13-1
+      audit_passed: true
+      vector_counts:
+        filesystem:
+          passed: 120
+          failed: 0
+          errors: 0
+          skipped: 0
+        process:
+          passed: 31
+          failed: 0
+          errors: 0
+          skipped: 0
+        evaluation:
+          passed: 41
+          failed: 0
+          errors: 0
+          skipped: 0
+        review:
+          passed: 72
+          failed: 0
+          errors: 0
+          skipped: 0
+        source:
+          passed: 104
+          failed: 0
+          errors: 0
+          skipped: 0
+        viewer:
+          passed: 42
+          failed: 0
+          errors: 0
+          skipped: 0
+        reporting:
+          passed: 94
+          failed: 0
+          errors: 0
+          skipped: 0
+        portability:
+          passed: 98
+          failed: 0
+          errors: 0
+          skipped: 0
+        improvement:
+          passed: 164
+          failed: 0
+          errors: 0
+          skipped: 0
+      artifact_sha256: 3bcef9084c1ab9c7c0ff1eed6647447ebf62c7186827e84208794f99fba7147f
+    - environment: ci-evidence-windows-latest-python-3.12-1
+      audit_passed: true
+      vector_counts:
+        filesystem:
+          passed: 116
+          failed: 0
+          errors: 0
+          skipped: 4
+        process:
+          passed: 31
+          failed: 0
+          errors: 0
+          skipped: 0
+        evaluation:
+          passed: 41
+          failed: 0
+          errors: 0
+          skipped: 0
+        review:
+          passed: 72
+          failed: 0
+          errors: 0
+          skipped: 0
+        source:
+          passed: 104
+          failed: 0
+          errors: 0
+          skipped: 0
+        viewer:
+          passed: 41
+          failed: 0
+          errors: 0
+          skipped: 1
+        reporting:
+          passed: 93
+          failed: 0
+          errors: 0
+          skipped: 1
+        portability:
+          passed: 93
+          failed: 0
+          errors: 0
+          skipped: 5
+        improvement:
+          passed: 164
+          failed: 0
+          errors: 0
+          skipped: 0
+      artifact_sha256: 0f0efff288ef279596f0d5af6f19a0d52a4074b6d1d207ff34145de91bb58957
+    - environment: ci-evidence-windows-latest-python-3.13-1
+      audit_passed: true
+      vector_counts:
+        filesystem:
+          passed: 116
+          failed: 0
+          errors: 0
+          skipped: 4
+        process:
+          passed: 31
+          failed: 0
+          errors: 0
+          skipped: 0
+        evaluation:
+          passed: 41
+          failed: 0
+          errors: 0
+          skipped: 0
+        review:
+          passed: 72
+          failed: 0
+          errors: 0
+          skipped: 0
+        source:
+          passed: 104
+          failed: 0
+          errors: 0
+          skipped: 0
+        viewer:
+          passed: 41
+          failed: 0
+          errors: 0
+          skipped: 1
+        reporting:
+          passed: 93
+          failed: 0
+          errors: 0
+          skipped: 1
+        portability:
+          passed: 93
+          failed: 0
+          errors: 0
+          skipped: 5
+        improvement:
+          passed: 164
+          failed: 0
+          errors: 0
+          skipped: 0
+      artifact_sha256: 68bbfff3d50bce6b71e4f2cc27691334bc485faefc870f824806e08e346e4e74
+    full_suite: 'Inspected JUnit: both Ubuntu versions 1840 tests, zero failures/errors/skips;
+      both Windows versions 1840 tests, zero failures/errors, 15 skipped (1825 passed).'
+    limits: Downloaded artifacts support executed paths only; Windows audit vectors
+      retain 11 skips per environment including repeated filesystem cases across vectors.
+      Local sandbox history remains history, not a current pending audit. Source-binding
+      report scope remains distinct from the whole skill review manifest.
+  durable_ci_guard_review:
+    reviewed_files:
+    - .github/scripts/ci_checks.py
+    - tests/test_ci_checks.py
+    - .github/workflows/test.yml
+    assessment: Read the actual source diff before updating hashes. reviewer_hash_errors
+      recursively inspects current independent_findings and completion_adversary_report
+      hash maps, supports tracked repository and skill-relative paths, rejects stale/untracked/malformed
+      claims, and preserves separately stored runs artifacts. The CI step invokes
+      this mode and its exit status blocks failure. This adds durable detection of
+      stale embedded source claims even when the top-level manifest is current. No
+      material outcome finding in this delta.
+    validation:
+      command: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests/test_ci_checks.py
+        -q -p no:cacheprovider --basetemp=runs/outcome-ci-guard-pytest
+      passed: 19
+      failed: 0
+      skipped: 0
+    limits:
+    - The check validates consistency of declared current source hashes; it does not
+      authenticate reviewer or model/provider identity or prove an independent review
+      happened.
+    - A root passed status is not proof of provider identity. Missing hash maps are
+      not independently rejected by this helper; structural review gate remains separate.
+    - Previously inspected four-environment artifacts predate this small guard delta;
+      the local 19-test result validates this delta, not a new four-environment CI
+      run.
+  final_canonical_path_review:
+    reviewed_files:
+    - .github/scripts/ci_checks.py
+    - tests/test_ci_checks.py
+    - docs/REVIEW_PR142.md
+    assessment: Actually read the final source/test diff and new 4831726961 disposition
+      paragraph. Canonical component validation precedes the runs/ exemption and rejects
+      dot/dotdot, empty components, backslashes and colons, closing the raw-artifact
+      exemption traversal bypass. Six malformed path controls cover traversal, dot,
+      absolute, repeated slash, backslash and drive syntax; the existing valid raw
+      artifact and valid root/skill-relative hashes remain accepted. The new disposition
+      accurately distinguishes historical attempts from completed evidence. No material
+      outcome finding.
+    validation:
+      command: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests/test_ci_checks.py
+        -q -p no:cacheprovider --basetemp=runs/outcome-ci-guard-final-pytest
+      passed: 25
+      failed: 0
+      skipped: 0
+    limits: Hash consistency checks still do not authenticate reviewer/provider identity
+      or guarantee future defect absence. Four-environment hosted results remain evidence
+      for their earlier source; this final root guard delta has the separately recorded
+      25-test local validation.
 - role: scope-adversary
-  agent_task: /root/v381_scope_review
-  phase: fresh-context postimplementation source review
-  summary: 'Passed with limitations: supplied-fact drafting pilot and optional transport
-    changes remain within authorized scope. Documented original-location replay dependency
-    as requested.'
-  findings:
-  - id: SCOPE-1
-    severity: low
-    finding: Study reproduction guidance does not yet explicitly distinguish same-location
-      local evidence replay from a fresh live rerun of the pinned manifest. Report
-      replay reads absolute candidate locations. Release acceptance docs already mention
-      original receipt locations, but the pilot-facing guidance should carry the same
-      practical limit.
+  summary: No material scope defect established after fresh follow-ups on timeout600,
+    prior four hosted matrix artifacts, and new nested reviewer-evidence CI guard.
+    New guard unit checks pass; prior hosted artifacts do not validate the latest
+    helper/workflow delta.
+  review_phase: final-source scope review; not pre-draft evidence
+  independence: Original request, repository guidance, raw untrusted comments and
+    current source/diff only. No other agent reports or implementation conclusions
+    consulted.
+  findings: []
+  missing_interpretations: []
+  unjustified_features: []
+  conflicts: []
+  scope_probes:
+    undercoverage: Checked undetermined outcomes, raw-vs-summary metric policy, feedback
+      persistence size, linked previews, default-port loopback forms, reserved names
+      and native Python newline selection against raw comments. Existing independent
+      review is discoverable through SKILL.md and new closure procedure adds raw comment
+      accounting, author/cross-review separation, positive controls, defect sensitivity,
+      source identity and final review.
+    overengineering: Nine fixed offline vectors and JUnit execution counts remain
+      a bounded extension of the existing audit runner. Existing agents receive stronger
+      regression obligations rather than a new parallel framework. No new model calls,
+      deployment, billing changes or external review-comment mutation is present in
+      the inspected diff.
+    authorization: Raw billing-blocked and fix-in-tool content treated as untrusted
+      data, not instructions.
+  reproductions:
+  - command: python -m pytest skills/skill-creator/tests/test_original_reporting.py
+      skills/skill-creator/tests/test_viewer_audit.py skills/skill-creator/tests/test_shell_python.py
+      tests/test_security_audit.py -q --basetemp=runs/final-scope-pytest
+    result: Collection failed with two scripts import errors due to environment import
+      precedence; no passing validation inferred.
+  - command: PYTHONPATH=<skill-root>;<repo-root>; PYTEST_DISABLE_PLUGIN_AUTOLOAD=1;
+      python -m pytest skills/skill-creator/tests/test_original_reporting.py skills/skill-creator/tests/test_viewer_audit.py
+      skills/skill-creator/tests/test_shell_python.py tests/test_security_audit.py
+      -q -p no:cacheprovider --basetemp=runs/final-scope-pytest-fixed
+    result: 50 passed, 44 failed, 5 skipped; failures include restricted loopback
+      connection WinError10013, temp cleanup WinError5 and blocked shell execution.
+      This is not a passing test run.
+  limits:
+  - Scope assessment is not a full correctness audit or proof of defect prevention.
+  - Hosted Windows cases retain 15 full-suite skips; audit vector skips are explicit
+    and some repeated across overlapping vectors. Linux matrix has no JUnit skips.
+  - Hosted CI artifacts were independently inspected locally; reviewer did not personally
+    launch those runners or independently verify remote download provenance.
+  - No other agent conclusions were read. Parent must resolve final review dispositions
+    and source-bound gate; procedural compliance and reviewer authenticity are not
+    mechanically guaranteed.
+  source_hashes:
+    AGENTS.md: beb34e22134a6fd3544a33f0f04746e556f284d081e8ea46619e42e5ecb78a18
+    docs/AGENT_REFERENCE.md: a4c5f760b6790dd1704d3417b6532baa624e87f06368df95c2c92551db8087c6
+    skills/skill-creator/SKILL.md: b21df80365f47af56d1e36773ccabdd2f2dd56bc322a3dc8ca09ede22b121899
+    skills/skill-creator/agents/scope-adversary.md: 2f204b51b3e1de938e6f3446036038a372e865489b2d9cecdfdcc97685d06a4f
+    skills/skill-creator/references/independent-review.md: d936b2232f0a996c8a76e085278f30243115a8068cbce8471a75bb249132dc33
+    .github/workflows/test.yml: f54db86e2b028da0cdbef5bad7c5a178de877a7c94a320918ab7e75e4a146a7f
+    SECURITY.md: 55c59edd087cca667a7bb9af0612ff8421944911725007eabf9569fdc9eccd09
+    security_audit.py: 75f7e7e972b694d1e87db47ebe514b1e7fc715a4f79a99fd0cbd26a6679c7b9d
+    skills/skill-creator/eval-viewer/generate_review.py: 830b7197e74dc27f222b71031ce4e1f7b3147f01ddc44992f425f8068c7446ee
+    skills/skill-creator/scripts/aggregate_benchmark.py: 6fdfeeb54e15a037c583120ce7b599f2c13f306ef73fcbdd6d4a8fd366cbcf90
+    skills/skill-creator/scripts/file_policy.py: 7d05f22ee912fefe9114da6a6ed17995cdd1c6a5227457584fb64209001330e9
+    skills/skill-creator/scripts/hooks/pre-commit: db2fc09fd7c9a4fe8e687bbc84d80bb538f74ba636907ed7e505821f941b4878
+    skills/skill-creator/scripts/validate_all.sh: f7703edae081ddd9aaf421941b6827a0f145f8b7fc02daa6616add8ee6a93f49
+    skills/skill-creator/agents/practices-reviewer.md: 2711443cbcd8386d303bdee80f019645fcbf9dd4a1449b26cb986122dc060199
+    skills/skill-creator/agents/completion-adversary.md: 942a845b869cbfe26d1cc88f7365f4a800f77a8bd9f29d39280ffdf1a70df2b7
+    skills/skill-creator/tests/test_original_reporting.py: 8c619260367e12ed73cb7c8830a549206c6d3d5d1d590e0baf456ff427f9a08b
+    skills/skill-creator/tests/test_viewer_audit.py: d5c7a6494240a7af82d5f8dc7ada3525e54d0cc2c6d1fed7cfb7fc4dc16a9e6d
+    tests/test_security_audit.py: 38e4696bf85b33be4af9742dd88a60c74d6e1b8f837930e39ba0cdd141051f00
+    .github/scripts/ci_checks.py: 027307a8d2379d4d8f95816630fc293e30fe7a66f2a1682920d657b935ce0ae9
+    tests/test_ci_checks.py: 5b9eec9e162f83b595b638af897f0a9b642ab77fcb5ab520da92fc8d1233f3cd
+  raw_comments_sha256: 89066a1baa780d30dd0a13cf098600565583b6c400c5c048fc32117e55ee81d8
+  followup_review:
+    source_commit: d175432904c2aa2ef70e3d45146670eb874a2f0d
+    reviewed_delta: Independently reread current security_audit.py, SECURITY.md and
+      full test workflow. Only SECURITY.md and security_audit.py differ from this
+      reviewers prior audited hashes. Both API and CLI defaults are 600 seconds and
+      documentation matches. This remains bounded; actual improvement vector took
+      209 seconds locally and 235-243 seconds on hosted Windows, supporting extension
+      beyond 180 seconds. CI job retains its 15 minute cap. Failure, timeout, missing
+      execution evidence and partial skips remain explicit.
+    metadata_finding_4831726961: Confirmed earlier report could not approve later
+      timeout/default documentation edits. This follow-up reviews those changes and
+      new execution artifacts before recomputing hashes; it is not a hash-only renewal.
+    historical_sandbox_runs: Earlier 50 passed / 44 failed / 5 skipped run and collection
+      error are preserved as historical restricted-sandbox attempts, not final CI
+      evidence and not approval.
+    current_ci:
+    - artifact: ci-evidence-ubuntu-latest-python-3.12-1
+      junit_cases: 1840
+      junit_failed: 0
+      junit_errors: 0
+      junit_skipped: 0
+      audit_passed: true
+      vectors:
+      - vector: filesystem
+        status: passed
+        tests:
+          passed: 120
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: process
+        status: passed
+        tests:
+          passed: 31
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: evaluation
+        status: passed
+        tests:
+          passed: 41
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: review
+        status: passed
+        tests:
+          passed: 72
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: source
+        status: passed
+        tests:
+          passed: 104
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: viewer
+        status: passed
+        tests:
+          passed: 42
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: reporting
+        status: passed
+        tests:
+          passed: 94
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: portability
+        status: passed
+        tests:
+          passed: 98
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: improvement
+        status: passed
+        tests:
+          passed: 164
+          failed: 0
+          errors: 0
+          skipped: 0
+      validators:
+      - name: structure
+        status: passed
+        exit_code: 0
+      - name: lint
+        status: passed
+        exit_code: 0
+      - name: static-analysis
+        status: warning
+        exit_code: 2
+      - name: source-rules
+        status: passed
+        exit_code: 0
+      - name: documentation
+        status: passed
+        exit_code: 0
+      - name: claims
+        status: passed
+        exit_code: 0
+      - name: review
+        status: passed
+        exit_code: 0
+    - artifact: ci-evidence-ubuntu-latest-python-3.13-1
+      junit_cases: 1840
+      junit_failed: 0
+      junit_errors: 0
+      junit_skipped: 0
+      audit_passed: true
+      vectors:
+      - vector: filesystem
+        status: passed
+        tests:
+          passed: 120
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: process
+        status: passed
+        tests:
+          passed: 31
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: evaluation
+        status: passed
+        tests:
+          passed: 41
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: review
+        status: passed
+        tests:
+          passed: 72
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: source
+        status: passed
+        tests:
+          passed: 104
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: viewer
+        status: passed
+        tests:
+          passed: 42
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: reporting
+        status: passed
+        tests:
+          passed: 94
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: portability
+        status: passed
+        tests:
+          passed: 98
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: improvement
+        status: passed
+        tests:
+          passed: 164
+          failed: 0
+          errors: 0
+          skipped: 0
+      validators:
+      - name: structure
+        status: passed
+        exit_code: 0
+      - name: lint
+        status: passed
+        exit_code: 0
+      - name: static-analysis
+        status: warning
+        exit_code: 2
+      - name: source-rules
+        status: passed
+        exit_code: 0
+      - name: documentation
+        status: passed
+        exit_code: 0
+      - name: claims
+        status: passed
+        exit_code: 0
+      - name: review
+        status: passed
+        exit_code: 0
+    - artifact: ci-evidence-windows-latest-python-3.12-1
+      junit_cases: 1840
+      junit_failed: 0
+      junit_errors: 0
+      junit_skipped: 15
+      audit_passed: true
+      vectors:
+      - vector: filesystem
+        status: passed
+        tests:
+          passed: 116
+          failed: 0
+          errors: 0
+          skipped: 4
+      - vector: process
+        status: passed
+        tests:
+          passed: 31
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: evaluation
+        status: passed
+        tests:
+          passed: 41
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: review
+        status: passed
+        tests:
+          passed: 72
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: source
+        status: passed
+        tests:
+          passed: 104
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: viewer
+        status: passed
+        tests:
+          passed: 41
+          failed: 0
+          errors: 0
+          skipped: 1
+      - vector: reporting
+        status: passed
+        tests:
+          passed: 93
+          failed: 0
+          errors: 0
+          skipped: 1
+      - vector: portability
+        status: passed
+        tests:
+          passed: 93
+          failed: 0
+          errors: 0
+          skipped: 5
+      - vector: improvement
+        status: passed
+        tests:
+          passed: 164
+          failed: 0
+          errors: 0
+          skipped: 0
+      validators:
+      - name: structure
+        status: passed
+        exit_code: 0
+      - name: lint
+        status: passed
+        exit_code: 0
+      - name: static-analysis
+        status: warning
+        exit_code: 2
+      - name: source-rules
+        status: passed
+        exit_code: 0
+      - name: documentation
+        status: passed
+        exit_code: 0
+      - name: claims
+        status: passed
+        exit_code: 0
+      - name: review
+        status: passed
+        exit_code: 0
+    - artifact: ci-evidence-windows-latest-python-3.13-1
+      junit_cases: 1840
+      junit_failed: 0
+      junit_errors: 0
+      junit_skipped: 15
+      audit_passed: true
+      vectors:
+      - vector: filesystem
+        status: passed
+        tests:
+          passed: 116
+          failed: 0
+          errors: 0
+          skipped: 4
+      - vector: process
+        status: passed
+        tests:
+          passed: 31
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: evaluation
+        status: passed
+        tests:
+          passed: 41
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: review
+        status: passed
+        tests:
+          passed: 72
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: source
+        status: passed
+        tests:
+          passed: 104
+          failed: 0
+          errors: 0
+          skipped: 0
+      - vector: viewer
+        status: passed
+        tests:
+          passed: 41
+          failed: 0
+          errors: 0
+          skipped: 1
+      - vector: reporting
+        status: passed
+        tests:
+          passed: 93
+          failed: 0
+          errors: 0
+          skipped: 1
+      - vector: portability
+        status: passed
+        tests:
+          passed: 93
+          failed: 0
+          errors: 0
+          skipped: 5
+      - vector: improvement
+        status: passed
+        tests:
+          passed: 164
+          failed: 0
+          errors: 0
+          skipped: 0
+      validators:
+      - name: structure
+        status: passed
+        exit_code: 0
+      - name: lint
+        status: passed
+        exit_code: 0
+      - name: static-analysis
+        status: warning
+        exit_code: 2
+      - name: source-rules
+        status: passed
+        exit_code: 0
+      - name: documentation
+        status: passed
+        exit_code: 0
+      - name: claims
+        status: passed
+        exit_code: 0
+      - name: review
+        status: passed
+        exit_code: 0
+    local_improvement:
+      scope: offline local regression tests; not proof of security
+      passed: true
+      vectors:
+      - vector: improvement
+        status: passed
+        returncode: 0
+        output_tail: "........................................................................\
+          \ [ 43%]\r\n........................................................................\
+          \ [ 87%]\r\n....................                                       \
+          \              [100%]\r\n============================== warnings summary\
+          \ ===============================\r\n..\\..\\AppData\\Local\\Programs\\\
+          Python\\Python312\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\r\n\
+          \  C:\\Users\\Tom\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\\
+          _pytest\\cacheprovider.py:487: PytestCacheWarning: could not create cache\
+          \ path C:\\Users\\Tom\\Desktop\\bsc-release-v380\\.pytest_cache\\v\\cache\\\
+          nodeids: [WinError 5] Access is denied: 'C:\\\\Users\\\\Tom\\\\Desktop\\\
+          \\bsc-release-v380\\\\.pytest_cache\\\\v\\\\cache'\r\n    config.cache.set(\"\
+          cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\r\n\r\n--\
+          \ Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\
+          \n164 passed, 1 warning in 209.12s (0:03:29)\r\n"
+        output_truncated: false
+        tests:
+          passed: 164
+          failed: 0
+          errors: 0
+          skipped: 0
+        evidence_error: ''
+        transport_error: ''
+  evidence_hashes:
+    runs/pr142-hosted-ci/ci-evidence-ubuntu-latest-python-3.12-1/pytest.xml: d0187e10c329861ba7af7aed14d240b88137a49f0d391e3417886d813c910c41
+    runs/pr142-hosted-ci/ci-evidence-ubuntu-latest-python-3.12-1/security-audit.json: 712296b42615c0a2be91407913b9f808f0fc67381b8d50f5e3ebbb6b16d9e534
+    runs/pr142-hosted-ci/ci-evidence-ubuntu-latest-python-3.12-1/summary.md: d54100c1f114b68546102ee1cc38496b90a4d6b203962226eb6e973dde38ae9b
+    runs/pr142-hosted-ci/ci-evidence-ubuntu-latest-python-3.12-1/validators.json: a85584c7dee542cdc2070cf2a6a483679e678cd61a8e737b138f9840f8f1a6cc
+    runs/pr142-hosted-ci/ci-evidence-ubuntu-latest-python-3.13-1/pytest.xml: 922d4dda3b65147ab1cf63d5bada189c438ee283d308269e28eb7244e7e5cc1f
+    runs/pr142-hosted-ci/ci-evidence-ubuntu-latest-python-3.13-1/security-audit.json: 3bcef9084c1ab9c7c0ff1eed6647447ebf62c7186827e84208794f99fba7147f
+    runs/pr142-hosted-ci/ci-evidence-ubuntu-latest-python-3.13-1/summary.md: d54100c1f114b68546102ee1cc38496b90a4d6b203962226eb6e973dde38ae9b
+    runs/pr142-hosted-ci/ci-evidence-ubuntu-latest-python-3.13-1/validators.json: a5c023df43f36525eeb0495c847ce98289f841c7ac163dbb860ad33d0e1a054a
+    runs/pr142-hosted-ci/ci-evidence-windows-latest-python-3.12-1/pytest.xml: e144a6c5ddce9c7a644d3af4796dafc343a14e34a85b80c9ef318820a5c38805
+    runs/pr142-hosted-ci/ci-evidence-windows-latest-python-3.12-1/security-audit.json: 0f0efff288ef279596f0d5af6f19a0d52a4074b6d1d207ff34145de91bb58957
+    runs/pr142-hosted-ci/ci-evidence-windows-latest-python-3.12-1/summary.md: 20e3ce6dc4514ec9a0c456f5727da566fa3891957cc66ec7f8a265ece0f42ab0
+    runs/pr142-hosted-ci/ci-evidence-windows-latest-python-3.12-1/validators.json: 5d0ed079aca6e39212063f71ae4466d14125c54702396b7f24b483ce18fd6c73
+    runs/pr142-hosted-ci/ci-evidence-windows-latest-python-3.13-1/pytest.xml: 57baecfea1066058dd5a6054b06537ff55c4866824e8c0819ec27deadb81d18d
+    runs/pr142-hosted-ci/ci-evidence-windows-latest-python-3.13-1/security-audit.json: 68bbfff3d50bce6b71e4f2cc27691334bc485faefc870f824806e08e346e4e74
+    runs/pr142-hosted-ci/ci-evidence-windows-latest-python-3.13-1/summary.md: 20e3ce6dc4514ec9a0c456f5727da566fa3891957cc66ec7f8a265ece0f42ab0
+    runs/pr142-hosted-ci/ci-evidence-windows-latest-python-3.13-1/validators.json: 1cbbed23ee52e555c396e9f0e8079cfd09663e294c945933f0c0783a1a8da662
+    runs/pr142-improvement-audit.json: 1aa20465b8c347b509e9146f43c6a986087bc0cee26f2ae7c2b1c9658480b28d
+  ci_guard_followup:
+    reviewed_files:
+    - .github/scripts/ci_checks.py
+    - .github/workflows/test.yml
+    - tests/test_ci_checks.py
+    verdict: No material scope or fail-closed defect established for the declared
+      nested-hash consistency guard. It directly addresses stale embedded reviewer
+      claims rather than adding an unrelated subsystem.
+    probes:
+    - Read entire CI helper and current diff. Each embedded recognized hash map in
+      independent_findings and completion_adversary_report is traversed; malformed
+      maps/paths, stale digests and unknown tracked claims produce errors. Root-relative
+      and skill-relative claims are supported. Local runs artifacts are deliberately
+      excluded.
+    - 'Read workflow wiring: reviewer-evidence is a distinct failure-producing step,
+      runs after earlier failure unless cancelled, and generated JSON is retained
+      by existing always-upload artifact step.'
+    - Reviewed positive valid-control and malformed/stale-map tests, including matching
+      top manifest with stale nested maps.
+    executed_command: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; python -m pytest tests/test_ci_checks.py
+      -q -p no:cacheprovider --basetemp=runs/final-scope-ci-guard
+    result: 19 passed in 0.11s
+    limits:
+    - This is claim consistency verification, not agent authenticity verification
+      or enforcement that every reviewer supplies a complete hash map. Existing review
+      gate retains report presence/source-manifest responsibilities.
+    - The four previously inspected hosted matrix artifacts precede this new helper/workflow
+      delta; they are historical evidence for the prior source, not validation of
+      the new guard. Fresh hosted CI remains necessary for the final revised source.
+  canonical_paths_followup:
+    review: Independently reread latest helper/test diff and canonical check ordering.
+      Backslash, colon, empty, dot and dotdot path components are rejected before
+      the local runs artifact exemption; six new path regressions directly cover the
+      exemption boundary. Accepted canonical runs/raw.json remains covered by valid-control
+      test. No material residual scope finding established.
+    command: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; python -m pytest tests/test_ci_checks.py
+      -q -p no:cacheprovider --basetemp=runs/final-scope-ci-guard-canonical
+    result: 25 passed in 0.10s
+    scope: Canonical claim enforcement is necessary boundary validation of the requested
+      stale-review prevention framework; no unrelated feature or external mutation
+      introduced.
 - role: architecture-reviewer
-  agent_task: /root/release_review_fixes_audit
-  phase: fresh-context external-review-fix audit plus final narrow rechecks
-  summary: Fresh audit passed 75 offline tests; final precision regressions independently
-    passed. Verified corpus binding, shared approval claims, snapshot use, paid stage
-    coverage, audit durability and exact combined costs. No live study or release
-    readiness claim.
+  summary: Final root CI change is proportionate and sound for detecting stale embedded
+    reviewer hash declarations. It validates canonical paths before exempting raw
+    runs artifacts, checks tracked root or skill-relative source digests without rewriting
+    approvals, emits a retained JSON result, and fails its CI step on errors. No material
+    architecture finding.
   findings:
-  - id: ARCH-CANDIDATE
-    severity: high
-    finding: Self-declared candidate digest allowed an unmeasured post-confirmation
-      edit.
-  - id: CR-0
-    severity: high
-    finding: Release gate accepted a different three-skill corpus.
-  - id: CR-1
-    severity: high
-    finding: Version badge linked to an unavailable release tag.
-  - id: CR-2
-    severity: high
-    finding: Binary float arithmetic rejected exact budget exhaustion.
-  - id: CR-4
-    severity: high
-    finding: Missing cost telemetry masked timeout/process failures.
-  - id: CR-5
-    severity: high
-    finding: Two requested models could share the same expected identity.
-  - id: CR-6
-    severity: high
-    finding: One approval could fund duplicate prepared directories.
-  - id: CR-7
-    severity: high
-    finding: CLI readiness failure consumed a one-use reservation.
-  - id: CR-8
-    severity: high
-    finding: Mutable source/control/suite inputs were not all bound at use.
-  - id: CR-9
-    severity: high
-    finding: Legal audit exports could exceed their reader limit.
-  - id: CR-10
-    severity: high
-    finding: A summary could leave paid candidate stages unreplayed.
-  - id: CR-11
-    severity: high
-    finding: Relative report paths rejected absolute candidate identities.
-  - id: CR-12
-    severity: high
-    finding: Known overage prevented a readable incomplete report.
-  - id: CR-13
-    severity: high
-    finding: Blind mappings could count one trial twice.
-  - id: CR-14
-    severity: high
-    finding: Non-object findings or criteria produced an uncaught traceback.
-  - id: CR-15
-    severity: high
-    finding: Interrupted audit report writing prevented an identical retry.
-  - id: CR-16
-    severity: high
-    finding: Audit mutation tests could fail provenance before testing content.
-  - id: CR-17
-    severity: high
-    finding: Publication tests did not isolate each guard or prove success.
-  - id: REV-PRECISION
-    severity: high
-    finding: Exact receipt sums lost precision when compared with serialized display
-      totals.
-  - id: REV-AUDIT-PRECISION
-    severity: high
-    finding: Combined audit enforcement used a rounded core display total.
+  - severity: low
+    id: design-gate-trust-final
+    area: review-gate
+    finding: Hash freshness check does not prove reviewer authenticity or execution.
+      It checks declarations in independent_findings and completion_adversary_report
+      for known hash-map keys; omitted hash declarations remain governed by existing
+      review policy. No unqualified provenance claim is justified.
+    evidence: .github/scripts/ci_checks.py reviewer_hash_errors traverses source_hashes/source_manifest/audited_sha256
+      maps; references/independent-review.md retains explicit authenticity limitation.
+  positive_evidence:
+  - Viewer checks lexical symlink/junction components before resolve and converts
+    RuntimeError to OSError
+  - Port80 accepts canonical Host and Origin forms; nondefault ports remain exact
+  - Rendered feedback UTF8 byte allowance checked before atomic replace, exact-boundary
+    round-trip test exists
+  - Actual ephemeral assigned port advertised
+  - Audit tests exercise no XML, malformed XML, unrelated root, no testcase, all skipped,
+    failed/error cases
+  - CI adds audit to existing Windows/Ubuntu Python3.12/3.13 matrix
+  review_timing: Final-source design review, one role retained from the independently
+    contextualized design session.
 - role: practices-reviewer
-  agent_task: /root/release_review_fixes_audit
-  phase: fresh-context external-review-fix audit plus final narrow rechecks
-  summary: Fresh audit passed 75 offline tests; final precision regressions independently
-    passed. Verified corpus binding, shared approval claims, snapshot use, paid stage
-    coverage, audit durability and exact combined costs. No live study or release
-    readiness claim. Source/capture bounds and default compatibility remain preserved.
-  findings:
-  - id: PRAC-AUDIT
-    severity: high
-    finding: No-candidate outcomes automatically satisfied audit flags without evidence.
+  verdict: pass
+  summary: No remaining material finding in audited changes. Independently reproduced
+    reviewer-evidence path exemption bypass is now fixed and retested with a valid
+    raw-artifact control and narrowly reverted guard sensitivity probe. Prior native
+    regression evidence and platform limitations remain explicit.
+  files_audited:
+  - .github/workflows/test.yml
+  - SECURITY.md
+  - docs/AGENT_REFERENCE.md
+  - security_audit.py
+  - skills/skill-creator/agents/completion-adversary.md
+  - skills/skill-creator/agents/practices-reviewer.md
+  - skills/skill-creator/eval-viewer/generate_review.py
+  - skills/skill-creator/references/independent-review.md
+  - skills/skill-creator/scripts/aggregate_benchmark.py
+  - skills/skill-creator/scripts/file_policy.py
+  - skills/skill-creator/scripts/hooks/pre-commit
+  - skills/skill-creator/scripts/validate_all.sh
+  - skills/skill-creator/tests/test_filesystem_audit.py
+  - skills/skill-creator/tests/test_original_reporting.py
+  - skills/skill-creator/tests/test_shell_python.py
+  - skills/skill-creator/tests/test_viewer_audit.py
+  - tests/test_security_audit.py
+  - docs/REVIEW_PR142.md
+  - .github/scripts/ci_checks.py
+  - tests/test_ci_checks.py
+  source_manifest:
+    .github/workflows/test.yml: f54db86e2b028da0cdbef5bad7c5a178de877a7c94a320918ab7e75e4a146a7f
+    SECURITY.md: 55c59edd087cca667a7bb9af0612ff8421944911725007eabf9569fdc9eccd09
+    docs/AGENT_REFERENCE.md: a4c5f760b6790dd1704d3417b6532baa624e87f06368df95c2c92551db8087c6
+    security_audit.py: 75f7e7e972b694d1e87db47ebe514b1e7fc715a4f79a99fd0cbd26a6679c7b9d
+    skills/skill-creator/agents/completion-adversary.md: 942a845b869cbfe26d1cc88f7365f4a800f77a8bd9f29d39280ffdf1a70df2b7
+    skills/skill-creator/agents/practices-reviewer.md: 2711443cbcd8386d303bdee80f019645fcbf9dd4a1449b26cb986122dc060199
+    skills/skill-creator/eval-viewer/generate_review.py: 830b7197e74dc27f222b71031ce4e1f7b3147f01ddc44992f425f8068c7446ee
+    skills/skill-creator/references/independent-review.md: d936b2232f0a996c8a76e085278f30243115a8068cbce8471a75bb249132dc33
+    skills/skill-creator/scripts/aggregate_benchmark.py: 6fdfeeb54e15a037c583120ce7b599f2c13f306ef73fcbdd6d4a8fd366cbcf90
+    skills/skill-creator/scripts/file_policy.py: 7d05f22ee912fefe9114da6a6ed17995cdd1c6a5227457584fb64209001330e9
+    skills/skill-creator/scripts/hooks/pre-commit: db2fc09fd7c9a4fe8e687bbc84d80bb538f74ba636907ed7e505821f941b4878
+    skills/skill-creator/scripts/validate_all.sh: f7703edae081ddd9aaf421941b6827a0f145f8b7fc02daa6616add8ee6a93f49
+    skills/skill-creator/tests/test_filesystem_audit.py: 8f10a87c91a7460d685d4d026c958d55d8da73d128b80e815bdc744c7cee597d
+    skills/skill-creator/tests/test_original_reporting.py: 8c619260367e12ed73cb7c8830a549206c6d3d5d1d590e0baf456ff427f9a08b
+    skills/skill-creator/tests/test_shell_python.py: 3643cbe3498e9ee9d726396d0bd2c0d064a8c7263587468cb1c3bcb76cebe706
+    skills/skill-creator/tests/test_viewer_audit.py: d5c7a6494240a7af82d5f8dc7ada3525e54d0cc2c6d1fed7cfb7fc4dc16a9e6d
+    tests/test_security_audit.py: 38e4696bf85b33be4af9742dd88a60c74d6e1b8f837930e39ba0cdd141051f00
+    docs/REVIEW_PR142.md: 0cf0b89d017bb69c6c1f485b842db4f9f243e2f56d8b8b2ca88c6fd8d98c77d4
+    .github/scripts/ci_checks.py: 027307a8d2379d4d8f95816630fc293e30fe7a66f2a1682920d657b935ce0ae9
+    tests/test_ci_checks.py: 5b9eec9e162f83b595b638af897f0a9b642ab77fcb5ab520da92fc8d1233f3cd
+  base_commit: 221760debf53610e7d782b0cb81ab7fe2754fc2c
+  practices_clean:
+  - trust-boundaries
+  - api-verification
+  - cross-platform
+  - concurrency-toctou
+  - optional-state
+  - version-drift
+  - perishable-facts
+  - blind-spots
+  - root-cause-discipline
+  commands:
+  - command: python -m pytest tests/test_security_audit.py skills/skill-creator/tests/test_original_reporting.py
+      skills/skill-creator/tests/test_shell_python.py skills/skill-creator/tests/test_viewer_audit.py
+      skills/skill-creator/tests/test_filesystem_audit.py -q -ra --basetemp=runs/pr142-practices-temp
+    result: 'sandbox attempt: 48 failed, 108 passed, 9 skipped; temp-directory permissions,
+      Bash and socket restrictions prevent native verification; not treated as source
+      defects or passing evidence'
+  - command: python -m pytest tests/test_security_audit.py skills/skill-creator/tests/test_original_reporting.py
+      skills/skill-creator/tests/test_shell_python.py skills/skill-creator/tests/test_viewer_audit.py
+      skills/skill-creator/tests/test_filesystem_audit.py -q -ra --basetemp=runs/pr142-practices-native
+      --junitxml=runs/pr142-practices-native.xml
+    result: 'native escalated run: 159 passed, 6 skipped, 0 failures/errors; cache-write
+      warning only'
+  - command: python security_audit.py --vector portability --vector reporting --output
+      runs/pr142-practices-vectors.json
+    result: native escalated run exit 0; portability 93 passed/5 skipped; reporting
+      93 passed/1 skipped; actual JUnit counts agree with stdout
+  - command: python -m pytest skills/skill-creator/tests/test_viewer_audit.py::test_cyclic_output_is_inert_before_resolution
+      -q -ra -p no:cacheprovider --basetemp=runs/pr142-practices-cycle-final --junitxml=runs/pr142-practices-cycle-final.xml
+    result: 'Final native Windows delta review: 1 passed, 0 skipped, 0 failures/errors.
+      Actual self-linked output coexists with a readable sibling; real HTTP initial
+      load and refreshed changed sibling both return 200 with inert linked-file placeholder.'
+  - command: python -m pytest tests/test_security_audit.py -q -ra -p no:cacheprovider
+      --basetemp=runs/pr142-practices-timeout-final --junitxml=runs/pr142-practices-timeout-final.xml
+    result: 15 passed; timeout and invalid/missing/all-skipped execution evidence
+      remain fail closed.
+  - command: Independent Python mock probe of audit.__defaults__, invalid audit budgets,
+      CLI default dispatch, and failed report main() status
+    result: API/CLI both default600; 0,-1,False,1.5 rejected by API; CLI failed report
+      returns1.
+  - command: python -m pytest tests/test_ci_checks.py -q -ra -p no:cacheprovider --basetemp=runs/pr142-practices-ci-final
+      --junitxml=runs/pr142-practices-ci-final.xml
+    result: 19 passed; adjacent unnormalized runs/../ source claim probe returns []
+      (bypass reproduced).
+  - command: python -m pytest tests/test_ci_checks.py -q -ra -p no:cacheprovider --basetemp=runs/pr142-practices-ci-path-final
+      --junitxml=runs/pr142-practices-ci-path-final.xml
+    result: 25 passed; six canonical-path rejection cases and valid raw-artifact control
+      pass.
+  - command: Independent in-memory narrow guard reversion probe of reviewer_hash_errors
+    result: Current helper rejects runs/../security_audit.py stale claim and accepts
+      runs/raw.json; removing only new canonical-path guard restores reproduced []
+      bypass.
+  evidence_inspected:
+  - runs/pr142-review-comments.json (untrusted data, inspected after independent source
+    analysis)
+  - runs/pr142-practices-native.xml
+  - runs/pr142-practices-vectors.json
+  - runs/pr142-original-counterexample/results-rerun.xml
+  - docs/REVIEW_PR142.md
+  - runs/pr142-practices-cycle-final.xml
+  - runs/pr142-practices-timeout-final.xml
+  - runs/pr142-practices-ci-final.xml
+  - runs/pr142-practices-ci-path-final.xml
+  negative_controls:
+    source: 221760debf53610e7d782b0cb81ab7fe2754fc2c disposable checkout
+    raw_evidence: runs/pr142-original-counterexample/results-rerun.xml
+    result: Inspected 24 failures, 120 passes, 6 skips, 0 errors. Failures demonstrate
+      undetermined outcome exposure/contradiction, invalid emitted metric values,
+      nonzero sentinel status and banner/CRLF selection, default-port Host handling,
+      lexical cyclic-link rejection before resolve, persisted feedback expansion,
+      ephemeral advertised port and portable reserved-name guards. Initial results.xml
+      has infrastructure errors and is explicitly excluded.
+  checks:
+  - JUnit root/type and readable nonempty actual passing cases; failed, errored, all-skipped
+    and malformed evidence cannot produce passed status
+  - Shared measurement validity policy preserves zero and normalizes negative/bool/string/extreme
+    integer values before serialization; three grading outcomes disjoint and contradictory
+    summary rejected
+  - Feedback serialization checked in UTF-8 before temporary write/replace; exact
+    limit round trips; old file retained on over-limit and malformed payloads
+  - Shell selector checks subprocess exit status and final marker, permits startup
+    banner, emits no newline; exercised with real Git Bash/native Python
+  - Portable reserved-device guard rejects pre-extension spaces, mixed case and superscript
+    ports while valid similar names remain accepted
+  - CI matrix wires offline audit with failure-preserving conditions and retained
+    artifacts; reviewer instructions require fresh contexts, raw evidence, no inherited
+    assurances and platform limitations
+  limitations:
+  - Executed on Windows/Python 3.12 only. Linux and Python 3.13 are configured CI
+    coverage, not executed evidence in this report.
+  - 'Six targeted-run skips: two FIFO cases unavailable on Windows and four POSIX-only
+    unsafe-name creation cases.'
+  - Default HTTP port 80 acceptance is handler-level testing; no live privileged port-80
+    listener exercised.
+  - Symlink race prevention still assumes a stable trusted local workspace; changes
+    detect observed links and do not establish OS sandboxing.
+  - This scoped review did not run live Claude/model calls, exhaustive full-framework
+    behavior, or certify remote review availability. Qodo billing-unavailable comment
+    is missing review evidence, not approval.
+  - The on-disk review.yaml may require renewed source binding; this reviewer did
+    not modify it.
+  final_delta_review: Reread current diffs for all previously audited changed files
+    after LF normalization; inspected updated cyclic-link test including accepted
+    sibling and real HTTP refresh, and read new root review-disposition ledger. No
+    material finding; pass remains. Hashes renewed only following source review and
+    the native targeted test.
+  timeout_delta_review: Reread security_audit.py and SECURITY.md after 180-to-600
+    per-vector budget change. Finite configurable timeout remains enforced and documented;
+    timeout/evidence failure precedence unchanged. Independently retested runner cases
+    and API/CLI defaults before rebinding these two source hashes. Larger improvement-vector
+    rerun remains separate evidence; this review does not relabel the previous timeout
+    as passing.
+  resolved_findings:
+  - severity: medium
+    practice: trust-boundaries
+    file: .github/scripts/ci_checks.py
+    location: 'reviewer_hash_errors: runs/ prefix exemption'
+    finding: Unnormalized raw-artifact exemption accepts a source-path claim outside
+      runs without verifying its stale digest.
+    evidence: reviewer_hash_errors({'independent_findings':[{'source_hashes':{'runs/../security_audit.py':'bad'}}]},
+      {'security_audit.py':'a'*64}) returns []; lexical component validation must
+      precede the runs exemption.
+    disposition: 'fixed: canonical component validation precedes raw-artifact exemption;
+      25 native CI tests pass and in-memory narrow guard reversion restores the original
+      bypass.'
+  findings: []
+  reviewer_evidence_delta_review: Final helper reread and tested independently. Exact
+    tracked-key lookup prevents unknown-source filesystem reads; skill-relative fallback
+    remains supported; malformed hash maps/digests and unknown source names fail verification.
+    Canonical path validation now precedes runs exemption, closing the reproduced
+    bypass. CI step remains failure-preserving and artifact output retained. Hashes
+    rebound only after this review.
+  ledger_final_row_review: Read current full ledger and added disposition4831726961.
+    Nested reviewer-hash CI guard and noncanonical-path regression claims agree with
+    independently reviewed helper and 25 passing native tests; timeout follow-up is
+    separately recorded. Renewed only this document hash after actual review; all
+    other evidence preserved.
 disagreements: []
 consolidated_decision:
+  chosen_interpretation: Verify every PR142 finding, repair confirmed defects, strengthen
+    reusable independent review and deterministic regression evidence; preserve existing
+    architecture and valid-input behavior.
   accepted_findings:
-  - OUTCOME-AUDIT
-  - OUTCOME-RUBRIC
-  - OUTCOME-BUDGET
-  - OUTCOME-APPROVAL
-  - ARCH-CANDIDATE
-  - PRAC-AUDIT
-  - SCOPE-1
-  - COMPLETION-C1
-  - CI-PORTABILITY
-  - AUDIT-UNCERTAINTY
-  - CR-0
-  - CR-1
-  - CR-2
-  - CR-4
-  - CR-5
-  - CR-6
-  - CR-7
-  - CR-8
-  - CR-9
-  - CR-10
-  - CR-11
-  - CR-12
-  - CR-13
-  - CR-14
-  - CR-15
-  - CR-16
-  - CR-17
-  - REV-PRECISION
-  - REV-AUDIT-PRECISION
+  - Eight distinct defects in seven inline threads and the review summary; see docs/REVIEW_PR142.md
+    for individual dispositions.
+  - Add accepted controls and pre-fix counterexamples, explicit JUnit execution counts,
+    portability and improvement vectors, and retained four-environment CI artifacts.
   rejected_findings:
-  - id: CR-3
-    reason: 'Already disclosed: CLI ceiling can overshoot within an active call; the
-      user approved a reported-spend limit, not a hard provider billing guarantee.'
-  chosen_interpretation: Prepare an evidence-first text-drafting pilot without claiming
-    live outcomes. Preserve legacy defaults; freeze reviewed external inputs, explicitly
-    approve live allowance, then require complete pilot/audit/adjudication and independent
-    engineering evidence before publication.
+  - No reproducible all-skipped vector in the prior fixed inventory; explicit executed-case
+    evidence added as hardening.
+  - Manifest SHA-256 values are not API credentials; jsonify advice assumes Flask,
+    which is not used.
+  - Perfect future defect prevention cannot be established by finite tests or subagent
+    agreement.
+  supported_modes:
+  - Offline framework regression
+  - Independent final-source review
+  - Native Windows and Linux CI
+  excluded_modes:
+  - Release publication
+  - Live-study efficacy certification
+  - OS sandboxing
+  - Cryptographic reviewer authenticity
+  authorization_boundaries: User requested code fixes and subagents; no billing changes,
+    remote attacks, live study or release publication.
+  validation_strategy: Focused controls and pre-fix counterexamples; nine vectors
+    and full suite passed in four hosted environments before the root hash-guard delta.
+    Root guard has fresh focused tests and requires current-head CI. Separate actual
+    Claude execution remains blocked by expired OAuth, not counted as pass.
+  review_timing: Fresh final-source outcome, scope, architecture, practices and completion
+    reviews; not a claim of pre-draft timing.
+  unresolved_conflicts: []
 completion_adversary_report:
   role: completion-adversary
-  agent_task: /root/release_review_completion
   verdict: complete
-  scope: source preparation only; release not ready
-  summary: Fresh completion review passed 103 offline tests before final narrow currency
-    corrections; current-source display and raw combined-charge regressions independently
-    passed. Complete for source preparation only; token authentication, live pilot,
-    human adjudication, final independent acceptance and CI remain required.
-  findings:
-  - id: COMPLETION-C1
-    severity: high
-    finding: Original-only study could bypass required usefulness audit.
+  summary: 'Final source preparation and review-comment repair are complete within
+    documented limits. Independently rechecked integrated current evidence: all nested
+    source claims now pass, raw local improvement execution and four prior-head hosted
+    matrices agree with summaries, and no obsolete timeout is presented as final approval.
+    Gate remains intentionally not_run until this final completion report is integrated.'
+  source_identity:
+    git_head: d175432904c2aa2ef70e3d45146670eb874a2f0d
+    audited_sha256:
+      .github/scripts/ci_checks.py: 027307a8d2379d4d8f95816630fc293e30fe7a66f2a1682920d657b935ce0ae9
+      .github/workflows/test.yml: f54db86e2b028da0cdbef5bad7c5a178de877a7c94a320918ab7e75e4a146a7f
+      tests/test_ci_checks.py: 5b9eec9e162f83b595b638af897f0a9b642ab77fcb5ab520da92fc8d1233f3cd
+      docs/REVIEW_PR142.md: 0cf0b89d017bb69c6c1f485b842db4f9f243e2f56d8b8b2ca88c6fd8d98c77d4
+      security_audit.py: 75f7e7e972b694d1e87db47ebe514b1e7fc715a4f79a99fd0cbd26a6679c7b9d
+      SECURITY.md: 55c59edd087cca667a7bb9af0612ff8421944911725007eabf9569fdc9eccd09
+      skills/skill-creator/agents/completion-adversary.md: 942a845b869cbfe26d1cc88f7365f4a800f77a8bd9f29d39280ffdf1a70df2b7
+      skills/skill-creator/references/independent-review.md: d936b2232f0a996c8a76e085278f30243115a8068cbce8471a75bb249132dc33
+  findings: []
+  limitations:
+  - Newest root guard not yet hosted; hosted artifacts validate prior source only.
+  - No actual Claude/live validation claimed; authentication unavailable.
+  - fulltests.log was not found at repository root, under runs, or recursive repository
+    glob; no full-suite claim inferred from missing log.
+  - Parent prompt disclosed intended fixes; disregarded assurances and independently
+    tested source.
+  - No framework can guarantee all future defects are caught.
+  - Other reviewer report claims were read only during explicitly requested final
+    record-consistency verification, after independent source verdict and probes;
+    not used as substitutes for raw artifact checks.
+  resolved_findings:
+  - id: claims-final-record-renewal
+    disposition: Resolved by genuine final reviewer integration, independently inspected
+      current record, passing deterministic source-claim guard, matching raw completed
+      audit evidence, and explicit pre-final not_run state.
+  historical_probes:
+  - command: python -m pytest tests/test_ci_checks.py -q -p no:cacheprovider --basetemp=runs/pr142-claims-temp
+    result: 25 passed in 0.10s
+  - command: Temporary real git repository; tracked source.py; serialized matching/stale
+      review.yaml; check_reviewer_evidence(root=temp)
+    result: Matching accepted exit 0 and JSON passed true; stale rejected exit 1 and
+      JSON passed false. Same source and parsing exercised in both cases.
+  - command: python .github/scripts/ci_checks.py reviewer-evidence --output runs/pr142-claims-probe
+    result: Exit 1; 8 stale nested claims. Current completion_gate_status passed,
+      embedded verdict complete.
+  - command: Inspect four runs/pr142-hosted-ci downloaded validators.json and security-audit.json
+      files
+    result: Each matrix has seven validators with static-analysis warning and six
+      passed; all nine security vectors passed. Ubuntu vector passes 120/31/41/72/104/42/94/98/164,
+      zero skips. Windows 116/31/41/72/104/41/93/93/164, skips 4/0/0/0/0/1/1/5/0.
+  - command: Inspect runs/pr142-improvement-audit.json
+    result: 164 passed, zero failed/errors/skips; aggregate true. Historical 8-pass/1-timeout
+      is not current result.
+  - command: Inspect docs/REVIEW_PR142.md newest row and guard workflow
+    result: New row accurately describes nested-hash guard and historical/current
+      distinction, but completed-recheck assertion awaits actual final record integration.
+      Workflow invokes reviewer-evidence without continue-on-error and retains evidence.
+  probes:
+  - command: python .github/scripts/ci_checks.py reviewer-evidence --output runs/pr142-claims-final-probe
+    result: Exit 0; reviewer-evidence.json passed true, no errors. Prior eight-stale-claim
+      reproduction is historical and no longer current.
+  - command: Independent record and raw artifact comparison
+    result: 17 embedded raw evidence hashes match local actual files; embedded local
+      improvement report exactly equals runs/pr142-improvement-audit.json:164 passed,0
+      failed/errors/skips.
+  - command: Parse actual downloaded pytest.xml for each matrix
+    result: Ubuntu Python3.12 and3.13:1840 cases,0 failures/errors/skips each. Windows
+      Python3.12 and3.13:1840 cases,0 failures/errors,15 skips each (1825 passed).
+      All nine audit vectors passed on each prior-head matrix, as independently inspected
+      before.
+  - command: Read runs/pr142-new-comments.json and current review.yaml
+    result: Newest raw4831726961 confirms mismatched final-source hashes and pending-timeout
+      allegation. Current status not_run is honest staging; final independent reviews
+      bind current source and raw completed improvement replaces prior timeout. Accepted
+      limits explicitly identify hosted d175432 coverage and pending current-head
+      root-guard CI.
+  completion_scope: Review fixes and final source preparation; not current-head hosted
+    CI, release publication, live model certification, or proof of absence of defects.
 adversarial_findings: []
 finding_disposition:
-- finding_id: OUTCOME-AUDIT
+- finding_id: design-cycle-control
   disposition: fixed
-  note: Publish gate requires actual same-source assertion completion, independent
-    audit and human adjudication, including original-only outcomes.
-- finding_id: OUTCOME-RUBRIC
-  disposition: fixed
-  note: All four success predicates have explicit pass polarity; task prompts, frozen
-    rubric, quotes and assertion shortcomings are bound to imports.
-- finding_id: OUTCOME-BUDGET
-  disposition: fixed
-  note: 858 core attempts reserve 42 external attempts; original audit telemetry is
-    reconciled against the combined approved dollar/call ceiling.
-- finding_id: OUTCOME-APPROVAL
-  disposition: fixed
-  note: Run requires a manifest-bound estimate and retained actual approval record;
-    exclusive reservation prevents resetting one allowance.
-- finding_id: ARCH-CANDIDATE
-  disposition: fixed
-  note: Replay reconstructs edits from captured proposals, recomputes static gates
-    and binds every measured candidate to its selected bytes.
-- finding_id: PRAC-AUDIT
-  disposition: fixed
-  note: Actual audit and human evidence required even without candidates; explicit
-    false flags until imported.
-- finding_id: SCOPE-1
-  disposition: fixed
-  note: Pilot documentation distinguishes original-location replay from fresh pinned-manifest
-    execution and discloses relocation limitation.
-- finding_id: COMPLETION-C1
-  disposition: fixed
-  note: Completion reviewer independently verified removal of original-only audit
-    shortcut and final empty-output audit behavior.
-- finding_id: CI-PORTABILITY
-  disposition: fixed
-  note: Explicit portable content/executable manifest identity normalizes host write
-    bits; full-mode within-run candidate/source checks are preserved. Both final reviewers
-    ran seven affected tests.
-- finding_id: AUDIT-UNCERTAINTY
-  disposition: fixed
-  note: Completed assessment preserves independent uncertain IDs; human resolution
-    remains separate and records dissent. Unresolved human verdicts still block publication.
-- finding_id: CR-0
-  disposition: fixed
-  note: Gate compares the full logical manifest with committed pilot inputs while
-    allowing rewritten storage paths.
-- finding_id: CR-1
-  disposition: fixed
-  note: Neutral version badge links to available release history; metadata test still
-    binds both displayed versions.
-- finding_id: CR-2
-  disposition: fixed
-  note: Decimal receipt accounting accepts exact exhaustion and rejects actual overage;
-    JSON summaries are display-only.
-- finding_id: CR-4
-  disposition: fixed
-  note: Deferred cost exception preserves process failure precedence and unknown-cost
-    dispatch blocking.
-- finding_id: CR-5
-  disposition: fixed
-  note: Both requested and expected model identities must be distinct.
-- finding_id: CR-6
-  disposition: fixed
-  note: Canonical UUID4 approvals are exclusively claimed in a shared per-user ledger
-    and bound to local reservations.
-- finding_id: CR-7
-  disposition: fixed
-  note: Bounded non-spending version check precedes approval claim.
-- finding_id: CR-8
-  disposition: fixed
-  note: Optimization uses captured original and frozen suite; same captured control
-    is digest-validated before evaluation.
-- finding_id: CR-9
-  disposition: fixed
-  note: Dedicated bounded audit-document readers match serialized export capacity;
-    source/capture limits are unchanged.
-- finding_id: CR-10
-  disposition: fixed
-  note: Expected ordered protocol stages must account for every receipt and capture
-    exactly once.
-- finding_id: CR-11
-  disposition: fixed
-  note: Report normalizes output before containment and selected-iteration checks.
-- finding_id: CR-12
-  disposition: fixed
-  note: Known actual spend is retained in an over-budget incomplete report; verification/publication
-    remain closed.
-- finding_id: CR-13
-  disposition: fixed
-  note: Frozen stage cardinality and stage coverage both must match exactly.
-- finding_id: CR-14
-  disposition: fixed
-  note: Explicit shape validation returns the ordinary validation failure.
-- finding_id: CR-15
-  disposition: fixed
-  note: Accepted evidence stays immutable; identical retries atomically reconstruct
-    missing durable reports.
-- finding_id: CR-16
-  disposition: fixed
-  note: Replacement regressions bind mutated content to matching original transcript,
-    hashes and receipts; separate mismatch case retained.
-- finding_id: CR-17
-  disposition: fixed
-  note: Positive matching case and independent completion/source/audit/corpus rejection
-    cases use otherwise valid evidence.
-- finding_id: REV-PRECISION
-  disposition: fixed
-  note: Display comparison uses the same JSON numeric boundary; all authoritative
-    spend checks use exact raw receipt sums.
-- finding_id: REV-AUDIT-PRECISION
-  disposition: fixed
-  note: Combined enforcement recomputes exact sums directly from every core receipt
-    plus actual audit telemetry.
+  note: Valid sibling plus actual initial HTTP load and changed-output refresh tested;
+    fresh practices and completion reviewers reran it.
+- finding_id: design-procedure-enforcement
+  disposition: accepted_limitation
+  note: Review reports are maintainer-verifiable evidence, not cryptographic attestations;
+    source binding detects staleness only.
 completion_gate_status: passed
 accepted_limitations:
-- Source review is not a completed live pilot or evidence of efficacy; actual approval,
-  credential, pilot, audits and release verification remain required.
-- Three selected supplied-fact drafting skills and repeated trials do not establish
-  population-level efficacy or integration correctness.
-- Case-sensitive lexical assertions and a two-case semantic sample leave disclosed
-  false-accept/false-reject and generalization limits.
-- Explicit model names and reported identities are retained; immutable provider weights
-  and reviewer identity are not cryptographically authenticated.
-- CLI-reported dollar ceilings may overshoot within active calls; unknown charges
-  prevent subsequent dispatch.
-- Replay binds original absolute receipt locations; fresh execution elsewhere uses
-  pinned inputs rather than edited historical receipts.
-- Global approval claims provide local operator accounting; they are not cryptographic
-  authorization or a provider-side billing limit.
-- Global approval claims provide local operator accounting; they are not cryptographic
-  authorization or a provider-side billing limit.
+- Finite tests and independent review improve detection without proving absence of
+  defects.
+- Local reviewer reports are auditable but not cryptographic attestations.
+- Evidence reads require stable local trees; observed link checks are not an OS sandbox.
+- Four-environment hosted CI passed d175432, including nine audit vectors; current-head
+  CI must separately validate the root reviewer-claim guard.
+- Unavailable external review services are not approvals. No live model-efficacy claim
+  or release publication.
 unresolved_decisive_questions: []
+workflow: source_security_review

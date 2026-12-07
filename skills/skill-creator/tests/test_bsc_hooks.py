@@ -263,7 +263,8 @@ def test_installed_hook_validates_in_one_process(tmp_path, monkeypatch):
     # The hook prefers python3 but falls back to python; Windows has no python3,
     # so resolve a real interpreter the same way and name the wrapper python3
     # (which Git Bash's `command -v python3` still finds).
-    real = shutil.which("python3") or shutil.which("python") or sys.executable
+    # Wrap the running interpreter; python3 may be a Windows Store launcher.
+    real = sys.executable
     assert real
     bindir = tmp_path / "bin"
     bindir.mkdir()

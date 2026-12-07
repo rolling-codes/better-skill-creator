@@ -51,6 +51,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: python .github/scripts/ci_checks.py validators --output ci-results
 
+      - name: Run adversarial regression vectors (offline)
+        if: ${{ !cancelled() }}
+        run: python security_audit.py --output ci-results/security-audit.json
+
+      - name: Verify current reviewer source claims
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/ci_checks.py reviewer-evidence --output ci-results
+
       - name: Type-check (pyright)
         if: ${{ !cancelled() }}
         run: python -m pyright --project .

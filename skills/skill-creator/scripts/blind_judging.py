@@ -197,8 +197,11 @@ def judge_packet(assertions, *, task, transcript, suffix, integrity, outputs, id
         }
         if not packet["transcript"].strip() and not any(item["content"].strip() for item in packet["outputs"]):
             raise HumanReviewRequired("No usable evidence for a blind model judge")
-    except HumanReviewRequired as exc:
-        return None, pending + [pending_grade(text, str(exc)) for text in residual]
+    except (HumanReviewRequired, OSError, UnicodeError, RecursionError) as exc:
+        # Unreadable or excessively nested evidence cannot support a verdict.
+        reason = (str(exc) if isinstance(exc, HumanReviewRequired)
+                  else "Evidence needs restricted inspection or human review")
+        return None, pending + [pending_grade(text, reason) for text in residual]
     return packet, pending
 
 

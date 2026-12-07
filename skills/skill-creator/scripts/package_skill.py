@@ -13,32 +13,16 @@ Example:
 from __future__ import annotations
 
 import sys
-import time
 import tempfile
 from pathlib import Path
 from scripts.quick_validate import validate_skill
 from scripts.file_policy import excluded_paths, snapshot, copy_snapshot
 from scripts.compiler_context import CompilerContext, StageTrace
+from scripts.pipeline import run_stage as _timed_run
 from scripts.stages import (
     LintStage, SemanticStage, DependencyStage, ReviewStage,
     RepairStage, ApplyRepairsStage, ScoreStage, PackageStage,
 )
-
-
-def _timed_run(stage, ctx: CompilerContext) -> None:
-    """Run a stage and append a StageTrace entry to ctx.trace."""
-    before_diag = len(ctx.diagnostics)
-    before_repairs = len(ctx.repairs)
-    before_applied = len(ctx.applied_fixes)
-    t0 = time.monotonic()
-    stage.run(ctx)
-    ctx.trace.append(StageTrace(
-        stage_name=stage.name,
-        elapsed_ms=round((time.monotonic() - t0) * 1000, 1),
-        diagnostics_added=len(ctx.diagnostics) - before_diag,
-        repairs_proposed=len(ctx.repairs) - before_repairs,
-        repairs_applied=len(ctx.applied_fixes) - before_applied,
-    ))
 
 
 def _print_trace(trace: list[StageTrace]) -> None:

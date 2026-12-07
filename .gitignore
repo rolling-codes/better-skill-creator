@@ -11,3 +11,6 @@ __pycache__/
 dist/
 runs/
 ci-results/
+
+# Local adversarial test reports
+security-results.json

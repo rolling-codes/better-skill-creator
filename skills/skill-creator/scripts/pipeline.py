@@ -20,6 +20,22 @@ class PipelineStage(Protocol):
     def run(self, ctx: CompilerContext) -> None: ...
 
 
+def run_stage(stage: PipelineStage, ctx: CompilerContext) -> None:
+    """Run one stage and record timing and context changes."""
+    before_diag = len(ctx.diagnostics)
+    before_repairs = len(ctx.repairs)
+    before_applied = len(ctx.applied_fixes)
+    t0 = time.monotonic()
+    stage.run(ctx)
+    ctx.trace.append(StageTrace(
+        stage_name=stage.name,
+        elapsed_ms=round((time.monotonic() - t0) * 1000, 1),
+        diagnostics_added=len(ctx.diagnostics) - before_diag,
+        repairs_proposed=len(ctx.repairs) - before_repairs,
+        repairs_applied=len(ctx.applied_fixes) - before_applied,
+    ))
+
+
 class StageRegistry:
     def __init__(self) -> None:
         self._stages: list[PipelineStage] = []
@@ -31,18 +47,7 @@ class StageRegistry:
         return [s.name for s in self._stages]
 
     def _run_stage(self, stage: PipelineStage, ctx: CompilerContext) -> None:
-        before_diag = len(ctx.diagnostics)
-        before_repairs = len(ctx.repairs)
-        before_applied = len(ctx.applied_fixes)
-        t0 = time.monotonic()
-        stage.run(ctx)
-        ctx.trace.append(StageTrace(
-            stage_name=stage.name,
-            elapsed_ms=round((time.monotonic() - t0) * 1000, 1),
-            diagnostics_added=len(ctx.diagnostics) - before_diag,
-            repairs_proposed=len(ctx.repairs) - before_repairs,
-            repairs_applied=len(ctx.applied_fixes) - before_applied,
-        ))
+        run_stage(stage, ctx)
 
     def run_all(self, ctx: CompilerContext) -> None:
         for stage in self._stages:

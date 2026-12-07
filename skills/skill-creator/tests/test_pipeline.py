@@ -486,3 +486,55 @@ def _write_spec_tmp(spec: SkillSpec) -> Path:
     path = td / "spec.yaml"
     path.write_text(spec.to_yaml(), encoding="utf-8")
     return path
+
+
+@pytest.mark.parametrize("entry", ["package", "registry"])
+def test_stage_runner_records_deltas_and_time(monkeypatch, entry):
+    from scripts import pipeline, package_skill
+
+    ticks = iter([10.0, 10.125])
+    monkeypatch.setattr(pipeline.time, "monotonic", lambda: next(ticks))
+    ctx = CompilerContext.create(SKILL_PATH)
+    existing = RepairProposal(rule_id="existing", description="Existing repair", apply=lambda skill: skill)
+    ctx.repairs.append(existing)
+
+    class MutatingStage:
+        name = "mutating"
+        requires = set()
+        provides = set()
+
+        def run(self, ctx: CompilerContext) -> None:
+            ctx.repairs.extend([existing, existing])
+            ctx.applied_fixes.append("fixed")
+
+    if entry == "package":
+        package_skill._timed_run(MutatingStage(), ctx)
+    else:
+        registry = StageRegistry()
+        registry.register(MutatingStage())
+        registry.run_all(ctx)
+    assert ctx.trace == [StageTrace("mutating", 125.0, 0, 2, 1)]
+
+
+@pytest.mark.parametrize("entry", ["package", "registry"])
+def test_stage_runner_preserves_failure_without_success_trace(entry):
+    from scripts import package_skill
+
+    ctx = CompilerContext.create(SKILL_PATH)
+
+    class FailingStage:
+        name = "failing"
+        requires = set()
+        provides = set()
+
+        def run(self, ctx: CompilerContext) -> None:
+            raise RuntimeError("stage failed")
+
+    with pytest.raises(RuntimeError, match="stage failed"):
+        if entry == "package":
+            package_skill._timed_run(FailingStage(), ctx)
+        else:
+            registry = StageRegistry()
+            registry.register(FailingStage())
+            registry.run_all(ctx)
+    assert ctx.trace == []

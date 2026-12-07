@@ -2,7 +2,7 @@ from __future__ import annotations
 import zipfile
 from pathlib import Path
 from scripts.compiler_context import CompilerContext
-from scripts.file_policy import excluded, snapshot, package_files
+from scripts.file_policy import excluded, snapshot, package_files, validate_source_name
 from scripts.finding_types import Finding
 from scripts.credential_scan import scan_credentials
 from scripts.skill_md_utils import extract_referenced_files, extract_referenced_dirs
@@ -39,6 +39,7 @@ class PackageStage:
         skill_filename = out_dir / f"{skill_name}.skill"
 
         try:
+            validate_source_name(skill_name)
             available = ctx.source_snapshot if ctx.source_snapshot is not None else snapshot(skill_path)
             files = package_files(available)
             references = set(ctx.skill_spec.dependencies) | extract_referenced_files(ctx.skill_spec.body)

@@ -39,29 +39,110 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
+import re
+import stat
+import statistics
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+MAX_JSON_BYTES = 16 * 1024 * 1024
+MAX_TREE_ENTRIES = 4096
 
-def calculate_stats(values: list[float]) -> dict:
+
+def _unique_object(pairs: list[tuple[str, object]]) -> dict:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate JSON keys")
+    return result
+
+
+def _read_json_object(path: Path, root: Path) -> dict:
+    """Read bounded regular JSON evidence, rejecting linked workspace inputs."""
+    if not path.resolve().is_relative_to(root.resolve()):
+        raise ValueError(f"Unconfined benchmark input: {path}")
+    for component in (path, *path.parents):
+        if component.is_symlink() or component.is_junction():
+            raise ValueError(f"Linked benchmark input: {path}")
+        if component == root:
+            break
+    if not path.is_file():
+        raise ValueError(f"Expected regular input: {path}")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise ValueError(f"Expected regular input: {path}")
+        data = stream.read(MAX_JSON_BYTES + 1)
+    if len(data) > MAX_JSON_BYTES:
+        raise ValueError(f"Benchmark input too large: {path}")
+    def reject_constant(value: str):
+        raise ValueError(f"Invalid JSON constant: {value}")
+    value = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object,
+                       parse_constant=reject_constant)
+    if not isinstance(value, dict):
+        raise ValueError("Expected JSON object")
+    return value
+
+
+def _check_grade_summary(grading: dict) -> None:
+    """Prevent a numeric summary from overriding recorded assertion outcomes."""
+    if "expectations" not in grading:
+        return  # Legacy summary-only records remain supported.
+    rows = grading["expectations"]
+    if not isinstance(rows, list):
+        raise ValueError("Incomplete grade: expectations must be a list")
+    if not rows:
+        return  # Prepared-run validation rejects empty measured rubrics.
+    from scripts.skill_test import validate_grading
+    if any(not isinstance(row, dict) for row in rows):
+        raise ValueError("Incomplete grade: invalid expectation")
+    texts = [row.get("text") for row in rows]
+    if any(not isinstance(text, str) or not text.strip() for text in texts):
+        raise ValueError("Incomplete grade: invalid rubric")
+    validate_grading(grading, texts)
+    summary = grading.get("summary", {})
+    if not isinstance(summary, dict):
+        raise ValueError("Incomplete grade: expected summary object")
+    passed = sum(row["passed"] for row in rows)
+    undetermined = sum(row.get("verdict") == "UNDETERMINED" for row in rows)
+    failed = len(rows) - passed - undetermined
+    # Accept the legacy non-pass count on input, but publish disjoint outcomes.
+    expected = {"passed": {passed}, "failed": {failed, failed + undetermined},
+                "undetermined": {undetermined}, "total": {len(rows)}}
+    for key, permitted in expected.items():
+        if key in summary and (type(summary[key]) is not int or summary[key] not in permitted):
+            raise ValueError("Grade summary conflicts with expectation judgments")
+    rate = summary.get("pass_rate", passed / len(rows))
+    if (type(rate) not in (int, float) or not 0 <= rate <= 1
+            or not math.isclose(rate, passed / len(rows), abs_tol=0.005000001)):
+        raise ValueError("Grade summary conflicts with expectation judgments")
+    grading["summary"] = {**summary, "passed": passed, "failed": failed,
+                          "undetermined": undetermined, "total": len(rows),
+                          "pass_rate": passed / len(rows)}
+
+
+def _measurement(value: object) -> int | float | None:
+    """Use one validity policy for summary statistics and serialized run values."""
+    if ((type(value) is int and 0 <= value < 2**63)
+            or (type(value) is float and math.isfinite(value) and value >= 0)):
+        return value
+    return None
+
+
+def calculate_stats(values: list) -> dict:
     """Calculate mean, stddev, min, max, and measured count n for a list of values.
 
     ``n`` is the number of values actually measured. ``n == 0`` with ``mean == 0``
     means "not measured" — distinct from a real measured zero (``n > 0``).
     """
-    values = [v for v in values if v is not None]
+    values = [measured for value in values if (measured := _measurement(value)) is not None]
     if not values:
         return {"mean": 0.0, "stddev": 0.0, "min": 0.0, "max": 0.0, "n": 0}
 
     n = len(values)
-    mean = sum(values) / n
-
-    if n > 1:
-        variance = sum((x - mean) ** 2 for x in values) / (n - 1)
-        stddev = math.sqrt(variance)
-    else:
-        stddev = 0.0
+    mean = statistics.mean(values)
+    stddev = statistics.stdev(values) if n > 1 else 0.0
 
     return {
         "mean": round(mean, 4),
@@ -80,25 +161,42 @@ def load_run_results(benchmark_dir: Path, *, require_identity: bool = False) -> 
     or "new_skill"/"old_skill"), each containing a list of run results.
     """
     # Support both layouts: eval dirs directly under benchmark_dir, or under runs/
+    benchmark_dir = Path(benchmark_dir).absolute()
+    if benchmark_dir.is_symlink() or benchmark_dir.is_junction():
+        raise ValueError("Linked benchmark workspace")
+    visited = 0
+
+    def directories(directory: Path, prefix: str = "") -> list[Path]:
+        nonlocal visited
+        if directory.is_symlink() or directory.is_junction():
+            raise ValueError("Linked benchmark directory")
+        found = []
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                visited += 1
+                if visited > MAX_TREE_ENTRIES:
+                    raise ValueError("Benchmark tree entry allowance exceeded")
+                path = Path(entry.path)
+                if (entry.name.startswith(prefix) and entry.is_dir(follow_symlinks=False)
+                        and not entry.is_symlink() and not path.is_junction()):
+                    found.append(path)
+        return sorted(found)
+
     runs_dir = benchmark_dir / "runs"
     if runs_dir.exists():
         search_dir = runs_dir
-    elif list(benchmark_dir.glob("eval-*")):
-        search_dir = benchmark_dir
     else:
-        print(f"No eval directories found in {benchmark_dir} or {benchmark_dir / 'runs'}")
-        return {}
+        search_dir = benchmark_dir
 
     results: dict[str, list] = {}
     run_ids: set[str] = set()
 
-    for eval_idx, eval_dir in enumerate(sorted(search_dir.glob("eval-*"))):
+    for eval_idx, eval_dir in enumerate(directories(search_dir, "eval-")):
         metadata_path = eval_dir / "eval_metadata.json"
         if metadata_path.exists():
             try:
-                with open(metadata_path, encoding="utf-8") as mf:
-                    eval_id = json.load(mf).get("eval_id", eval_idx)
-            except (json.JSONDecodeError, OSError, UnicodeDecodeError):
+                eval_id = _read_json_object(metadata_path, benchmark_dir).get("eval_id", eval_idx)
+            except (ValueError, OSError, RecursionError):
                 eval_id = eval_idx
         else:
             try:
@@ -107,19 +205,20 @@ def load_run_results(benchmark_dir: Path, *, require_identity: bool = False) -> 
                 eval_id = eval_idx
 
         # Discover config directories dynamically rather than hardcoding names
-        for config_dir in sorted(eval_dir.iterdir()):
-            if not config_dir.is_dir():
-                continue
+        for config_dir in directories(eval_dir):
             # Skip non-config directories (inputs, outputs, etc.)
-            if not list(config_dir.glob("run-*")):
+            run_dirs = directories(config_dir, "run-")
+            if not run_dirs:
                 continue
             config = config_dir.name
             if config not in results:
                 results[config] = []
 
-            for run_dir in sorted(config_dir.glob("run-*")):
+            for run_dir in run_dirs:
                 try:
-                    run_number = int(run_dir.name.split("-")[1])
+                    if not re.fullmatch(r"run-\d+", run_dir.name):
+                        raise ValueError("Invalid run name")
+                    run_number = int(run_dir.name[4:])
                 except (IndexError, ValueError):
                     print(f"Warning: Invalid run number in {run_dir}; skipping directory")
                     continue
@@ -130,9 +229,8 @@ def load_run_results(benchmark_dir: Path, *, require_identity: bool = False) -> 
                     continue
 
                 try:
-                    with open(grading_file, encoding="utf-8") as f:
-                        grading = json.load(f)
-                except (json.JSONDecodeError, OSError, UnicodeDecodeError) as e:
+                    grading = _read_json_object(grading_file, benchmark_dir)
+                except (ValueError, OSError, RecursionError) as e:
                     print(f"Warning: Invalid JSON in {grading_file}: {e}")
                     continue
                 if require_identity:
@@ -151,6 +249,8 @@ def load_run_results(benchmark_dir: Path, *, require_identity: bool = False) -> 
                 if require_identity and not grading.get("expectations"):
                     raise ValueError(f"Nonempty rubric required for prepared run {run_dir}")
 
+                _check_grade_summary(grading)
+
                 # Extract metrics
                 result = {
                     "eval_id": eval_id,
@@ -158,6 +258,7 @@ def load_run_results(benchmark_dir: Path, *, require_identity: bool = False) -> 
                     "pass_rate": grading.get("summary", {}).get("pass_rate", 0.0),
                     "passed": grading.get("summary", {}).get("passed", 0),
                     "failed": grading.get("summary", {}).get("failed", 0),
+                    "undetermined": grading.get("summary", {}).get("undetermined", 0),
                     "total": grading.get("summary", {}).get("total", 0),
                     # Model is None until instrumentation records it; the pairing
                     # guard treats all-None as "unverified" (warning), mixed as error.
@@ -175,8 +276,7 @@ def load_run_results(benchmark_dir: Path, *, require_identity: bool = False) -> 
                 timing_file = run_dir / "timing.json"
                 if (result["time_seconds"] is None or result["tokens"] is None) and timing_file.exists():
                     try:
-                        with open(timing_file, encoding="utf-8") as tf:
-                            timing_data = json.load(tf)
+                        timing_data = _read_json_object(timing_file, benchmark_dir)
                         if isinstance(timing_data, dict):
                             if result["time_seconds"] is None:
                                 result["time_seconds"] = timing_data.get("total_duration_seconds")
@@ -184,13 +284,15 @@ def load_run_results(benchmark_dir: Path, *, require_identity: bool = False) -> 
                                 result["tokens"] = timing_data["total_tokens"]
                         else:
                             print(f"Warning: Invalid timing record in {timing_file}: expected a JSON object; ignoring record")
-                    except (json.JSONDecodeError, OSError, UnicodeDecodeError) as e:
+                    except (ValueError, OSError, RecursionError) as e:
                         print(f"Warning: Invalid JSON in {timing_file}: {e}; timing/tokens left unmeasured")
 
                 # Extract metrics if available — missing stays None, not 0.
                 metrics = grading.get("execution_metrics", {})
                 result["tool_calls"] = metrics.get("total_tool_calls")
                 result["errors"] = metrics.get("errors_encountered", 0)
+                for metric in ("time_seconds", "tokens", "tool_calls", "errors"):
+                    result[metric] = _measurement(result[metric])
 
                 # Extract expectations — viewer requires fields: text, passed, evidence
                 raw_expectations = grading.get("expectations", [])
@@ -440,7 +542,7 @@ def generate_benchmark(benchmark_dir: Path, skill_name: str = "", skill_path: st
                     "time_seconds": result.get("time_seconds"),
                     "tokens": result.get("tokens"),
                     "tool_calls": result.get("tool_calls"),
-                    "errors": result.get("errors") or 0,
+                    "errors": result.get("errors"),
                 },
                 "expectations": result["expectations"],
                 "notes": result["notes"]

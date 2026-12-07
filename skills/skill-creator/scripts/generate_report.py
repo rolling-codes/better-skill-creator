@@ -37,10 +37,8 @@ def generate_html(data: dict, auto_refresh: bool = False, skill_name: str = "") 
 <html>
 <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 """ + refresh_tag + """    <title>""" + title_prefix + """Skill Description Optimization</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Lora', Georgia, serif;
@@ -159,19 +157,19 @@ def generate_html(data: dict, auto_refresh: bool = False, skill_name: str = "") 
     best_test_score = data.get('best_test_score')
     best_train_score = data.get('best_train_score')
     score_label = '(val)' if best_val_score is not None else '(test)' if best_test_score else '(train)'
-    split_sizes = f"<strong>Train:</strong> {data.get('train_size', '?')}"
+    split_sizes = f"<strong>Train:</strong> {html.escape(str(data.get('train_size', '?')))}"
     if data.get('val_size', 0) or data.get('held_size', 0):
-        split_sizes += f" | <strong>Val:</strong> {data.get('val_size', 0)} | <strong>Held-out:</strong> {data.get('held_size', 0)}"
+        split_sizes += f" | <strong>Val:</strong> {html.escape(str(data.get('val_size', 0)))} | <strong>Held-out:</strong> {html.escape(str(data.get('held_size', 0)))}"
     if data.get('test_size', 0):
-        split_sizes += f" | <strong>Test:</strong> {data['test_size']}"
+        split_sizes += f" | <strong>Test:</strong> {html.escape(str(data['test_size']))}"
     held_score = data.get('held_out_score')
     held_score_html = f"<p><strong>Held-out Score:</strong> {html.escape(str(held_score))}</p>" if held_score is not None else ''
     html_parts.append(f"""
     <div class="summary">
         <p><strong>Original:</strong> {html.escape(data.get('original_description', 'N/A'))}</p>
         <p class="best"><strong>Best:</strong> {html.escape(data.get('best_description', 'N/A'))}</p>
-        <p><strong>Best Score:</strong> {data.get('best_score', 'N/A')} {score_label}</p>
-        <p><strong>Iterations:</strong> {data.get('iterations_run', 0)} | {split_sizes}</p>
+        <p><strong>Best Score:</strong> {html.escape(str(data.get('best_score', 'N/A')))} {score_label}</p>
+        <p><strong>Iterations:</strong> {html.escape(str(data.get('iterations_run', 0)))} | {split_sizes}</p>
         {held_score_html}
     </div>
 """)
@@ -216,9 +214,9 @@ def generate_html(data: dict, auto_refresh: bool = False, skill_name: str = "") 
 
     # Find best iteration for highlighting
     if test_queries:
-        best_iter = max(history, key=lambda h: h.get("test_passed") or 0).get("iteration")
+        best_iter = max(history, key=lambda h: h.get("test_passed") or 0, default={}).get("iteration")
     else:
-        best_iter = max(history, key=lambda h: h.get("train_passed", h.get("passed", 0))).get("iteration")
+        best_iter = max(history, key=lambda h: h.get("train_passed", h.get("passed", 0)), default={}).get("iteration")
 
     # Add rows for each iteration
     for h in history:
@@ -242,6 +240,9 @@ def generate_html(data: dict, auto_refresh: bool = False, skill_name: str = "") 
             for r in results:
                 runs = r.get("runs", 0)
                 triggers = r.get("triggers", 0)
+                if (type(runs) is not int or type(triggers) is not int
+                        or not 0 <= triggers <= runs):
+                    continue  # Malformed counts are displayed as text, never measured.
                 total += runs
                 if r.get("should_trigger", True):
                     correct += triggers
@@ -268,7 +269,7 @@ def generate_html(data: dict, auto_refresh: bool = False, skill_name: str = "") 
         row_class = "best-row" if iteration == best_iter else ""
 
         html_parts.append(f"""            <tr class="{row_class}">
-                <td>{iteration}</td>
+                <td>{html.escape(str(iteration))}</td>
                 <td><span class="score {train_class}">{train_correct}/{train_runs}</span></td>
                 <td><span class="score {test_class}">{test_correct}/{test_runs}</span></td>
                 <td class="description">{html.escape(description)}</td>
@@ -284,7 +285,7 @@ def generate_html(data: dict, auto_refresh: bool = False, skill_name: str = "") 
             icon = "✓" if did_pass else "✗"
             css_class = "pass" if did_pass else "fail"
 
-            html_parts.append(f'                <td class="result {css_class}">{icon}<span class="rate">{triggers}/{runs}</span></td>\n')
+            html_parts.append(f'                <td class="result {css_class}">{icon}<span class="rate">{html.escape(str(triggers))}/{html.escape(str(runs))}</span></td>\n')
 
         # Add result for each test query (with different background)
         for qinfo in test_queries:
@@ -296,7 +297,7 @@ def generate_html(data: dict, auto_refresh: bool = False, skill_name: str = "") 
             icon = "✓" if did_pass else "✗"
             css_class = "pass" if did_pass else "fail"
 
-            html_parts.append(f'                <td class="result test-result {css_class}">{icon}<span class="rate">{triggers}/{runs}</span></td>\n')
+            html_parts.append(f'                <td class="result test-result {css_class}">{icon}<span class="rate">{html.escape(str(triggers))}/{html.escape(str(runs))}</span></td>\n')
 
         html_parts.append("            </tr>\n")
 

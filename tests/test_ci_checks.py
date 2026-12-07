@@ -14,6 +14,40 @@ ci = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ci)
 
 
+def test_reviewer_claims_accept_matching_repository_and_skill_relative_hashes():
+    tracked = {'security_audit.py': 'a' * 64, 'skills/skill-creator/scripts/tool.py': 'b' * 64}
+    record = {'independent_findings': [{'source_hashes': {'security_audit.py': 'a' * 64}}],
+              'completion_adversary_report': {'source_identity': {'audited_sha256': {'scripts/tool.py': 'b' * 64}}}}
+    assert ci.reviewer_hash_errors(record, tracked) == []
+
+
+@pytest.mark.parametrize('field', ['source_hashes', 'source_manifest', 'audited_sha256'])
+def test_reviewer_claims_reject_stale_embedded_hash_despite_current_top_manifest(field):
+    record = {'source_manifest': {'security_audit.py': 'a' * 64},
+              'independent_findings': [{'role': 'scope-adversary', field: {'security_audit.py': 'b' * 64}}]}
+    assert ci.reviewer_hash_errors(record, {'security_audit.py': 'a' * 64}) == [
+        'Stale reviewer source claim: security_audit.py']
+
+
+def test_reviewer_claims_distinguish_local_raw_artifacts_from_unknown_source():
+    record = {'completion_adversary_report': {'source_hashes': {
+        'runs/raw.json': 'a' * 64, '../outside.py': 'b' * 64}}}
+    assert ci.reviewer_hash_errors(record, {}) == ['Invalid reviewer source path: ../outside.py']
+
+
+@pytest.mark.parametrize('path', ['runs/../security_audit.py', 'runs/./raw.json',
+    '/absolute.py', 'runs//raw.json', 'runs\\raw.json', 'C:/source.py'])
+def test_local_artifact_exemption_cannot_hide_noncanonical_source_claim(path):
+    errors = ci.reviewer_hash_errors({'independent_findings': [{'source_hashes': {path: 'bad'}}]}, {})
+    assert errors == [f'Invalid reviewer source path: {path}']
+
+
+@pytest.mark.parametrize('hashes', [None, [], {'security_audit.py': None}, {12: 'x'}])
+def test_malformed_reviewer_hash_claims_fail_closed(hashes):
+    assert ci.reviewer_hash_errors({'independent_findings': [{'source_hashes': hashes}]},
+                                   {'security_audit.py': 'a' * 64})
+
+
 def test_failed_validator_does_not_hide_later_results(tmp_path, monkeypatch):
     calls = []
 

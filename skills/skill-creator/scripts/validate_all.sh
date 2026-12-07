@@ -21,12 +21,23 @@ SKILL_PATH="$(cd "${1:-.}" && pwd)"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOOLKIT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-if command -v python3 >/dev/null 2>&1; then
-    PY=python3
-elif command -v python >/dev/null 2>&1; then
-    PY=python
-else
-    echo "python3 is not on PATH" >&2
+PY=""
+for candidate in python3 python; do
+    # A command's presence is insufficient: reject non-running Store aliases,
+    # unsupported Python versions, and installations missing PyYAML.
+    # Accept startup banners; emit the final marker without Windows CRLF.
+    if probe="$("$candidate" -c 'import sys
+if sys.version_info < (3, 12):
+    raise SystemExit(1)
+import yaml
+sys.stdout.write("bsc-python-ready")' 2>/dev/null)" &&
+            [ "${probe##*$'\n'}" = "bsc-python-ready" ]; then
+        PY="$candidate"
+        break
+    fi
+done
+if [ -z "$PY" ]; then
+    echo "no working Python 3.12+ with PyYAML found (tried python3 and python)" >&2
     exit 1
 fi
 

@@ -40,6 +40,14 @@ Attempt to prove the skill is incomplete by finding at least one of:
    non-discriminating assertion).
 8. **Regression** — behavior that worked in the previous version and now doesn't.
 
+For code fixes, inspect the comment dispositions and raw execution artifacts.
+Challenge at least one valid end-to-end case and one defect reproduction: can
+the test pass because it failed at an unrelated earlier guard? Do saved and
+reloaded data agree with displayed summaries? Are unexecuted platform cases
+being described as validated? Record the probes, actual counts and limitations;
+do not infer approval from skipped or unavailable reviewers. See the closure
+procedure in `references/independent-review.md`.
+
 For each finding assign a severity. **high/material** findings block completion until
 disposed.
 

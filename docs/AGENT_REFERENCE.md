@@ -278,3 +278,13 @@ license. The v3.7.4 release downloads include that license file. The
 nested license remains for packaged skills. `main` is branch-protected: land
 changes through a feature branch and PR. Run the documented offline gates and
 `claude plugin validate .` before tagging.
+
+## Local multi-vector security checks
+
+Run `python security_audit.py --output security-results.json` from the repository
+root to execute separate offline filesystem, process, evaluation, review, source,
+viewer, reporting, portability and improvement suites with JUnit execution counts.
+See root SECURITY.md for scope, independent-agent
+review procedure, platform limitations and the distinction from OS sandboxing.
+The runner clears ambient pytest options/plugins and uses bounded shared process
+transport; errors and unavailable suites cannot count as passes.

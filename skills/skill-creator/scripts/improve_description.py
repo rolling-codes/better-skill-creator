@@ -169,6 +169,8 @@ Please respond with only the new description text in <new_description> tags, not
         transcript["rewrite_char_count"] = len(shortened)
         description = shortened
 
+    if not description.strip() or len(description) > 1024:
+        raise ValueError("Description proposal must contain 1 to 1024 characters")
     transcript["final_description"] = description
 
     if log_dir:
@@ -218,7 +220,7 @@ def main():
     except TimeoutError as exc:
         print(f"Error: Claude timed out — {exc}", file=sys.stderr)
         sys.exit(1)
-    except RuntimeError as exc:
+    except (RuntimeError, ValueError) as exc:
         print(f"Error: Claude failed — {exc}", file=sys.stderr)
         sys.exit(1)
 
