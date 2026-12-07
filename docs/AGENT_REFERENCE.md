@@ -156,8 +156,9 @@ Tool IDs must be nonempty strings, each invocation must precede exactly one resu
 and duplicate or orphan activity invalidates the capture. Matching covers top-level
 tool events, legacy assistant `tool_calls`/tool-role results, and full Claude message
 content blocks. Partial `stream_event` previews are ignored rather than counted again.
-Empty assistant envelopes are not activity; assistant execution-error flags invalidate
-the capture, while a matched failed tool result may be recovered before session success.
+Empty assistant envelopes are not activity; assistant `is_error` flags or non-null
+`error` fields invalidate the capture, while a matched failed tool result may be
+recovered before session success.
 
 **Compiler pipeline.** `compiler_context.py` (`CompilerContext`) + `pipeline.py`
 (`StageRegistry.run_all`) + `scripts/stages/` run a staged quality gate (lint → semantic → dependency

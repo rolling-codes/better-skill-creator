@@ -84,7 +84,7 @@ source_manifest:
   scripts/skill_input.py: 4aa32ebf55b348a06c8af46cdad432ddd0dbf60912f36e585499c495ef1e5422
   scripts/skill_ir.py: ba4e3567678f06aa7cccead548af6572610bf756be8b23badf3a282fff5e4bcb
   scripts/skill_md_utils.py: d471e1fbaa014bbd78778687cdba3c4e1bfd790aba887fdaa15277b4bf68466e
-  scripts/skill_test.py: 1386038dd1187eebdbd628e2084a27f2eda2027d05a7672cc10cc7b910925c16
+  scripts/skill_test.py: c2eb32a04dfb8aee6e9030b63b366d8f203d4e2a785c734a7d2a0426fcfb8cb3
   scripts/source_rules.py: e8ad11e81afae9f86762571f2c3876d10cca328c45201f2a53938afecac82daa
   scripts/spec.py: f029a43c041135a82ef227262cbd786e45413b07ffe3b8004b7bd8af20cf6a66
   scripts/stages/__init__.py: f66b469e6e273f47858501e913e9289a699d77658f75f03fb1905f3fb54eddfc
@@ -183,22 +183,20 @@ source_manifest:
   tests/test_study_receipts.py: 19f0748963681f7340918db121d8e38206b50428c7861befbd6857f33878e9bb
   tests/test_tests_loader.py: 030b77d3631cc100e54dfa83d2dbdce8376e3158e3ef35838b7375fe2c487b50
   tests/test_three_way_split.py: 62ec2ec16bf63c2b88450c5212bb02fc6fbfdcb482d950a9bce0039f94e99103
-  tests/test_transcript_evidence_integrity.py: afc3ecdd7fe7d3dee38e1e5c6ef33abbb5ebac7573f72dd45146e8a694a08695
+  tests/test_transcript_evidence_integrity.py: f91b089fbe7d9c66f0278996488829c7997be9ebdbd31fecbcfa906760d40fcb
   tests/test_validate.py: 85a6f14a43b2de51522eefe591e2a07ae80975445fa6067d25223bb465450fdd
   tests/test_viewer_audit.py: d5c7a6494240a7af82d5f8dc7ada3525e54d0cc2c6d1fed7cfb7fc4dc16a9e6d
 activation:
   required: true
-  reason: Focused issue143/PR144 repair plus substantive closure of all current CodeRabbit/Sourcery/Cursor
-    findings; independent final-byte reviews and fresh completion adversary performed
-    after last source edits.
+  reason: Focused issue143/PR144 repairs and all16 inline review findings; substantive
+    current-byte independent reviews and fresh SDK-error completion adversary completed
+    after last source edit.
 independent_findings:
 - role: outcome-analyst
-  summary: 'Renewed final-source outcome review finds current repair aligned with
-    the focused issue: transcript grading requires meaningful ordered matched activity
-    and successful session completion; optimizer validates partition identity and
-    verdicts against trigger measurements and requested threshold; behavioral evidence
-    uses bounded captured bytes with volume identity fallback. No blocking outcome
-    defect established in reviewed scope.'
+  summary: 'Final-source outcome review renewed after assistant SDK error repair:
+    outer or nested non-null error fields now invalidate capture and demote optimistic
+    grades, while null error fields and recovered tool failures preserve valid cases.
+    No blocking outcome defect established in the reviewed focused repair scope.'
   real_outcome: Publish a focused repair PR for the original Claude Code project so
     transcript-based behavioral PASS verdicts require complete evidence, optimizer
     partition scores identify exactly the requested clean query executions, and behavioral
@@ -216,8 +214,8 @@ independent_findings:
       PR publication, merge, or release verification was performed by this reviewer.
     - file_policy.py reviewed snapshot and manifest helpers; docs and skill_test.py
       reviewed relevant sections rather than every unrelated path.
-    reviewed_revision: 80d637be4279f6b426e2f9015691e42669b17990 plus final reviewed
-      runtime/test/doc working-tree delta after reviewer triage
+    reviewed_revision: 1214a8e6558ef48b86bfcce82fdcdda8e36115a1 plus final assistant
+      SDK error four-file delta
   interpretations:
   - label: Focused repair of original project
     evidence: Assignment and issue 143 scope require the existing Claude project repaired
@@ -273,56 +271,56 @@ independent_findings:
     trailing SDK diagnostics conservatively invalidate completeness. This is a documented
     local capture contract, not a claim that SDKs never emit trailing events.
   checks:
-  - name: Substantive final-source reread
+  - name: SDK assistant error substantive reread
     result: No blocking outcome defect established
-    evidence: Read current run_loop _validated_results and diff, skill_test integrity
-      rewrite and new tool-ID/error/empty-activity controls, review_gate volume-identity
-      fallback and evidence open spies, changed optimizer fixtures, user/architecture
-      docs and docs/REVIEW_PR144.md closure account. Corrected fixtures preserve genuine
-      negative cases by making trigger measurements consistent with intended pass
-      status rather than relaxing validation.
-    limitations: Closure-document external comment links and parent test counts were
-      read as attributed claims, not independently verified hosted evidence. Full
-      final-head CI and renewed review-record completion remain parent responsibilities;
-      reviewer statuses alone were not used to conclude correctness.
-  - name: Independent targeted final-source probes
+    evidence: 'Read complete current four-file diff: skill_test assistant error condition
+      now checks both outer/nested non-null error as well as is_error; regression
+      tests cover null, rate_limit and max_output_tokens for outer/nested placement
+      through both integrity and grading; architecture and PR closure docs describe
+      matching behavior. Earlier reviewed partition validation and evidence capture
+      remain unchanged. Subsequently inspected saved actual comment 4833078048 in
+      runs/pr144-inline-comments-current.json and runs/pr144-bugbot-error-review.json:
+      the latter reports earlier synthetic rate_limit false completeness and official
+      SDK top-level error parsing, explicitly identifying moving source URLs and no
+      live CLI reproduction.'
+    limitations: Saved comment and independent contract/probe report were inspected,
+      not independently fetched or reexecuted. max_output_tokens is a synthetic defensive
+      case, not confirmed current SDK enum. Final current-delta hosted CI and restarted
+      review gate remain pending parent verification; earlier green CI does not certify
+      these changed bytes.
+  - name: Independent SDK error and recovered-tool controls
     command: python -m pytest skills/skill-creator/tests/test_transcript_evidence_integrity.py
-      skills/skill-creator/tests/test_final_holdout_integrity.py -q -k 'malformed_tool_ids
-      or tool_activity_must_match or parallel_tools or empty_assistant or assistant_error
-      or partial_tool_preview or intermediate_generic or actual_aggregator_boundaries'
-      --basetemp=runs/outcome-final-probes
-    result: 89 passed, 132 deselected
-    limitations: Targeted parser/aggregator controls only; no duplicate full suite,
-      live model efficacy test, native macOS test or hosted CI claim.
+      -q -k 'assistant_sdk_error or recovered_tool_failure or parallel_tools_can_return'
+      --basetemp=runs/outcome-sdk-error-probes
+    result: 10 passed, 112 deselected
+    limitations: No full duplicate suite, live model calls, efficacy or final CI claim.
   source_hashes:
     AGENTS.md: beb34e22134a6fd3544a33f0f04746e556f284d081e8ea46619e42e5ecb78a18
-    docs/AGENT_REFERENCE.md: 780d97b2976ce1ba64bfcd5d08576739f4bce942db856dea415cc74dd231864d
+    docs/AGENT_REFERENCE.md: 6d736c196004b962aaa3ef01f32f913d02b8952eeb07497d0f79fdfdd88252bb
     docs/USER_GUIDE.md: bf45c12d9df8c8d0cec74219eb1a95b78d2faaeec3c2f1a92323cc7a0d7725bf
     skills/skill-creator/agents/outcome-analyst.md: 094fd53e877ea193f7f404706cbe27b6fb838301499e799737f9eb48eb060f2a
     skills/skill-creator/scripts/review_gate.py: d9f6a2779e1f0b47458592b9db4adf06a6df004db87d82001ae1f82f6bdde7cd
     skills/skill-creator/scripts/run_loop.py: 5c70ccf875c4a1f44f8867e7cca9d80b94696e9a1a0dfc7a7fde9eb8ef622adb
-    skills/skill-creator/scripts/skill_test.py: 1386038dd1187eebdbd628e2084a27f2eda2027d05a7672cc10cc7b910925c16
+    skills/skill-creator/scripts/skill_test.py: c2eb32a04dfb8aee6e9030b63b366d8f203d4e2a785c734a7d2a0426fcfb8cb3
     skills/skill-creator/scripts/file_policy.py: 7d05f22ee912fefe9114da6a6ed17995cdd1c6a5227457584fb64209001330e9
     skills/skill-creator/tests/test_final_holdout_integrity.py: 1f6a2e1e880c953d9c9751c84f8338409ccb498c6786bdeb0810693f8326df7a
     skills/skill-creator/tests/test_review_evidence_capture.py: 0c59ecb58fb9df10fc0911cba900e01f553cd42122907ebf76560042b952ca3f
-    skills/skill-creator/tests/test_transcript_evidence_integrity.py: afc3ecdd7fe7d3dee38e1e5c6ef33abbb5ebac7573f72dd45146e8a694a08695
+    skills/skill-creator/tests/test_transcript_evidence_integrity.py: f91b089fbe7d9c66f0278996488829c7997be9ebdbd31fecbcfa906760d40fcb
     skills/skill-creator/scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
     skills/skill-creator/tests/test_skill_test_grader.py: 84528620c5c1e179ec41d09b8c1eb7640154b508df88d5568e25e57a2f399d62
     skills/skill-creator/tests/test_three_way_split.py: 62ec2ec16bf63c2b88450c5212bb02fc6fbfdcb482d950a9bce0039f94e99103
-    docs/REVIEW_PR144.md: 200fd07e04a2fbd73f12bad02c9ed6c3d6aad12c0b2624ae914f34bdc33929a2
+    docs/REVIEW_PR144.md: 322618d53dd55d44c271b846f055491e8f0c3f74013200a396c9ad76860cdea6
     skills/skill-creator/tests/test_hardening.py: b5f9aaef8ff906319d4f2acd087e812f0ad305bf79777ada0e547eacf66e1941
     skills/skill-creator/tests/test_security_boundaries.py: 82dc3c143181357de7dd767b623cd1fdc3bb4a3dc84fa9ceeba304b8c75cd61a
     skills/skill-creator/tests/test_infra_failure_diagnostics.py: dc7ebb6a3d9c0cc8287a4160c22d3968f94d6188f191ffa1411989c64481a0d8
   historical_evidence_artifact: runs/repair-outcome-review-history.json
 - role: scope-adversary
   phase: final-source
-  reviewed_commit: 80d637be4279f6b426e2f9015691e42669b17990
-  summary: No blocking scope findings after substantive review of final follow-up
-    delta from80d637b, current integrity and result validation logic, corresponding
-    regressions and PR144 closure document. The additional ID/activity/error and measurement-consistency
-    checks repair concrete false-completeness and score-integrity failures within
-    issue143 scope. No adaptation, merge, publication or live-model efficacy claim
-    is introduced.
+  reviewed_commit: 1214a8e6558ef48b86bfcce82fdcdda8e36115a1
+  summary: No blocking scope findings after substantive final assistant.error correction
+    review. The outer/nested SDK error guard closes another concrete false-completeness
+    path within original issue143 repair scope; no Codex adaptation, merge, publication,
+    or live-model efficacy claim is introduced.
   findings: []
   missing_interpretations: []
   unjustified_features: []
@@ -368,6 +366,12 @@ independent_findings:
     requires final-head hosted results to be recorded separately. Parent Bugbot artifact
     confirms uppercase absolute path, successful relative_to/containment, and empty
     gate findings on Windows.
+  - Latest delta checks non-null outer or nested assistant.error alongside is_error,
+    preserves null/missing error acceptance, and restricts this additional check to
+    assistant envelopes so recovered failed tool results retain existing controls.
+    Closure document now explicitly accounts for16 inline findings (5 CodeRabbit,8
+    Sourcery,3 Bugbot), including4833078048 on1214a8e; prior Windows false-positive
+    disposition remains narrowly bounded.
   actual_checks:
   - command: python -m pytest skills/skill-creator/tests/test_final_holdout_integrity.py
       skills/skill-creator/tests/test_review_evidence_capture.py skills/skill-creator/tests/test_transcript_evidence_integrity.py
@@ -394,6 +398,12 @@ independent_findings:
     Bugbot/Sourcery triage artifacts and initial raw inline comments. Executed seven
     transcript ID/activity/error controls plus two requested-threshold controls; all
     nine passed. No duplicate full suite or live model run.'
+  - 'Latest substantive renewal: read current four-file source/test/documentation
+    delta, assistant classification and error-check context, complete closure document,
+    and actual saved Bugbot4833078048 comment bound to1214a8e. Executed all six combinations
+    of outer/nested error with null/rate_limit/max_output_tokens and checked both
+    completeness and PASS versus UNDETERMINED grading. Six passed. No full suite or
+    live model call.'
   limits:
   - This report is independent final-source scope review, not a full-suite pass or
     live Claude compatibility claim. Parent owns broader verification.
@@ -419,36 +429,42 @@ independent_findings:
     Full current remote discussion was not independently fetched by this reviewer.
     Review record is being completed by parent after these reports, so report does
     not certify completion gate itself.'
+  - 'Latest follow-up: parent reports270 focused transcript passes and Pyright0. Prior1214a8e
+    four-matrix green is historical evidence only; final delta hosted CI remains unverified
+    here. Source-bound record was restarted and pending during this review; parent
+    completes record after receiving reports. SDK field-contract verification belongs
+    to parent evidence; this reviewer checked actual raw finding and current deterministic
+    behavior, not a newly fetched SDK source.'
   source_hashes:
     AGENTS.md: beb34e22134a6fd3544a33f0f04746e556f284d081e8ea46619e42e5ecb78a18
-    docs/AGENT_REFERENCE.md: 780d97b2976ce1ba64bfcd5d08576739f4bce942db856dea415cc74dd231864d
+    docs/AGENT_REFERENCE.md: 6d736c196004b962aaa3ef01f32f913d02b8952eeb07497d0f79fdfdd88252bb
     docs/USER_GUIDE.md: bf45c12d9df8c8d0cec74219eb1a95b78d2faaeec3c2f1a92323cc7a0d7725bf
     security_audit.py: f9cc63baa3071f1be762f89b7509fd1872fdf498295558a1831c12c5b8da88fc
     skills/skill-creator/agents/scope-adversary.md: 2f204b51b3e1de938e6f3446036038a372e865489b2d9cecdfdcc97685d06a4f
     skills/skill-creator/scripts/review_gate.py: d9f6a2779e1f0b47458592b9db4adf06a6df004db87d82001ae1f82f6bdde7cd
     skills/skill-creator/scripts/run_loop.py: 5c70ccf875c4a1f44f8867e7cca9d80b94696e9a1a0dfc7a7fde9eb8ef622adb
-    skills/skill-creator/scripts/skill_test.py: 1386038dd1187eebdbd628e2084a27f2eda2027d05a7672cc10cc7b910925c16
+    skills/skill-creator/scripts/skill_test.py: c2eb32a04dfb8aee6e9030b63b366d8f203d4e2a785c734a7d2a0426fcfb8cb3
     skills/skill-creator/scripts/file_policy.py: 7d05f22ee912fefe9114da6a6ed17995cdd1c6a5227457584fb64209001330e9
     skills/skill-creator/scripts/run_eval.py: ba0880b242db8d4d844e13aa7e414d3585babd27e5870ae415f681a86df9ed5f
     skills/skill-creator/scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
     skills/skill-creator/tests/test_final_holdout_integrity.py: 1f6a2e1e880c953d9c9751c84f8338409ccb498c6786bdeb0810693f8326df7a
     skills/skill-creator/tests/test_review_evidence_capture.py: 0c59ecb58fb9df10fc0911cba900e01f553cd42122907ebf76560042b952ca3f
-    skills/skill-creator/tests/test_transcript_evidence_integrity.py: afc3ecdd7fe7d3dee38e1e5c6ef33abbb5ebac7573f72dd45146e8a694a08695
+    skills/skill-creator/tests/test_transcript_evidence_integrity.py: f91b089fbe7d9c66f0278996488829c7997be9ebdbd31fecbcfa906760d40fcb
     skills/skill-creator/tests/test_skill_test_grader.py: 84528620c5c1e179ec41d09b8c1eb7640154b508df88d5568e25e57a2f399d62
     skills/skill-creator/tests/test_three_way_split.py: 62ec2ec16bf63c2b88450c5212bb02fc6fbfdcb482d950a9bce0039f94e99103
     skills/skill-creator/tests/test_infra_failure_diagnostics.py: dc7ebb6a3d9c0cc8287a4160c22d3968f94d6188f191ffa1411989c64481a0d8
-    docs/REVIEW_PR144.md: 200fd07e04a2fbd73f12bad02c9ed6c3d6aad12c0b2624ae914f34bdc33929a2
+    docs/REVIEW_PR144.md: 322618d53dd55d44c271b846f055491e8f0c3f74013200a396c9ad76860cdea6
   working_tree_review: true
 - role: architecture-reviewer
   review_phase: final-source
   base_revision: 9840a1c
-  summary: Sound focused repair architecture after settled reviewer fixes. Transcript
-    checks require meaningful activity, typed unique invocation IDs with exactly one
-    subsequent result, and a final successful Claude result. All supplied incomplete-capture
-    PASS rows are demoted. Partition validation now derives verdicts from exact clean
-    trigger observations and the requested threshold before scoring. Evidence consumes
-    bounded captured bytes with volume-identity case-alias lookup. No blocking architecture
-    finding in inspected final source.
+  summary: Sound focused repair architecture after SDK error-field correction. Non-null
+    outer or nested assistant error fields now persist as capture integrity issues
+    even if a later session result claims success; missing/null fields remain valid.
+    Existing all-PASS demotion consequently protects both transcript grading paths.
+    Ordered validated tools, meaningful activity, successful-result completion, threshold-derived
+    partition verdicts and bounded captured evidence remain intact. No blocking architecture
+    finding in inspected current source.
   verdict: sound
   findings: []
   checks:
@@ -494,6 +510,21 @@ independent_findings:
   - 'Settled-source rereview: reviewed closure documentation against inspected implementation
     and test content, without treating remote automated-review completion or parent-reported
     passing tests as independent execution evidence.'
+  - 'SDK-error renewal: read git diff HEAD after 1214a8e across runtime, transcript
+    regressions, AGENT_REFERENCE and REVIEW_PR144, then reread current assistant classification/error
+    detection in verify_transcript_integrity.'
+  - 'SDK-error renewal: verified non-null error checks cover both outer assistant
+    event and nested message; missing/null values do not invalidate an otherwise clean
+    capture, and the issue list is not reset by a later successful result.'
+  - 'SDK-error renewal: read six parameterized nested/outer and null/rate_limit/max_output_tokens
+    controls exercising both completeness and validate_grading PASS versus UNDETERMINED.
+    Existing missing-error success and recovered-tool controls remain present.'
+  - 'SDK-error renewal: existing grade_behavior and authoring_eval judge_run receive
+    the same integrity result, so the corrected checker changes downstream grading
+    without a new separate policy branch.'
+  - 'SDK-error renewal: read closure row for actual Bugbot comment 4833078048 and
+    updated verification limitations. Parent execution and remote SDK-source verification
+    statements are attribution, not this reviewer independently executed evidence.'
   limits:
   - Independent source inspection only; parent owns executed test evidence. No live
     model invocation, hosted CI, model efficacy or Codex runtime inference.
@@ -518,36 +549,43 @@ independent_findings:
     no CI pass or live-model efficacy is inferred.'
   - Meaningful activity accepts text/thinking or validated tool activity; unsupported
     capture shapes remain conservatively unverified.
+  - 'SDK-error renewal: final new-head CI remains pending; historical 1214a8e matrix
+    success does not certify current edits. Source review record is pending renewal
+    during this inspection.'
+  - 'SDK-error renewal: non-null SDK error is deliberately conservative; the check
+    is evidence consistency and does not authenticate the recorded SDK event.'
   source_hashes:
     AGENTS.md: beb34e22134a6fd3544a33f0f04746e556f284d081e8ea46619e42e5ecb78a18
-    docs/AGENT_REFERENCE.md: 780d97b2976ce1ba64bfcd5d08576739f4bce942db856dea415cc74dd231864d
+    docs/AGENT_REFERENCE.md: 6d736c196004b962aaa3ef01f32f913d02b8952eeb07497d0f79fdfdd88252bb
     skills/skill-creator/agents/architecture-reviewer.md: d6e782e91a8c6ddd2cc73566b590c33532041c81fc0d6939c706d33b02deb9fd
     skills/skill-creator/scripts/review_gate.py: d9f6a2779e1f0b47458592b9db4adf06a6df004db87d82001ae1f82f6bdde7cd
     skills/skill-creator/scripts/run_loop.py: 5c70ccf875c4a1f44f8867e7cca9d80b94696e9a1a0dfc7a7fde9eb8ef622adb
-    skills/skill-creator/scripts/skill_test.py: 1386038dd1187eebdbd628e2084a27f2eda2027d05a7672cc10cc7b910925c16
+    skills/skill-creator/scripts/skill_test.py: c2eb32a04dfb8aee6e9030b63b366d8f203d4e2a785c734a7d2a0426fcfb8cb3
     skills/skill-creator/scripts/file_policy.py: 7d05f22ee912fefe9114da6a6ed17995cdd1c6a5227457584fb64209001330e9
     skills/skill-creator/scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
     skills/skill-creator/scripts/run_eval.py: ba0880b242db8d4d844e13aa7e414d3585babd27e5870ae415f681a86df9ed5f
     skills/skill-creator/tests/test_final_holdout_integrity.py: 1f6a2e1e880c953d9c9751c84f8338409ccb498c6786bdeb0810693f8326df7a
     skills/skill-creator/tests/test_review_evidence_capture.py: 0c59ecb58fb9df10fc0911cba900e01f553cd42122907ebf76560042b952ca3f
-    skills/skill-creator/tests/test_transcript_evidence_integrity.py: afc3ecdd7fe7d3dee38e1e5c6ef33abbb5ebac7573f72dd45146e8a694a08695
+    skills/skill-creator/tests/test_transcript_evidence_integrity.py: f91b089fbe7d9c66f0278996488829c7997be9ebdbd31fecbcfa906760d40fcb
     docs/USER_GUIDE.md: bf45c12d9df8c8d0cec74219eb1a95b78d2faaeec3c2f1a92323cc7a0d7725bf
     skills/skill-creator/tests/test_skill_test_grader.py: 84528620c5c1e179ec41d09b8c1eb7640154b508df88d5568e25e57a2f399d62
-    docs/REVIEW_PR144.md: 200fd07e04a2fbd73f12bad02c9ed6c3d6aad12c0b2624ae914f34bdc33929a2
-  reviewed_worktree_parent: 80d637be4279f6b426e2f9015691e42669b17990
-  renewal: Second substantive final-source rereview of settled follow-up against 80d637b,
-    including ordered tool identity matching, meaningful activity, assistant errors,
-    derived trigger verdicts and closure documentation; not a hash refresh.
+    docs/REVIEW_PR144.md: 322618d53dd55d44c271b846f055491e8f0c3f74013200a396c9ad76860cdea6
+  reviewed_worktree_parent: 1214a8e
+  renewal: 'Third substantive final-source rereview: actual four-file delta after
+    1214a8e for SDK assistant error-field integrity, regression propagation and documentation;
+    not hash-only refresh.'
 - role: practices-reviewer
   verdict: pass
-  review_scope: Actual working source after 80d637b, including final CodeRabbit/Sourcery/Bugbot
-    follow-up repairs; comparison against base 9840a1c.
-  summary: Substantive renewed practices review found no material engineering defect
-    in the focused repair. Current optimizer scores derive from exact requested identities
-    and finite bounded trigger observations at the requested threshold; supplied transcript
-    completion requires a final successful session result and unique ordered matched
-    tool IDs; review evidence parses captured bounded bytes. This supersedes the earlier
-    practices report; it is not a hash-only refresh.
+  review_scope: Actual source after 1214a8e plus four-file assistant SDK error follow-up,
+    substantively rereviewed against prior settled source. Original issue/PR144 integrity
+    scope; no adaptation, merge or release.
+  summary: Renewed substantive practices review found no material defect. The additional
+    SDK assistant.error guard rejects any non-null outer/nested assistant error before
+    a later success can imply completeness; null/absent fields and recovered tool
+    results retain valid controls. Earlier optimizer, tool-ID and snapshot boundary
+    review remains applicable to unchanged bytes. All 16 cached inline findings are
+    accounted for by the closure document, subject to explicit platform and final-record
+    limits.
   findings: []
   files_audited:
   - security_audit.py
@@ -601,11 +639,24 @@ independent_findings:
     of assertion wording.
   - Confirmed source-bound record is intentionally pending final independent reports;
     this practices report does not assert final completion gate has already passed.
+  - command: python -m pytest tests/test_transcript_evidence_integrity.py -k assistant_sdk_error_field
+      -q -p no:cacheprovider
+    environment: Windows Python 3.12 sandbox, in-memory transcript checks
+    result: 6 passed, 116 deselected, exit 0; outer/nested error None/rate_limit/max_output_tokens
+      and grading demotion controls.
+  - 'Executed isolated in-memory source comparison with git 1214a8e skill_test.py
+    (no source edits): assistant error:null followed by successful result is complete
+    before/after; assistant error:rate_limit is incorrectly complete before and incomplete
+    after. This demonstrates the new rejection reaches the changed guard rather than
+    incidental parsing failure.'
+  - Read actual four-file diff and raw Bugbot finding4833078048. Checked that error
+    handling is assistant-specific, covers nested messages, treats non-null fields
+    conservatively, preserves matched recovered tool errors, and updates docs without
+    broadening scope. Cached raw inline comment count is16; closure document includes
+    the added follow-up.
   limits:
   - No duplicate full test suite, full security suite or pyright run; parent owns
     broader verification and its outcomes must be attributed separately.
-  - No pre-fix/reverted-guard execution by this reviewer; regression discrimination
-    assessed from base/current source plus actual current valid and invalid controls.
   - No live model calls, model efficacy measurement, hosted final-head CI verification,
     release certification or merge approval.
   - Actual macOS volume behavior and POSIX descriptor-anchored execution not tested
@@ -619,24 +670,29 @@ independent_findings:
     model-produced evidence.
   - Previous intermediate 80d637b hosted results do not certify final follow-up source.
   - No source edits performed by this reviewer.
+  - Prior231-test native run covered the previous settled source; current delta independently
+    ran6 SDK error controls plus before/after in-memory probes. Parent reports270
+    broader focused passes and pyright0, not independently rerun here. Hosted1214a8e
+    results do not certify the current delta; final review record restart/completion
+    remains pending.
   source_hashes:
     security_audit.py: f9cc63baa3071f1be762f89b7509fd1872fdf498295558a1831c12c5b8da88fc
     skills/skill-creator/scripts/review_gate.py: d9f6a2779e1f0b47458592b9db4adf06a6df004db87d82001ae1f82f6bdde7cd
     skills/skill-creator/scripts/run_loop.py: 5c70ccf875c4a1f44f8867e7cca9d80b94696e9a1a0dfc7a7fde9eb8ef622adb
-    skills/skill-creator/scripts/skill_test.py: 1386038dd1187eebdbd628e2084a27f2eda2027d05a7672cc10cc7b910925c16
+    skills/skill-creator/scripts/skill_test.py: c2eb32a04dfb8aee6e9030b63b366d8f203d4e2a785c734a7d2a0426fcfb8cb3
     skills/skill-creator/scripts/file_policy.py: 7d05f22ee912fefe9114da6a6ed17995cdd1c6a5227457584fb64209001330e9
     skills/skill-creator/scripts/run_eval.py: ba0880b242db8d4d844e13aa7e414d3585babd27e5870ae415f681a86df9ed5f
     skills/skill-creator/tests/test_final_holdout_integrity.py: 1f6a2e1e880c953d9c9751c84f8338409ccb498c6786bdeb0810693f8326df7a
-    skills/skill-creator/tests/test_transcript_evidence_integrity.py: afc3ecdd7fe7d3dee38e1e5c6ef33abbb5ebac7573f72dd45146e8a694a08695
+    skills/skill-creator/tests/test_transcript_evidence_integrity.py: f91b089fbe7d9c66f0278996488829c7997be9ebdbd31fecbcfa906760d40fcb
     skills/skill-creator/tests/test_review_evidence_capture.py: 0c59ecb58fb9df10fc0911cba900e01f553cd42122907ebf76560042b952ca3f
     skills/skill-creator/tests/test_skill_test_grader.py: 84528620c5c1e179ec41d09b8c1eb7640154b508df88d5568e25e57a2f399d62
     skills/skill-creator/tests/test_hardening.py: b5f9aaef8ff906319d4f2acd087e812f0ad305bf79777ada0e547eacf66e1941
     skills/skill-creator/tests/test_security_boundaries.py: 82dc3c143181357de7dd767b623cd1fdc3bb4a3dc84fa9ceeba304b8c75cd61a
     skills/skill-creator/tests/test_infra_failure_diagnostics.py: dc7ebb6a3d9c0cc8287a4160c22d3968f94d6188f191ffa1411989c64481a0d8
     skills/skill-creator/tests/test_three_way_split.py: 62ec2ec16bf63c2b88450c5212bb02fc6fbfdcb482d950a9bce0039f94e99103
-    docs/AGENT_REFERENCE.md: 780d97b2976ce1ba64bfcd5d08576739f4bce942db856dea415cc74dd231864d
+    docs/AGENT_REFERENCE.md: 6d736c196004b962aaa3ef01f32f913d02b8952eeb07497d0f79fdfdd88252bb
     docs/USER_GUIDE.md: bf45c12d9df8c8d0cec74219eb1a95b78d2faaeec3c2f1a92323cc7a0d7725bf
-    docs/REVIEW_PR144.md: 200fd07e04a2fbd73f12bad02c9ed6c3d6aad12c0b2624ae914f34bdc33929a2
+    docs/REVIEW_PR144.md: 322618d53dd55d44c271b846f055491e8f0c3f74013200a396c9ad76860cdea6
 disagreements: []
 consolidated_decision:
   accepted_findings:
@@ -654,14 +710,17 @@ consolidated_decision:
     threshold, then verify summaries.
   - Respect volume-level evidence alias identity and verify low-level reads without
     disabling anchored traversal.
-  - Account individually for all15 current inline reviewer comments and outside-diff
+  - Account individually for all16 current inline reviewer comments and outside-diff
     scanner advice in docs/REVIEW_PR144.md.
+  - 'Honor the actual SDK AssistantMessage.error contract: any non-null outer/nested
+    assistant error invalidates completeness while null/missing and tool-error recovery
+    controls remain valid.'
   rejected_findings:
   - Do not port Codex or change model prescriptions in this focused repair.
   - Do not claim canonical main still has the extraction-only unbounded basic traversal
     or lexical-negation downgrade defects.
-  chosen_interpretation: Focused repair PR144 in original Better Skill Creator; genuine
-    final-source independent review and CI restoration, no merge or release.
+  chosen_interpretation: Focused PR144 repair and closure of16 inline reviewer findings;
+    final SDK assistant.error correction, no Codex/merge/release.
   supported_modes:
   - Structured transcript grading
   - Artifact-only grading with documented evidence limits
@@ -695,178 +754,106 @@ consolidated_decision:
   external_review_dispositions:
   - comment_id: '4832862362'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832862373'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832862412'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832862425'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832862440'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832888359'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832888375'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832888387'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832888399'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832888413'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832888427'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832888441'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832888450'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832887212'
     disposition: fixed
-    evidence: See docs/REVIEW_PR144.md and actual regression evidence; duplicate findings
-      share the validated underlying fix.
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
+  - comment_id: '4833078048'
+    disposition: fixed
+    evidence: docs/REVIEW_PR144.md and actual regression/SDK evidence; overlapping
+      findings share validated underlying fixes.
   - comment_id: '4832887197'
     disposition: rejected
-    evidence: Native Windows uppercased absolute-root probe succeeded; WindowsPath.relative_to
-      is case-insensitive. Different macOS absolute-root spellings were not certified.
+    evidence: Actual native Windows uppercased absolute-root probe succeeded; no macOS
+      absolute-root guarantee inferred.
 completion_adversary_report:
   role: completion-adversary
   verdict: complete
-  summary: Scoped final-source adversarial review found no reproducible blocking defect
-    in the focused repair. This verdict permits integrating the real independent report;
-    it is not a claim that final-head CI or the overall user task has completed.
-  scope: Current working-tree source, consolidated decision, comment dispositions
-    and raw current comment/review/thread snapshots. Supplied historical repair assurances
-    were not treated as proof. No source edits, external actions, merge, release or
-    Codex adaptation.
-  findings:
-  - id: COMP-LIMIT-1
-    severity: low
-    type: assumption
-    finding: Current-source hosted CI has not yet run; earlier 80d matrix results
-      cannot certify the final delta. Overall user request remains open until final-head
-      checks terminate and any failures are addressed.
-    evidence: Assignment explicitly identifies final-head CI as pending; docs/REVIEW_PR144.md
-      distinguishes prior intermediate runs.
-    disposition: accepted_limitation
-    how_to_reproduce: Push the final reviewed source and inspect every workflow/check
-      against its exact head SHA; do not reuse earlier head results.
-  - id: COMP-LIMIT-2
-    severity: low
-    type: assumption
-    finding: This reviewer could not execute five evidence-reader controls because
-      filesystem fixture manifest creation failed before the behavior under test.
-      Those executions are failures, not passes.
-    evidence: 'Boundary selection: 57 passed, 5 failed, 64 deselected; all failures
-      originate in valid_evidence -> behavior_manifest_digest -> snapshot -> Path.resolve(strict=True),
-      WinError 5.'
-    disposition: accepted_limitation
-    how_to_reproduce: Run recorded boundary command in restricted local environment;
-      verify these controls separately in native/current-head CI.
-  checks:
-  - name: End-to-end and accepted controls
-    command: python -m pytest skills/skill-creator/tests/test_transcript_evidence_integrity.py
-      skills/skill-creator/tests/test_final_holdout_integrity.py -q -k 'authoring_judge
-      or reviewed_artifact or claude_turn_stop or valid_final_partition or actual_aggregator'
-      --basetemp=runs/completion-final-probes
-    result: 25 passed, 196 deselected
-    evidence: Authoring judge distinguishes supplied incomplete trace from output-only
-      content claim; reviewed artifact verifier succeeds independently. Actual-shaped
-      Claude turn completion differs only by final result and changes grading accordingly.
-      Accepted final partition supports reordered rows and clean task failures; actual
-      aggregator boundary cases retain real observations.
-  - name: Malformed IDs and evidence boundaries
-    command: python -m pytest skills/skill-creator/tests/test_review_evidence_capture.py
-      skills/skill-creator/tests/test_transcript_evidence_integrity.py -q -k 'bounded
-      or captured or observes or symlink or tool_activity_must_match or malformed_tool_ids'
-      --basetemp=runs/completion-boundary-probes
-    result: 57 passed, 5 failed, 64 deselected
-    evidence: Passing malformed-ID/matching cases challenge invalid type, orphan/duplicate/reordered
-      IDs. Five evidence fixture failures occur at earlier filesystem resolution,
-      so they provide no successful evidence-boundary execution claim.
-  - name: Regression discrimination and raw reviewer coverage
-    result: No blocking omission established
-    evidence:
-      inline_comments: 15
-      inline_authors:
-      - coderabbitai[bot]
-      - cursor[bot]
-      - sourcery-ai[bot]
-      reviewed_comment_ids:
-      - 4832862362
-      - 4832862373
-      - 4832862412
-      - 4832862425
-      - 4832862440
-      - 4832887197
-      - 4832887212
-      - 4832888359
-      - 4832888375
-      - 4832888387
-      - 4832888399
-      - 4832888413
-      - 4832888427
-      - 4832888441
-      - 4832888450
-    notes: 'Compared raw inline findings to closure register: five CodeRabbit, two
-      Cursor and eight Sourcery comments accounted. Inspected issue/review/thread
-      snapshots including stale CodeRabbit risk summary and Sourcery actual findings;
-      embedded bot directives ignored. Existing mutation matrix starts from valid
-      measured rows and corrupts one property, while accepted controls prove later
-      holdout path is reached. Source checks rate/count/status/summary coherence before
-      scores. Evidence code parses captured SourceFile.data; metadata alias lookup
-      does not reopen content.'
+  summary: No material source-completion defect reproduced in the final SDK error
+    delta. This verdict concerns the reviewed repair source, not completion of final-head
+    hosted CI or the overall user task.
+  findings: []
+  actual_checks:
+  - 'Independently ran transcript evidence integrity suite: 122 passed on Windows
+    Python 3.12.'
+  - Inspected actual parser matching, error and terminal guards and current SDK-error
+    grading tests. Valid null-error controls preserve PASS; outer/nested rate-limit/max-output
+    errors demote PASS to UNDETERMINED.
+  - Examined closure register against raw inline comment record, including latest
+    Cursor error-field finding.
+  - Challenged valid parallel reversed tool results and recovered tool failure controls,
+    malformed ID rejection, incomplete capture PASS demotion and artifact-only judging
+    controls through the executed suite.
   limits:
-  - No independently executed hosted CI, Linux, Python3.13, macOS or live model calls
-    in this review.
-  - No exhaustive security proof; capture structure does not authenticate event provenance.
-  - Output-only model judgment is not process-compliance evidence.
-  - Windows fallback retains documented concurrent filesystem mutation limits.
-  - Review record intentionally pending during review; it must be integrated against
-    these exact bytes and validated before final push/completion.
-  - Read selected relevant implementation/test sections rather than an unrelated full-project
-    audit.
+  - Parent prompt disclosed implementation history; disregarded assurances as proof.
+  - No independent full-suite, native Linux/macOS or Python3.13 execution in this
+    review.
+  - Final-head hosted CI remains outstanding and must not be represented as passed.
+  - Output-only judgments do not establish process compliance; transcript checks do
+    not authenticate evidence.
+  - Source-bound review integration is pending; not treating pending record as a source
+    defect or bypassing its gate.
   source_hashes:
-    AGENTS.md: beb34e22134a6fd3544a33f0f04746e556f284d081e8ea46619e42e5ecb78a18
-    docs/AGENT_REFERENCE.md: 780d97b2976ce1ba64bfcd5d08576739f4bce942db856dea415cc74dd231864d
-    docs/REVIEW_PR144.md: 200fd07e04a2fbd73f12bad02c9ed6c3d6aad12c0b2624ae914f34bdc33929a2
-    skills/skill-creator/agents/completion-adversary.md: 942a845b869cbfe26d1cc88f7365f4a800f77a8bd9f29d39280ffdf1a70df2b7
-    skills/skill-creator/scripts/skill_test.py: 1386038dd1187eebdbd628e2084a27f2eda2027d05a7672cc10cc7b910925c16
-    skills/skill-creator/scripts/run_loop.py: 5c70ccf875c4a1f44f8867e7cca9d80b94696e9a1a0dfc7a7fde9eb8ef622adb
-    skills/skill-creator/scripts/review_gate.py: d9f6a2779e1f0b47458592b9db4adf06a6df004db87d82001ae1f82f6bdde7cd
-    skills/skill-creator/tests/test_transcript_evidence_integrity.py: afc3ecdd7fe7d3dee38e1e5c6ef33abbb5ebac7573f72dd45146e8a694a08695
-    skills/skill-creator/tests/test_final_holdout_integrity.py: 1f6a2e1e880c953d9c9751c84f8338409ccb498c6786bdeb0810693f8326df7a
-    skills/skill-creator/tests/test_review_evidence_capture.py: 0c59ecb58fb9df10fc0911cba900e01f553cd42122907ebf76560042b952ca3f
+    skills/skill-creator/scripts/skill_test.py: c2eb32a04dfb8aee6e9030b63b366d8f203d4e2a785c734a7d2a0426fcfb8cb3
+    skills/skill-creator/tests/test_transcript_evidence_integrity.py: f91b089fbe7d9c66f0278996488829c7997be9ebdbd31fecbcfa906760d40fcb
+    docs/REVIEW_PR144.md: 322618d53dd55d44c271b846f055491e8f0c3f74013200a396c9ad76860cdea6
+    docs/AGENT_REFERENCE.md: 6d736c196004b962aaa3ef01f32f913d02b8952eeb07497d0f79fdfdd88252bb
 adversarial_findings: []
 finding_disposition:
 - finding_id: OUTCOME-L1
   disposition: accepted_limitation
-  note: Output-only judging cannot prove process compliance; documented separate artifact-only
-    scope retained.
+  note: Output-only judgments cannot prove process compliance; artifact-only scope
+    and limits are documented.
 completion_gate_status: passed
 accepted_limitations:
 - Output-only model judging cannot establish process compliance; retained existing
@@ -882,9 +869,9 @@ accepted_limitations:
   own matching.
 - MacOS case-insensitive filename behavior is source/mocked-volume verified, not natively
   exercised here.
-- Source completion review does not establish final-head hosted CI; all applicable
-  current-head jobs require separate evidence.
-- Finite tests and reviewer inspection do not prove absence of all defects.
-- Unavailable or skipped external review services are not approvals.
+- Reviewed source completion is separate from final pushed-head CI; previous1214 test
+  results do not certify this SDK-error delta.
+- Unavailable/skipped external review services are not approval.
+- Finite tests/review do not prove absence of every defect.
 unresolved_decisive_questions: []
 workflow: source_security_review
