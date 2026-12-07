@@ -26,7 +26,7 @@ Exit codes: 0 = no errors, 1 = errors, 2 = warnings only.
 """
 from __future__ import annotations
 
-import stat
+import os
 import sys
 from pathlib import Path
 
@@ -77,7 +77,10 @@ def review_applies(skill: Skill) -> bool:
     return (skill.skill_path / "review.yaml").exists() or any(a in skill.body for a in REVIEW_AGENTS)
 
 
-def _check_behavior_evidence(rec: ReviewRecord, skill: Skill, *, force: bool = False) -> list[Finding]:
+def _check_behavior_evidence(
+    rec: ReviewRecord, skill: Skill, *, force: bool = False,
+    files: dict[str, SourceFile] | None = None,
+) -> list[Finding]:
     """Validate the behavioral evidence artifact bound to a review record.
 
     Checks the skill manifest digest, transcript metadata, PASS rows, and summary
@@ -98,27 +101,34 @@ def _check_behavior_evidence(rec: ReviewRecord, skill: Skill, *, force: bool = F
             "Behavioral evidence path must stay inside the skill directory"))
         return findings
     evidence_target = skill.skill_path / relative
-
     try:
-        info = evidence_target.stat()
-    except FileNotFoundError:
-        findings.append(Finding("error", "review-evidence-missing",
-            f"Required behavioral evidence '{evidence_target.name}' is missing on disk"
-            + (". Run and record a full review for release." if force else "")))
-        return findings
-    except OSError as exc:
+        # Use the same link-free, bounded bytes inspected by the review gate.
+        # A separate stat()/open() would follow links and re-resolve a mutable
+        # pathname after the containment check. Normalize dots lexically only:
+        # resolving a link here could turn it into a different permitted file.
+        root = Path(os.path.abspath(skill.skill_path))
+        key = Path(os.path.abspath(evidence_target)).relative_to(root).as_posix()
+        captured = snapshot(skill.skill_path, review=True) if files is None else files
+        evidence = captured.get(key)
+        if evidence is None and os.name == "nt":
+            matches = [item for name, item in captured.items()
+                       if os.path.normcase(name) == os.path.normcase(key)]
+            if len(matches) > 1:
+                raise ValueError("Ambiguous case-insensitive behavioral evidence path")
+            evidence = matches[0] if matches else None
+    except (OSError, ValueError) as exc:
         findings.append(Finding("error", "review-evidence-unreadable",
-            f"Cannot read or parse behavioral evidence: {exc}"))
+            f"Cannot capture behavioral evidence safely: {exc}"))
         return findings
-    if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_FILE_BYTES:
-        findings.append(Finding("error", "review-evidence-path",
-            "Behavioral evidence must be a regular file inside the skill and at most 20 MiB"))
+    if evidence is None:
+        findings.append(Finding("error", "review-evidence-missing",
+            f"Required behavioral evidence '{evidence_target.name}' is missing or excluded from the safe source snapshot"
+            + (". Run and record a full review for release." if force else "")))
         return findings
     try:
         import json
         import re
-        with evidence_target.open("rb") as handle:
-            raw = handle.read(MAX_FILE_BYTES + 1)
+        raw = evidence.data
         if len(raw) > MAX_FILE_BYTES:
             findings.append(Finding("error", "review-evidence-path",
                 "Behavioral evidence must be a regular file inside the skill and at most 20 MiB"))
@@ -194,7 +204,8 @@ def analyze(skill: Skill, release: bool = False) -> list[Finding]:
     body = skill.body
     rdirs = extract_referenced_dirs(body)
     try:
-        practices_required = has_runnable_files(snapshot(skill.skill_path, review=True))
+        files = snapshot(skill.skill_path, review=True)
+        practices_required = has_runnable_files(files)
     except (OSError, ValueError) as exc:
         return [Finding("error", "review-source", f"Cannot inspect reviewed source: {exc}")]
 
@@ -254,7 +265,7 @@ def analyze(skill: Skill, release: bool = False) -> list[Finding]:
             except (OSError, ValueError) as exc:
                 findings.append(Finding("error", "review-source", f"Cannot verify reviewed source: {exc}"))
             if release:
-                findings.extend(_check_behavior_evidence(rec, skill, force=True))
+                findings.extend(_check_behavior_evidence(rec, skill, force=True, files=files))
         return findings
 
     # Legacy records must be reviewed again, never silently stamped as current.
@@ -297,7 +308,7 @@ def analyze(skill: Skill, release: bool = False) -> list[Finding]:
                 "resolve or document findings before marking the gate passed"))
 
     # Check recorded behavioral evidence for evaluated workflows.
-    findings.extend(_check_behavior_evidence(rec, skill))
+    findings.extend(_check_behavior_evidence(rec, skill, files=files))
     for f in rec.undisposed_blocking_findings():
         findings.append(Finding("error", "review-undisposed-finding",
             f"high-severity finding without disposition: {str(f.get('finding', ''))[:80]}"))

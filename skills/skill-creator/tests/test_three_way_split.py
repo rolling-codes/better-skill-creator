@@ -98,7 +98,8 @@ def _skill_md(tmp_path: Path) -> Path:
 
 def _make_passing_result(query: str, should_trigger: bool) -> dict:
     return {"query": query, "should_trigger": should_trigger,
-            "pass": True, "triggers": 1, "runs": 1, "trigger_rate": 1.0}
+            "pass": True, "triggers": 1, "runs": 1, "ok_runs": 1,
+            "failed_runs": 0, "trigger_rate": 1.0}
 
 
 def _make_run_eval_spy(cases_by_query: dict[str, dict], fail_first=False):
@@ -227,7 +228,7 @@ def test_optimizer_never_sees_val_or_held_scores(monkeypatch, tmp_path):
             results.append({
                 "query": e["query"], "should_trigger": e["should_trigger"],
                 "pass": passes, "triggers": 1 if passes else 0,
-                "runs": 1, "trigger_rate": 1.0 if passes else 0.0,
+                "runs": 1, "ok_runs": 1, "failed_runs": 0, "trigger_rate": 1.0 if passes else 0.0,
             })
         passed = sum(1 for r in results if r["pass"])
         return {
@@ -379,8 +380,8 @@ def test_budget_covers_every_evaluation_mode(monkeypatch, tmp_path, holdout, val
         for _ in range(1 + len(eval_set) * 2):
             budget.consume()
         calls.append(eval_set)
-        return {"results": [dict(row, **{"pass": False}) for row in eval_set],
-                "summary": {"passed": 0, "total": len(eval_set), "infrastructure_failed": False}}
+        return {"results": [dict(row, **{"pass": False, "runs": 2, "ok_runs": 2, "failed_runs": 0}) for row in eval_set],
+                "summary": {"passed": 0, "failed": len(eval_set), "total": len(eval_set), "infrastructure_failed": False}}
 
     def improve(budget, **kwargs):
         budget.consume()

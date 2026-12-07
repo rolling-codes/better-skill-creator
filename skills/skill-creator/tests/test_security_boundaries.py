@@ -314,8 +314,8 @@ def test_loop_shares_allowance_with_every_optimizer_call(monkeypatch,tmp_path):
     def evaluate(**kw):
         """Charge control and evaluation attempts and return a trigger mismatch."""
         budget=kw['budget'];seen.append(budget);budget.consume();budget.consume()
-        return {'results':[{'query':'q','should_trigger':True,'pass':False,'triggers':0,'runs':1}],
-                'summary':{'infrastructure_failed':False}}
+        return {'results':[{'query':'q','should_trigger':True,'pass':False,'triggers':0,'runs':1,'ok_runs':1,'failed_runs':0}],
+                'summary':{'infrastructure_failed':False,'total':1,'passed':0,'failed':1}}
     def improve(**kw):
         """Charge two rewrite attempts and return a replacement description."""
         budget=kw['budget'];seen.append(budget);budget.consume();budget.consume()

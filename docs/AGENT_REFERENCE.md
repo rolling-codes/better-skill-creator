@@ -141,6 +141,11 @@ assertions and compare makes optional blind pairwise judgments. The runner is se
 results. `skill_test --grade-transcript` grades `expected_behavior.yaml` from a transcript with one
 grader call. Verifier fields live in `references/schemas.md`.
 
+Transcript completeness requires activity, matched tool results, and a final successful
+structured terminal event. Plain-text activity cannot verify capture completion. A supplied
+incomplete transcript demotes every model PASS to UNDETERMINED; reviewed offline artifact
+checks and paired output-only judging without a supplied transcript remain separate paths.
+
 **Compiler pipeline.** `compiler_context.py` (`CompilerContext`) + `pipeline.py`
 (`StageRegistry.run_all`) + `scripts/stages/` run a staged quality gate (lint → semantic → dependency
 → repair → review → score → package) sharing one context. `package_skill.py` drives it and refuses to

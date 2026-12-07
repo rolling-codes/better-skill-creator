@@ -314,7 +314,7 @@ Grading invokes a model even though the transcript is already saved. `--grade-on
 | `FAIL` | The available evidence shows an expectation was not met |
 | `UNDETERMINED` | Evidence is incomplete or insufficient to decide |
 
-The transcript checks account for interrupted or incomplete tool activity and truncated formats. Absence of a forbidden action in an incomplete transcript is not sufficient evidence that it never occurred. Grader responses must cover the requested expectations with valid evidence; malformed or incomplete grading is an execution problem.
+The transcript checks require agent or tool activity, matched tool results, and a final successful structured terminal event. Failed terminal results and events after a session terminal invalidate completeness. Shell output and balanced code fences in plain text show activity but cannot verify that a capture finished. When a supplied transcript is incomplete or its completion cannot be verified, model PASS verdicts become UNDETERMINED regardless of assertion wording. Grader responses must cover the requested expectations with valid evidence; malformed or incomplete grading is an execution problem. Reviewed offline artifact checks remain independent of transcript completeness; paired output-only judging can still run without a supplied transcript, but cannot establish process claims.
 
 The grading path writes a report such as `<transcript-filename>.grading.json` and a fixed `behavior_evidence.json`. The evidence binds the transcript and relevant skill source with hashes. Consumers expecting the conventional `grading.json` name—such as the aggregate benchmark workflow—need an explicit `--grade-output` path.
 

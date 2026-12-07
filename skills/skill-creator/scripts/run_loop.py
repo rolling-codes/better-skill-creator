@@ -96,6 +96,46 @@ def split_three_way(
     return tr_t + tr_n, va_t + va_n, he_t + he_n
 
 
+def _validated_results(evaluation: object, cases: list[dict], runs_per_query: int) -> list[dict]:
+    """Reject incomplete or mismatched evaluator output before scoring a partition."""
+    if not isinstance(evaluation, dict):
+        raise ValueError("Evaluation must be an object")
+    rows = evaluation.get("results")
+    summary = evaluation.get("summary")
+    if not isinstance(rows, list) or not isinstance(summary, dict):
+        raise ValueError("Evaluation requires results and summary")
+    if summary.get("infrastructure_failed") is not False:
+        raise ValueError("Evaluation did not complete cleanly")
+    expected = {case["query"]: case["should_trigger"] for case in cases}
+    if len(rows) != len(cases):
+        raise ValueError("Evaluation result count does not match the requested partition")
+    seen: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Evaluation result must be an object")
+        query = row.get("query")
+        if not isinstance(query, str) or query not in expected or query in seen:
+            raise ValueError("Evaluation query identity or multiplicity does not match the requested partition")
+        seen.add(query)
+        if type(row.get("should_trigger")) is not bool or row["should_trigger"] != expected[query]:
+            raise ValueError("Evaluation label does not match the requested query")
+        if type(row.get("pass")) is not bool:
+            raise ValueError("Evaluation pass verdict must be boolean")
+        for field, value in (("runs", runs_per_query), ("ok_runs", runs_per_query), ("failed_runs", 0)):
+            if type(row.get(field)) is not int or row[field] != value:
+                raise ValueError("Evaluation has missing or inconsistent clean execution counts")
+        if row.get("execution_error") or row.get("errors") or row.get("status") not in (None, "passed", "failed"):
+            raise ValueError("Evaluation contains an execution failure")
+    passed = sum(row["pass"] for row in rows)
+    for field, value in (("total", len(rows)), ("passed", passed), ("failed", len(rows) - passed)):
+        if type(summary.get(field)) is not int or summary[field] != value:
+            raise ValueError("Evaluation summary counts do not match its results")
+    if ("errored" in summary and (type(summary["errored"]) is not int or summary["errored"] != 0)
+            or summary.get("status") not in (None, "passed" if passed == len(rows) else "failed")):
+        raise ValueError("Evaluation summary does not describe clean execution")
+    return rows
+
+
 def run_loop(
     eval_set: list[dict],
     skill_path: Path,
@@ -196,12 +236,20 @@ def run_loop(
         )
         eval_elapsed = time.time() - t0
 
+        try:
+            result_rows = _validated_results(all_results, all_queries, runs_per_query)
+        except ValueError as exc:
+            exit_reason = f"infrastructure_failed (iteration {iteration})"
+            infra_error = all_results.get("infrastructure_error") if isinstance(all_results, dict) else None
+            infra_error_detail = (all_results.get("infrastructure_error_detail") if isinstance(all_results, dict) else None) or str(exc)
+            break
+
         # Split results back into train/val/test by matching queries
         train_queries_set = {q["query"] for q in train_set}
         val_queries_set = {q["query"] for q in val_set}
-        train_result_list = [r for r in all_results["results"] if r["query"] in train_queries_set]
-        val_result_list = [r for r in all_results["results"] if r["query"] in val_queries_set]
-        test_result_list = [r for r in all_results["results"] if r["query"] not in train_queries_set and r["query"] not in val_queries_set]
+        train_result_list = [r for r in result_rows if r["query"] in train_queries_set]
+        val_result_list = [r for r in result_rows if r["query"] in val_queries_set]
+        test_result_list = [r for r in result_rows if r["query"] not in train_queries_set and r["query"] not in val_queries_set]
 
         train_passed = sum(1 for r in train_result_list if r["pass"])
         train_total = len(train_result_list)
@@ -247,17 +295,6 @@ def run_loop(
             "total": train_summary["total"],
             "results": train_results["results"],
         })
-
-        # Stop immediately if the eval infrastructure failed (auth / timeout /
-        # process). Optimizing on untrustworthy signal is worse than stopping —
-        # do not propose or write a new description from a broken run.
-        if all_results["summary"].get("infrastructure_failed") or any(r.get("failed_runs", 0) or r.get("execution_error") for r in all_results["results"]):
-            exit_reason = f"infrastructure_failed (iteration {iteration})"
-            infra_error = all_results.get("infrastructure_error")
-            infra_error_detail = all_results.get("infrastructure_error_detail")
-            if verbose:
-                print("\nEval infrastructure failed — stopping without optimizing.", file=sys.stderr)
-            break
 
         # Write live report if path provided
         if live_report_path:
@@ -356,7 +393,10 @@ def run_loop(
     # Three-way mode: select by val score (held-out is never used for selection).
     # Two-way mode:   select by test score (backward-compatible).
     # No-holdout:     select by train score.
-    if val_set:
+    if not history:
+        best = None
+        best_score = None
+    elif val_set:
         best = max(history, key=lambda h: h["val_passed"] or 0)
         best_score = f"{best['val_passed']}/{best['val_total']}"
     elif test_set:
@@ -370,7 +410,7 @@ def run_loop(
     # This must happen after the loop; the result must not be used to re-select or re-tune.
     held_out_result: dict | None = None
     held_out_score: str | None = None
-    if held_set and not exit_reason.startswith("infrastructure_failed"):
+    if held_set and best is not None and not exit_reason.startswith("infrastructure_failed"):
         if verbose:
             print(f"\nEvaluating held-out set on best candidate (iteration {best['iteration']})...", file=sys.stderr)
         held_eval = run_eval(
@@ -385,22 +425,23 @@ def run_loop(
             max_calls=max_calls,
             budget=budget,
         )
-        held_out_result = held_eval
-        if held_eval["summary"].get("infrastructure_failed"):
-            held_out_score = None
+        try:
+            held_rows = _validated_results(held_eval, held_set, runs_per_query)
+        except ValueError as exc:
             exit_reason = "infrastructure_failed (held-out evaluation)"
-            infra_error = held_eval.get("infrastructure_error")
-            infra_error_detail = held_eval.get("infrastructure_error_detail")
+            infra_error = held_eval.get("infrastructure_error") if isinstance(held_eval, dict) else None
+            infra_error_detail = (held_eval.get("infrastructure_error_detail") if isinstance(held_eval, dict) else None) or str(exc)
         else:
-            held_passed = held_eval["summary"]["passed"]
-            held_total = held_eval["summary"]["total"]
+            held_out_result = held_eval
+            held_passed = sum(row["pass"] for row in held_rows)
+            held_total = len(held_rows)
             held_out_score = f"{held_passed}/{held_total}"
         if verbose:
             print(f"Held-out score: {held_out_score}", file=sys.stderr)
 
     if verbose:
         print(f"\nExit reason: {exit_reason}", file=sys.stderr)
-        print(f"Best score: {best_score} (iteration {best['iteration']})", file=sys.stderr)
+        print(f"Best score: {best_score}" + (f" (iteration {best['iteration']})" if best else ""), file=sys.stderr)
 
     return {
         "exit_reason": exit_reason,
@@ -411,11 +452,11 @@ def run_loop(
         "compact_history": compact_history,
         "planned_max_calls": worst_case,
         "original_description": original_description,
-        "best_description": best["description"],
+        "best_description": best["description"] if best else original_description,
         "best_score": best_score,
-        "best_train_score": f"{best['train_passed']}/{best['train_total']}",
-        "best_val_score": f"{best['val_passed']}/{best['val_total']}" if val_set else None,
-        "best_test_score": f"{best['test_passed']}/{best['test_total']}" if test_set else None,
+        "best_train_score": f"{best['train_passed']}/{best['train_total']}" if best else None,
+        "best_val_score": f"{best['val_passed']}/{best['val_total']}" if best and val_set else None,
+        "best_test_score": f"{best['test_passed']}/{best['test_total']}" if best and test_set else None,
         "held_out_score": held_out_score,
         "final_description": current_description,
         "iterations_run": len(history),

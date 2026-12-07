@@ -326,10 +326,10 @@ def test_improve_failure_stops_cleanly_and_keeps_completed_iterations(monkeypatc
     eval_set = [{"query": "q1", "should_trigger": True}, {"query": "q2", "should_trigger": False}]
     canned = {
         "results": [
-            {"query": "q1", "should_trigger": True, "pass": False, "triggers": 0, "runs": 1, "trigger_rate": 0.0},
-            {"query": "q2", "should_trigger": False, "pass": True, "triggers": 0, "runs": 1, "trigger_rate": 0.0},
+            {"query": "q1", "should_trigger": True, "pass": False, "triggers": 0, "runs": 1, "ok_runs": 1, "failed_runs": 0, "trigger_rate": 0.0},
+            {"query": "q2", "should_trigger": False, "pass": True, "triggers": 0, "runs": 1, "ok_runs": 1, "failed_runs": 0, "trigger_rate": 0.0},
         ],
-        "summary": {"total": 2, "passed": 1, "failed": 1},
+        "summary": {"total": 2, "passed": 1, "failed": 1, "infrastructure_failed": False},
     }
     monkeypatch.setattr(RL, "run_eval", lambda **kw: canned)
     monkeypatch.setattr(RL, "parse_skill_md", lambda p: ("demo", "desc", "content"))

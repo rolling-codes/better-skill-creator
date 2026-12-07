@@ -75,11 +75,8 @@ def is_negative_assertion(text: str) -> bool:
     ))
 
 
-# ponytail: a text transcript counts as complete only with a command after a
-# shell prompt, or a code fence at the start of a line. Speaker labels, a
-# markdown blockquote, and inline backticks are prose and do not count.
-# Calibration knob: broaden this marker set if a legitimate text transcript
-# is misflagged as incomplete.
+# Activity markers help diagnose text evidence; they do not establish that the
+# captured execution finished. Only structured terminal events can do that.
 _TEXT_ACTIVITY_RE = re.compile(
     r'(?m)^\s*\$\s+\S'
     r'|^\s*\S[^\n]*[@:][^\n]*[$#]\s+\S'
@@ -89,7 +86,10 @@ _TEXT_ACTIVITY_RE = re.compile(
 
 
 def verify_transcript_integrity(path: Path | str, text: str | None = None) -> dict:
-    """Independently establish transcript completeness and integrity.
+    """Check captured activity and a final, non-failing structured terminal event.
+
+    Plain text cannot establish completeness, even with shell output or balanced
+    code fences. This is an evidence check, not authentication of the capture.
 
     Returns a dict with:
       complete: bool
@@ -123,6 +123,7 @@ def verify_transcript_integrity(path: Path | str, text: str | None = None) -> di
         tool_results = set()
         has_terminal = False
         has_activity = False
+        session_ended = False
         for idx, line in enumerate(stripped_lines):
             try:
                 event = json.loads(line)
@@ -130,9 +131,22 @@ def verify_transcript_integrity(path: Path | str, text: str | None = None) -> di
                 issues.append(f'Line {idx+1}: malformed or truncated JSON ({exc})')
                 continue
 
+            if not isinstance(event, dict):
+                issues.append(f'Line {idx+1}: expected a structured transcript event')
+                has_terminal = False
+                continue
+
             if isinstance(event, dict):
                 etype = event.get('type')
                 role = event.get('role')
+                if session_ended:
+                    issues.append(f'Line {idx+1}: event follows terminal session event')
+                # A turn-level stop may precede another turn. Only a stop on the
+                # final event establishes that the captured stream finished.
+                has_terminal = False
+                if (etype in ('error', 'aborted', 'interrupted') or
+                        (etype in ('result', 'stop', 'end', 'done') and event.get('is_error'))):
+                    issues.append(f'Line {idx+1}: transcript records an execution error')
                 if etype in ('tool_use', 'tool_call', 'tool_result', 'tool_response', 'assistant') or role in ('assistant', 'tool'):
                     has_activity = True
                 if etype in ('tool_use', 'tool_call'):
@@ -166,13 +180,20 @@ def verify_transcript_integrity(path: Path | str, text: str | None = None) -> di
                             tool_results.add(block['tool_use_id'])
                             has_activity = True
 
+                stop_reason = event.get('stop_reason')
+                if stop_reason is None and isinstance(message, dict):
+                    stop_reason = message.get('stop_reason')
+                clean_stop = stop_reason in ('end_turn', 'stop_sequence', 'complete')
                 if etype in ('result', 'stop', 'end', 'done'):
+                    session_ended = True
+                    subtype = event.get('subtype')
+                    if subtype is not None and subtype != 'success':
+                        issues.append(f'Line {idx+1}: terminal event does not report success')
+                    if stop_reason is not None and not clean_stop:
+                        issues.append(f'Line {idx+1}: terminal event has an unsuccessful stop reason')
+                    has_terminal = subtype == 'success' or event.get('is_error') is False or clean_stop
+                elif (etype in ('assistant', 'message') or role == 'assistant') and clean_stop:
                     has_terminal = True
-                if event.get('stop_reason') in ('end_turn', 'stop_sequence', 'complete'):
-                    has_terminal = True
-                if event.get('type') == 'message' and event.get('role') == 'assistant':
-                    if event.get('stop_reason') in ('end_turn', 'stop_sequence'):
-                        has_terminal = True
 
         missing_results = tool_uses - tool_results
         if missing_results:
@@ -200,6 +221,8 @@ def verify_transcript_integrity(path: Path | str, text: str | None = None) -> di
 
     if not _TEXT_ACTIVITY_RE.search(text):
         issues.append('Transcript shows no tool activity, code, or conversation structure (possibly fabricated or empty)')
+
+    issues.append('Plain-text transcript has no verifiable terminal session event')
 
     return {'complete': len(issues) == 0, 'format': 'text', 'issues': issues}
 

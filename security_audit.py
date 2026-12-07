@@ -21,8 +21,9 @@ from scripts.claude_process import run_process
 VECTORS = {
     "filesystem": ["test_path_containment.py", "test_filesystem_audit.py"],
     "process": ["test_claude_runtime_contract.py", "test_process_audit.py"],
-    "evaluation": ["test_blind_judging.py", "test_run_eval_stream.py", "test_run_eval_provenance.py"],
-    "review": ["test_review_gate_verdict.py", "test_review_regressions.py"],
+    "evaluation": ["test_blind_judging.py", "test_run_eval_stream.py", "test_run_eval_provenance.py",
+                   "test_transcript_evidence_integrity.py", "test_final_holdout_integrity.py"],
+    "review": ["test_review_gate_verdict.py", "test_review_regressions.py", "test_review_evidence_capture.py"],
     "source": ["test_source_rules.py", "test_hardening.py"],
     "viewer": ["test_generate_review.py", "test_eval_viewer_feedback.py", "test_viewer_audit.py"],
     "reporting": ["test_original_reporting.py", "test_aggregate_benchmark.py"],
