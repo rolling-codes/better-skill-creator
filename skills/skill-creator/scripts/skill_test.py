@@ -186,8 +186,9 @@ def verify_transcript_integrity(path: Path | str, text: str | None = None) -> di
             has_terminal = False
             if (etype in ('error', 'aborted', 'interrupted') or
                     (etype in ('result', 'stop', 'end', 'done') and event.get('is_error')) or
-                    (assistant and (event.get('is_error') or
-                                    (isinstance(message, dict) and message.get('is_error'))))):
+                    (assistant and (event.get('is_error') or event.get('error') is not None or
+                                    (isinstance(message, dict) and
+                                     (message.get('is_error') or message.get('error') is not None))))):
                 issues.append(f'Line {idx+1}: transcript records an execution error')
             if assistant and (meaningful_text(event.get('content')) or meaningful_text(content)):
                 has_activity = True

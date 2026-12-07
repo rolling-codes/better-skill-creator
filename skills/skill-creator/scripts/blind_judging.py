@@ -110,6 +110,15 @@ def transcript_evidence(text: str, suffix: str, identities: tuple[str, ...]) -> 
                 event.get("type") == "system" and event.get("subtype") == "init"
             ):
                 continue
+            if event.get("type") == "assistant":
+                message = event.get("message")
+                if (event.get("error") is not None or
+                        (isinstance(message, dict) and message.get("error") is not None)):
+                    raise HumanReviewRequired("Assistant error requires human review")
+                # The SDK's optional error field may be null on normal assistant
+                # messages. Normalize only that exact field, before metadata checks.
+                if "error" in event:
+                    event = {key: value for key, value in event.items() if key != "error"}
             unexpected = event.keys() - EVENT_FIELDS - EVENT_METADATA
             if unexpected and event.get("type") not in {"result", "session_start"}:
                 raise HumanReviewRequired("Unrecognized transcript metadata requires human review")

@@ -284,6 +284,25 @@ def test_assistant_error_is_not_erased_by_later_success(assistant: dict) -> None
     assert not _integrity([assistant, {"type": "result", "subtype": "success"}])["complete"]
 
 
+@pytest.mark.parametrize("nested", [False, True])
+@pytest.mark.parametrize("error", [None, "rate_limit", "max_output_tokens"])
+def test_assistant_sdk_error_field_controls_integrity_and_grading(nested: bool, error: str | None) -> None:
+    assistant = {
+        "type": "assistant", "session_id": "session-1", "parent_tool_use_id": None,
+        "message": {"type": "message", "role": "assistant", "stop_reason": "end_turn",
+                    "content": [{"type": "text", "text": "Report contents"}]},
+    }
+    target = assistant["message"] if nested else assistant
+    target["error"] = error
+    integrity = _integrity([assistant, {"type": "result", "subtype": "success", "is_error": False}])
+    assert integrity["complete"] is (error is None)
+    assertion = "The report contains Report contents."
+    rows = st.validate_grading({"expectations": [
+        {"text": assertion, "verdict": "PASS", "evidence": "Report contents"},
+    ]}, [assertion], integrity)
+    assert rows[0]["verdict"] == ("PASS" if error is None else "UNDETERMINED")
+
+
 def test_partial_tool_preview_is_not_a_second_invocation() -> None:
     use, reply = _tool_pair("claude")
     preview = {"type": "stream_event", "event": {"type": "content_block_start", "index": 0,

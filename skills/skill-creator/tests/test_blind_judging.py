@@ -7,7 +7,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts import authoring_eval as author
-from scripts.blind_judging import judge_packet
+from scripts import skill_test as st
+from scripts.blind_judging import HumanReviewRequired, judge_packet, transcript_evidence
 from scripts.call_budget import CallBudget, result_usage
 
 
@@ -134,3 +135,65 @@ def test_unresolved_grade_blocks_even_unplanned_benchmark(tmp_path, monkeypatch)
     })
     with pytest.raises(ValueError, match="Resolve undetermined"):
         aggregate_benchmark.generate_benchmark(tmp_path)
+
+
+@pytest.mark.parametrize("nested", [False, True])
+@pytest.mark.parametrize("error", [None, "rate_limit", "max_output_tokens"])
+def test_sdk_assistant_error_field_through_behavior_grading(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, nested: bool, error: str | None,
+) -> None:
+    skill = tmp_path / "report-helper"
+    (skill / "tests").mkdir(parents=True)
+    assertion = "The report contains Report contents."
+    (skill / "tests" / "expected_behavior.yaml").write_text(
+        json.dumps([{"prompt": "Write the report", "expected_behavior": [assertion]}]), encoding="utf-8",
+    )
+    assistant = {
+        "type": "assistant", "uuid": "message-1", "session_id": "session-1", "parent_tool_use_id": None,
+        "message": {"type": "message", "role": "assistant", "stop_reason": "end_turn",
+                    "content": [{"type": "text", "text": "Report contents"}]},
+    }
+    target = assistant["message"] if nested else assistant
+    target["error"] = error
+    transcript = tmp_path / "capture.jsonl"
+    transcript.write_text("\n".join(map(json.dumps, [
+        assistant, {"type": "result", "subtype": "success", "is_error": False},
+    ])), encoding="utf-8")
+    calls = []
+
+    def judge(prompt: str, **kwargs) -> str:
+        packet = json.loads(prompt.splitlines()[-1])
+        assert packet["transcript_integrity"]["complete"] is True
+        assert "error" not in json.loads(packet["transcript"].splitlines()[0])
+        calls.append(packet)
+        return json.dumps({"expectations": [
+            {"text": assertion, "verdict": "PASS", "evidence": "Report contents"},
+        ]})
+
+    monkeypatch.setattr(st, "call_claude_text", judge)
+    output = tmp_path / "grading.json"
+    code = st.grade_behavior(skill, transcript, None, output)
+    grading = json.loads(output.read_text(encoding="utf-8"))
+    assert code == (0 if error is None else 2)
+    assert len(calls) == (1 if error is None else 0)
+    assert grading["expectations"][0]["verdict"] == ("PASS" if error is None else "UNDETERMINED")
+
+
+@pytest.mark.parametrize("identity_location", ["unknown_metadata", "nested_content"])
+def test_null_assistant_error_does_not_bypass_identity_screening(identity_location: str) -> None:
+    assistant = {"type": "assistant", "error": None,
+                 "message": {"role": "assistant", "content": [{"type": "text", "text": "Report contents"}]}}
+    if identity_location == "unknown_metadata":
+        assistant["context"] = {"providerModel": "private-model"}
+    else:
+        assistant["message"]["content"][0]["providerModel"] = "private-model"
+    packet, pending = judge_packet(["Has a report"], task="Write a report",
+        transcript=json.dumps(assistant), suffix=".jsonl", integrity={"complete": True},
+        outputs=None, identities=())
+    assert packet is None
+    assert pending[0]["verdict"] == "UNDETERMINED"
+
+
+def test_null_error_normalization_is_limited_to_assistant_events() -> None:
+    with pytest.raises(HumanReviewRequired, match="Unrecognized transcript metadata"):
+        transcript_evidence('{"type":"user","error":null,"content":"Report contents"}', ".jsonl", ())
