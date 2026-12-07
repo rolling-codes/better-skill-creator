@@ -172,7 +172,7 @@ source_manifest:
   tests/test_security_boundaries.py: 332b1a1b90fbe5a9059d86d8b6b0f04a5a3523f461583bbc6f8679cc829ad096
   tests/test_security_issue_one.py: b1cf12a376c13402025d44c58238ee4b02eeea48fe27f5e17eb4bc0124ac16af
   tests/test_shell_python.py: 3643cbe3498e9ee9d726396d0bd2c0d064a8c7263587468cb1c3bcb76cebe706
-  tests/test_skill_test_grader.py: bb2b4dccccba101354373692caf072ba3471599b153fba774a7dc375ffd13a15
+  tests/test_skill_test_grader.py: 9f2f7801ee58040f058edab5c2313852cf7cf1c2e6528ba06aee4e0a69d0d392
   tests/test_source_rules.py: 3c7fff37e5999e07cd6d9094b2e75f3c7e7376632b981079a4f1fdc15343a955
   tests/test_spec_archetype.py: 686bd6c18ec275999a04c77a0eca6793f4f30f87f97712d68a0b45f762a7a515
   tests/test_spec_frontmatter.py: 78b15614c17737d0c2847fdf5ec21a32c8d62ddeaaa8c00c6d6158a23176c86f
@@ -188,13 +188,438 @@ source_manifest:
   tests/test_viewer_audit.py: d5c7a6494240a7af82d5f8dc7ada3525e54d0cc2c6d1fed7cfb7fc4dc16a9e6d
 activation:
   required: true
-  reason: Fresh review requested
-independent_findings: []
+  reason: Focused evaluation/evidence security repair for issue143 and PR144; genuine
+    final-source independent reviewers and fresh completion adversary inspected the
+    changed source.
+independent_findings:
+- role: outcome-analyst
+  summary: Final-source repair review finds the focused changes aligned with the requested
+    evidence-integrity outcomes; no new blocking outcome defect established within
+    the reviewed scope. Filesystem and authentication limitations remain explicit.
+  real_outcome: Publish a focused repair PR for the original Claude Code project so
+    transcript-based behavioral PASS verdicts require complete evidence, optimizer
+    partition scores identify exactly the requested clean query executions, and behavioral
+    evidence reads use the existing bounded contained snapshot boundary. Preserve
+    legitimate artifact-only grading and attribution; do not implement a Codex port
+    or release.
+  scope:
+    kind: independent final-source review
+    base: 9840a1c
+    limitations:
+    - This is a final-source review, not the pre-draft outcome analysis described
+      by the reviewer instructions. The assigned outcome constraints were supplied;
+      conclusions derive from current diff and source inspection.
+    - No full-project audit, live Claude execution, hosted CI, model efficacy measurement,
+      PR publication, merge, or release verification was performed by this reviewer.
+    - file_policy.py reviewed snapshot and manifest helpers; docs and skill_test.py
+      reviewed relevant sections rather than every unrelated path.
+    reviewed_revision: c298a6290f7ade58a27048e3d8b98d112f5297d4 plus LF normalization
+      of test_skill_test_grader.py
+  interpretations:
+  - label: Focused repair of original project
+    evidence: Assignment and issue 143 scope require the existing Claude project repaired
+      before any Codex adaptation.
+    materially_different: true
+  - label: Codex adaptation or publication
+    evidence: Explicitly excluded by assignment.
+    materially_different: true
+  supported_modes:
+  - Structured completed transcript grading
+  - Incomplete supplied transcript yields UNDETERMINED for model PASS
+  - Reviewed offline artifact checks
+  - Legacy two-way and three-way optimizer partitions
+  - Contained regular bounded behavioral evidence
+  implied_entailments:
+  - Reject failed or unfinished structured captures regardless of assertion wording.
+  - Reject missing, duplicated, unrelated, relabeled, or execution-incomplete evaluator
+    rows before scoring.
+  - Preserve valid reordered evaluator rows and clean task failures.
+  - Read evidence bytes from safe snapshot and preserve source-bound review renewal.
+  safe_assumptions:
+  - Offline regression tests are evidence about the exercised implementation only.
+  - No model behavior improvement follows from stronger input validation alone.
+  decisive_questions: []
+  definition_of_complete: Focused regression evidence and independent reviews support
+    the repair, source-bound review is renewed, required gates run with failures or
+    environment limits reported, and the authorized feature branch PR links issue
+    143. This reviewer does not certify publication or full gate completion.
+  findings:
+  - id: OUTCOME-L1
+    severity: low
+    area: evidence limits
+    finding: Output-only judging remains capable of returning PASS on process assertions
+      when no transcript is supplied; the repair deliberately guards supplied incomplete
+      traces and does not provide process evidence for output-only mode.
+    evidence: test_transcript_evidence_integrity.py::test_authoring_judge_applies_integrity_only_to_supplied_trace
+      uses All operations are read-only and expects PASS without a transcript; docs/USER_GUIDE.md
+      explicitly states output-only judging cannot establish process claims.
+    disposition: accepted documented limitation; do not describe output-only PASS
+      as proof of process compliance
+  accepted_limits:
+  - Transcript structural checks do not authenticate capture provenance and cannot
+    prove omitted events never occurred.
+  - Windows fallback snapshot traversal is not equivalent to descriptor-anchored POSIX
+    protection against hostile concurrent filesystem mutation.
+  - Two-way optimizer selection remains legacy behavior; three-way final holdout is
+    the independent final partition.
+  - Semantic model judgment and output-only process inference remain fallible; no
+    gain claims made.
+  checks:
+  - name: Source/diff inspection
+    result: No blocking outcome gap established
+    evidence: review_gate.py reuses captured SourceFile.data; run_loop.py _validated_results
+      gates both optimization and final holdout; skill_test.py demotes every model
+      PASS for incomplete supplied trace.
+  - name: Focused regressions
+    command: python -m pytest tests/test_final_holdout_integrity.py tests/test_review_evidence_capture.py
+      tests/test_transcript_evidence_integrity.py -q --basetemp=../../../runs/outcome-review-pytest
+    result: 88 passed, 5 failed, 2 skipped
+    limitations: All five failures arose in Path.resolve(strict=True) with WinError
+      5 while valid_evidence fixture computed a source manifest. Symlink creation
+      unavailable for two skipped cases. Not a passing suite; parent responsible for
+      full required verification.
+  - name: Final record renewal reread
+    result: Reviewed current transcript fixture, judge_run, documented evidence limits,
+      and normalized grader test assertions. No new blocking finding.
+    evidence: At reread, test_authoring_judge_applies_integrity_only_to_supplied_trace
+      still uses All operations are read-only and expects PASS absent a supplied trace.
+      authoring_eval.py::judge_run passes None to validate_grading absent a transcript.
+      docs/USER_GUIDE.md:317 says output-only judging cannot establish process claims.
+      test_skill_test_grader.py uses successful structured capture fixture, demotes
+      both positive and negative assertions for truncated captures, and requires matched
+      nested tool results.
+    limitations: Parent confirmed prior fixture-correction claim was mistaken; current
+      fixture accurately supports OUTCOME-L1. No runtime source was changed by this
+      reviewer. No test rerun during this reread.
+    grader_test_line_endings:
+      CRLF: 0
+  source_hashes:
+    AGENTS.md: beb34e22134a6fd3544a33f0f04746e556f284d081e8ea46619e42e5ecb78a18
+    docs/AGENT_REFERENCE.md: 1f0cd5144225d5399f99e71b9e8c187c673f4cd3404f096cda1ba840cb50e6c8
+    docs/USER_GUIDE.md: bff6e32fb11423f813de5700493f180f8c188ebd4200571096b21e264d1028b2
+    skills/skill-creator/agents/outcome-analyst.md: 094fd53e877ea193f7f404706cbe27b6fb838301499e799737f9eb48eb060f2a
+    skills/skill-creator/scripts/review_gate.py: eb86d1791994ca747e89a7dd1ef0cbe39ac74d5a04352c746b3143d272fe1161
+    skills/skill-creator/scripts/run_loop.py: a75f968d01f1639f292239ba53f9aa1b1049e30376853a5dd23c78a928142bc1
+    skills/skill-creator/scripts/skill_test.py: 2cd0133dd3c2649563ddc956008adeb5dc619aa600484048005dd772b3ee3bf1
+    skills/skill-creator/scripts/file_policy.py: 7d05f22ee912fefe9114da6a6ed17995cdd1c6a5227457584fb64209001330e9
+    skills/skill-creator/tests/test_final_holdout_integrity.py: a36809f558f1eb654160d3a80dd698bc458fbe6031aca666e0570a55081fb71c
+    skills/skill-creator/tests/test_review_evidence_capture.py: 78e1ee2fb439010b0fa6ce7fd731c2988327bc06bb3fe0dd52f7e61c1284909a
+    skills/skill-creator/tests/test_transcript_evidence_integrity.py: b91295b3793ff7804cb6e306a3e3ac332d280859d268613eefc263d7d82d1dc5
+    skills/skill-creator/scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
+    skills/skill-creator/tests/test_skill_test_grader.py: 9f2f7801ee58040f058edab5c2313852cf7cf1c2e6528ba06aee4e0a69d0d392
+- role: scope-adversary
+  phase: final-source
+  reviewed_commit: c298a6290f7ade58a27048e3d8b98d112f5297d4
+  summary: No blocking scope defects found in the focused evaluation-evidence repair.
+    The changes stay within the three confirmed integrity defects and necessary regression/security-audit
+    integration; no Codex port, runtime switch, release, or unrelated source replacement
+    is included.
+  findings: []
+  missing_interpretations: []
+  unjustified_features: []
+  conflicts: []
+  source_evidence:
+  - review_gate.py captures evidence from the existing bounded link-free snapshot
+    and passes captured files through analyze, avoiding a fresh evidence pathname
+    open.
+  - run_loop.py validates requested query identities, boolean labels/verdicts, multiplicity,
+    execution counts and summary counts before recording history or final holdout
+    scores; valid reordered rows and clean task failures remain supported.
+  - skill_test.py rejects failed and post-session-terminal captures, retains final
+    clean turn-end controls, and treats plain text as unverifiable completion. validate_grading
+    already demotes every PASS for an incomplete supplied trace, so semantic negative
+    assertions do not depend on lexical matching.
+  - authoring_eval.py calls shared transcript integrity and grading guards for supplied
+    transcripts while preserving output-only judging and reviewed artifact checks.
+  - docs/USER_GUIDE.md and docs/AGENT_REFERENCE.md explain the changed transcript
+    acceptance contract; security_audit.py adds the three focused regression suites.
+  actual_checks:
+  - command: python -m pytest skills/skill-creator/tests/test_final_holdout_integrity.py
+      skills/skill-creator/tests/test_review_evidence_capture.py skills/skill-creator/tests/test_transcript_evidence_integrity.py
+      -q --basetemp=runs/scope-review-pytest
+    result: 88 passed, 5 failed, 2 skipped; exit 1. All five failures occurred at
+      pathlib.resolve(strict=True) with sandbox WinError 5 in evidence fixture preparation,
+      before validating evidence. Symlink tests skipped for unavailable link privilege.
+  - Read original request constraints, AGENTS.md, detailed architecture reference
+    and scope-adversary instructions. Inspected focused diff and final source and
+    regression suites. Checked run_eval result schema and authoring judge integration.
+  - 'Final renewal: reread all test_skill_test_grader.py; verified c298a62 blob with
+    CRLF converted to LF equals current bytes exactly and Python ASTs are identical.
+    Only this actually reread file hash renewed; no test or efficacy claim added.'
+  limits:
+  - This report is independent final-source scope review, not a full-suite pass or
+    live Claude compatibility claim. Parent owns broader verification.
+  - Windows filesystem race resistance is bounded by the existing file_policy implementation;
+    this repair reuses it and does not claim an OS sandbox.
+  - Structured terminal markers are consistency evidence, not capture authenticity
+    or proof that all process actions were recorded.
+  - Paired output-only process claims remain subject to human/judge evidence limitations;
+    introducing a new assertion ontology is outside this repair.
+  - Reviewed portions of unchanged integration modules relevant to these contracts,
+    not every path in those modules.
+  source_hashes:
+    AGENTS.md: beb34e22134a6fd3544a33f0f04746e556f284d081e8ea46619e42e5ecb78a18
+    docs/AGENT_REFERENCE.md: 1f0cd5144225d5399f99e71b9e8c187c673f4cd3404f096cda1ba840cb50e6c8
+    docs/USER_GUIDE.md: bff6e32fb11423f813de5700493f180f8c188ebd4200571096b21e264d1028b2
+    security_audit.py: f9cc63baa3071f1be762f89b7509fd1872fdf498295558a1831c12c5b8da88fc
+    skills/skill-creator/agents/scope-adversary.md: 2f204b51b3e1de938e6f3446036038a372e865489b2d9cecdfdcc97685d06a4f
+    skills/skill-creator/scripts/review_gate.py: eb86d1791994ca747e89a7dd1ef0cbe39ac74d5a04352c746b3143d272fe1161
+    skills/skill-creator/scripts/run_loop.py: a75f968d01f1639f292239ba53f9aa1b1049e30376853a5dd23c78a928142bc1
+    skills/skill-creator/scripts/skill_test.py: 2cd0133dd3c2649563ddc956008adeb5dc619aa600484048005dd772b3ee3bf1
+    skills/skill-creator/scripts/file_policy.py: 7d05f22ee912fefe9114da6a6ed17995cdd1c6a5227457584fb64209001330e9
+    skills/skill-creator/scripts/run_eval.py: ba0880b242db8d4d844e13aa7e414d3585babd27e5870ae415f681a86df9ed5f
+    skills/skill-creator/scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
+    skills/skill-creator/tests/test_final_holdout_integrity.py: a36809f558f1eb654160d3a80dd698bc458fbe6031aca666e0570a55081fb71c
+    skills/skill-creator/tests/test_review_evidence_capture.py: 78e1ee2fb439010b0fa6ce7fd731c2988327bc06bb3fe0dd52f7e61c1284909a
+    skills/skill-creator/tests/test_transcript_evidence_integrity.py: b91295b3793ff7804cb6e306a3e3ac332d280859d268613eefc263d7d82d1dc5
+    skills/skill-creator/tests/test_skill_test_grader.py: 9f2f7801ee58040f058edab5c2313852cf7cf1c2e6528ba06aee4e0a69d0d392
+  normalization_renewal:
+    file: skills/skill-creator/tests/test_skill_test_grader.py
+    sha256: 9f2f7801ee58040f058edab5c2313852cf7cf1c2e6528ba06aee4e0a69d0d392
+    semantic_change: false
+    comparison_revision: c298a6290f7ade58a27048e3d8b98d112f5297d4
+- role: architecture-reviewer
+  review_phase: final-source
+  base_revision: 9840a1c
+  summary: The focused repair uses existing engine boundaries and can deliver the
+    requested evidence-integrity outcome. Shared snapshot bytes replace the separate
+    evidence open; model PASS demotion uses transcript integrity for all assertions;
+    optimization validates exact clean partition identities before recording or scoring
+    results. No blocking architectural finding identified in the inspected source.
+  verdict: sound
+  findings: []
+  checks:
+  - Read repository guidance and reviewer instructions.
+  - Inspected actual diff against base 9840a1c for review_gate.py, skill_test.py,
+    run_loop.py.
+  - Traced snapshot file bounds and link handling, review-gate evidence byte reuse
+    and failure conversion.
+  - Traced grade_behavior and authoring_eval judge_run integrity propagation, including
+    output-only judging and reviewed artifact checks.
+  - Compared _validated_results requirements with actual run_eval result and summary
+    production.
+  - Read focused new regressions covering malformed final partitions, clean task failures,
+    reordered rows, error terminals, multi-turn captures, plain text, captured evidence
+    bytes, size bounds and path cases.
+  limits:
+  - Independent source inspection only; parent owns executed test evidence. No live
+    model invocation, hosted CI, model efficacy or Codex runtime inference.
+  - Structured completion events establish capture consistency, not authentication
+    or proof that no earlier capture data was omitted.
+  - Existing Windows filesystem snapshot fallback has documented race limits; static
+    review does not establish POSIX-equivalent directory-descriptor guarantees.
+  - Scope is focused repair architecture and immediate call paths, not an exhaustive
+    audit of all repository code.
+  source_hashes:
+    AGENTS.md: beb34e22134a6fd3544a33f0f04746e556f284d081e8ea46619e42e5ecb78a18
+    docs/AGENT_REFERENCE.md: 1f0cd5144225d5399f99e71b9e8c187c673f4cd3404f096cda1ba840cb50e6c8
+    skills/skill-creator/agents/architecture-reviewer.md: d6e782e91a8c6ddd2cc73566b590c33532041c81fc0d6939c706d33b02deb9fd
+    skills/skill-creator/scripts/review_gate.py: eb86d1791994ca747e89a7dd1ef0cbe39ac74d5a04352c746b3143d272fe1161
+    skills/skill-creator/scripts/run_loop.py: a75f968d01f1639f292239ba53f9aa1b1049e30376853a5dd23c78a928142bc1
+    skills/skill-creator/scripts/skill_test.py: 2cd0133dd3c2649563ddc956008adeb5dc619aa600484048005dd772b3ee3bf1
+    skills/skill-creator/scripts/file_policy.py: 7d05f22ee912fefe9114da6a6ed17995cdd1c6a5227457584fb64209001330e9
+    skills/skill-creator/scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
+    skills/skill-creator/scripts/run_eval.py: ba0880b242db8d4d844e13aa7e414d3585babd27e5870ae415f681a86df9ed5f
+    skills/skill-creator/tests/test_final_holdout_integrity.py: a36809f558f1eb654160d3a80dd698bc458fbe6031aca666e0570a55081fb71c
+    skills/skill-creator/tests/test_review_evidence_capture.py: 78e1ee2fb439010b0fa6ce7fd731c2988327bc06bb3fe0dd52f7e61c1284909a
+    skills/skill-creator/tests/test_transcript_evidence_integrity.py: b91295b3793ff7804cb6e306a3e3ac332d280859d268613eefc263d7d82d1dc5
+- role: practices-reviewer
+  verdict: pass
+  summary: Focused review of base 9840a1c to c298a62 found no material engineering
+    defect in the repair. Scoring validates exact query identity, labels, execution
+    counts and consistent summaries before selection; behavior review consumes bounded
+    snapshot bytes; incomplete supplied transcripts cannot establish model PASS. This
+    is a focused code review, not efficacy or hosted-CI certification.
+  findings: []
+  files_audited:
+  - security_audit.py
+  - skills/skill-creator/scripts/review_gate.py
+  - skills/skill-creator/scripts/run_loop.py
+  - skills/skill-creator/scripts/skill_test.py
+  - skills/skill-creator/scripts/file_policy.py
+  - skills/skill-creator/scripts/run_eval.py
+  - skills/skill-creator/tests/test_final_holdout_integrity.py
+  - skills/skill-creator/tests/test_transcript_evidence_integrity.py
+  - skills/skill-creator/tests/test_review_evidence_capture.py
+  - skills/skill-creator/tests/test_skill_test_grader.py
+  - skills/skill-creator/tests/test_hardening.py
+  - skills/skill-creator/tests/test_security_boundaries.py
+  - skills/skill-creator/tests/test_infra_failure_diagnostics.py
+  - skills/skill-creator/tests/test_three_way_split.py
+  - docs/AGENT_REFERENCE.md
+  - docs/USER_GUIDE.md
+  practices_clean:
+  - trust-boundaries
+  - api-verification
+  - cross-platform
+  - concurrency-toctou
+  - optional-state
+  - version-drift
+  - blind-spots
+  - root-cause-discipline
+  actual_checks:
+  - command: python -m pytest tests/test_final_holdout_integrity.py tests/test_transcript_evidence_integrity.py
+      tests/test_review_evidence_capture.py -q -p no:cacheprovider --basetemp=../../runs/practices-pytest-temp
+    environment: Windows Python 3.12 sandbox
+    result: 88 passed, 5 failed, 2 skipped; failed valid controls hit sandbox WinError
+      5 resolving fixture paths, symlink checks skipped.
+  - command: python -m pytest tests/test_final_holdout_integrity.py tests/test_transcript_evidence_integrity.py
+      tests/test_review_evidence_capture.py -q -p no:cacheprovider --basetemp=../../runs/practices-native-pytest-temp
+    environment: Windows Python 3.12 elevated native filesystem
+    result: 95 passed, no skips, exit 0; includes contained symlink, post-containment
+      swap, case variation, size bound, captured-byte controls and clean pass/fail
+      partitions.
+  - Inspected git diff 9840a1c..c298a62 and related snapshot, containment, grading
+    and evaluator aggregation call paths. Legacy test fixture changes now match the
+    actual evaluator contract.
+  - 'Reread the complete current test_skill_test_grader.py after newline normalization:
+    valid structured completion controls, text-completion rejection, missing nested
+    tool results, all-assertion demotion, exact-byte digest and per-case grading assertions
+    remain intact. Compared current bytes to git c298a62 after CRLF-to-LF normalization:
+    identical. Updated only that reviewed file hash; no new tests were run and the
+    recorded 95-test native result is unchanged.'
+  limits:
+  - Did not execute a reverted-guard or pre-fix reproduction; root-cause assessment
+    combines actual current regression checks with base/current source inspection.
+  - 'No duplicate full suite or security suite: parent owns those runs.'
+  - No live model calls, hosted CI, POSIX race reproduction, or measured skill efficacy
+    claim.
+  - Shared snapshot implementation retains its documented native platform race limitations;
+    this patch reuses it rather than claiming an OS sandbox.
+  - No additional reruns after parent conveyed user request to wait only for PR comments.
+  - Review record renewal and completion gate remain the responsibility of independent
+    reviewers and parent; this report does not certify future source edits.
+  source_hashes:
+    security_audit.py: f9cc63baa3071f1be762f89b7509fd1872fdf498295558a1831c12c5b8da88fc
+    skills/skill-creator/scripts/review_gate.py: eb86d1791994ca747e89a7dd1ef0cbe39ac74d5a04352c746b3143d272fe1161
+    skills/skill-creator/scripts/run_loop.py: a75f968d01f1639f292239ba53f9aa1b1049e30376853a5dd23c78a928142bc1
+    skills/skill-creator/scripts/skill_test.py: 2cd0133dd3c2649563ddc956008adeb5dc619aa600484048005dd772b3ee3bf1
+    skills/skill-creator/scripts/file_policy.py: 7d05f22ee912fefe9114da6a6ed17995cdd1c6a5227457584fb64209001330e9
+    skills/skill-creator/scripts/run_eval.py: ba0880b242db8d4d844e13aa7e414d3585babd27e5870ae415f681a86df9ed5f
+    skills/skill-creator/tests/test_final_holdout_integrity.py: a36809f558f1eb654160d3a80dd698bc458fbe6031aca666e0570a55081fb71c
+    skills/skill-creator/tests/test_transcript_evidence_integrity.py: b91295b3793ff7804cb6e306a3e3ac332d280859d268613eefc263d7d82d1dc5
+    skills/skill-creator/tests/test_review_evidence_capture.py: 78e1ee2fb439010b0fa6ce7fd731c2988327bc06bb3fe0dd52f7e61c1284909a
+    skills/skill-creator/tests/test_skill_test_grader.py: 9f2f7801ee58040f058edab5c2313852cf7cf1c2e6528ba06aee4e0a69d0d392
+    skills/skill-creator/tests/test_hardening.py: 657e23e52678bd7c251aff505528bd78ef6722a4a923a2d4151c81f2b3f5d435
+    skills/skill-creator/tests/test_security_boundaries.py: 332b1a1b90fbe5a9059d86d8b6b0f04a5a3523f461583bbc6f8679cc829ad096
+    skills/skill-creator/tests/test_infra_failure_diagnostics.py: 224cd65f2c665867b315b648b2bbd6af3a840c65140d12918298a7dc113808eb
+    skills/skill-creator/tests/test_three_way_split.py: d4ba2ee6a876ad477a99febb0865b24442c909ffe346e7e6914cc7f7322f5236
+    docs/AGENT_REFERENCE.md: 1f0cd5144225d5399f99e71b9e8c187c673f4cd3404f096cda1ba840cb50e6c8
+    docs/USER_GUIDE.md: bff6e32fb11423f813de5700493f180f8c188ebd4200571096b21e264d1028b2
 disagreements: []
-consolidated_decision: {}
-completion_adversary_report: {}
+consolidated_decision:
+  accepted_findings:
+  - Reject failed/unknown/post-terminal supplied transcript completion; plain-text
+    capture remains unverified.
+  - Validate every scored optimizer partition against exact requested cases and clean
+    execution counts.
+  - Read review evidence from bounded link-free captured bytes, including Windows
+    case-compatible lookup.
+  - Preserve existing all-PASS demotion for incomplete supplied traces and independently
+    reviewed artifact checks.
+  rejected_findings:
+  - Do not port Codex or change model prescriptions in this focused repair.
+  - Do not claim canonical main still has the extraction-only unbounded basic traversal
+    or lexical-negation downgrade defects.
+  chosen_interpretation: Focused repair PR144 in original Better Skill Creator; genuine
+    final-source independent review and CI restoration, no merge or release.
+  supported_modes:
+  - Structured transcript grading
+  - Artifact-only grading with documented evidence limits
+  - Legacy/two-way and three-way optimizer execution
+  - Contained bounded review evidence
+  excluded_modes:
+  - Codex adaptation
+  - Live efficacy benchmark
+  - Publication or merge
+  - Unrequested person messaging
+  validation_strategy: Focused regressions and valid controls; full offline suite,
+    separate security vectors, Pyright, validators and plugin validation; current-head
+    hosted CI after review renewal.
+  authorization_boundaries: Issue, commit, branch push and PR explicitly authorized.
+    No merge or release.
+  accepted_limitations:
+  - Output-only model judging cannot establish process compliance; retained existing
+    behavior, no process-proof claim.
+  - Transcript structure is not capture authentication.
+  - Windows filesystem fallback has documented concurrent-mutation limits.
+  - Final-source reviewer roles do not constitute a pre-draft review.
+  - Native Linux/Python3.13 results must come from current-head CI; local checks are
+    Windows/Python3.12.
+  decisive_questions: []
+completion_adversary_report:
+  role: completion-adversary
+  verdict: complete
+  summary: No material unmet outcome found in the focused source repair. Exact partition
+    validation precedes both candidate selection and final scoring; unsuccessful,
+    unknown and post-session transcript endings cannot establish completeness; review
+    evidence is parsed from captured bounded source bytes. This is source-completion
+    review, conditional on separately finishing the review record and CI; it is not
+    hosted-green or efficacy certification.
+  findings: []
+  probes_actually_performed:
+  - command: python -m pytest tests/test_final_holdout_integrity.py tests/test_transcript_evidence_integrity.py
+      -q -p no:cacheprovider -k "not authoring_judge and not reviewed_artifact" --basetemp=../../runs/completion-probe-temp
+    environment: Native Windows Python 3.12, sandbox
+    result: 84 passed, 3 deselected, exit 0
+    coverage: Clean pass/fail and reordered held-out valid controls; 28 malformed
+      variants in each of loop/final phases; failed/unknown/post-terminal capture,
+      recovered tool errors, multi-turn completion and incomplete assertion demotion.
+  - Read current accepted decision and practices/CI reports; inspected scoring and
+    terminal-event control flow and evidence snapshot boundary. Verified invalid-partition
+    tests assert diagnostic plus phase-specific call and iteration counts, so rejection
+    cannot silently pass at an unrelated earlier guard. Valid controls require actual
+    final scores.
+  - Reviewed bounded snapshot implementation and evidence valid/link/swap/size/case/captured-byte
+    tests by source; did not rerun those filesystem tests. Existing practices native
+    result reports 95 passing focused tests including those cases.
+  - 'Inspected security audit vector additions: new regressions are included in separate
+    evaluation/review suites.'
+  limits:
+  - No live model calls, efficacy measurement, publication, merge or Codex adaptation.
+  - 'No duplicated full/security suite: parent owns running verification.'
+  - Source hashes bind inspected files; review of skill_test was integrity path and
+    demotion references, file_policy snapshot/manifest paths, and security_audit changed
+    vectors, rather than unrelated functions.
+  - Three deselected authoring/artifact filesystem cases were not independently executed
+    in this pass; practices and parent evidence remain separate.
+  - Hosted evidence provided covers prior PR head and its deliberate pending-review
+    failure, not final refreshed review record. Current final-source CI must still
+    rerun.
+  - Snapshot fallback race limits and transcript capture authentication remain documented
+    limitations, not claims of security sandboxing.
+  - Task prompt exposed accepted repair outcomes; relied on current decision/source
+    and attempted current adversarial controls, not implementation history.
+  source_hashes:
+    AGENTS.md: beb34e22134a6fd3544a33f0f04746e556f284d081e8ea46619e42e5ecb78a18
+    docs/AGENT_REFERENCE.md: 1f0cd5144225d5399f99e71b9e8c187c673f4cd3404f096cda1ba840cb50e6c8
+    skills/skill-creator/agents/completion-adversary.md: 942a845b869cbfe26d1cc88f7365f4a800f77a8bd9f29d39280ffdf1a70df2b7
+    skills/skill-creator/scripts/run_loop.py: a75f968d01f1639f292239ba53f9aa1b1049e30376853a5dd23c78a928142bc1
+    skills/skill-creator/scripts/skill_test.py: 2cd0133dd3c2649563ddc956008adeb5dc619aa600484048005dd772b3ee3bf1
+    skills/skill-creator/scripts/review_gate.py: eb86d1791994ca747e89a7dd1ef0cbe39ac74d5a04352c746b3143d272fe1161
+    skills/skill-creator/scripts/file_policy.py: 7d05f22ee912fefe9114da6a6ed17995cdd1c6a5227457584fb64209001330e9
+    skills/skill-creator/tests/test_final_holdout_integrity.py: a36809f558f1eb654160d3a80dd698bc458fbe6031aca666e0570a55081fb71c
+    skills/skill-creator/tests/test_transcript_evidence_integrity.py: b91295b3793ff7804cb6e306a3e3ac332d280859d268613eefc263d7d82d1dc5
+    skills/skill-creator/tests/test_review_evidence_capture.py: 78e1ee2fb439010b0fa6ce7fd731c2988327bc06bb3fe0dd52f7e61c1284909a
+    security_audit.py: f9cc63baa3071f1be762f89b7509fd1872fdf498295558a1831c12c5b8da88fc
 adversarial_findings: []
-finding_disposition: []
-completion_gate_status: not_run
-accepted_limitations: []
+finding_disposition:
+- finding_id: OUTCOME-L1
+  disposition: accepted_limitation
+  note: Existing output-only model grades do not prove process compliance. The focused
+    repair preserves artifact-only operation and documents its evidence limits; no
+    process-proof claim is made.
+completion_gate_status: passed
+accepted_limitations:
+- Output-only model judging cannot establish process compliance; retained existing
+  behavior, no process-proof claim.
+- Transcript structure is not capture authentication.
+- Windows filesystem fallback has documented concurrent-mutation limits.
+- Final-source reviewer roles do not constitute a pre-draft review.
+- Native Linux/Python3.13 results must come from current-head CI; local checks are
+  Windows/Python3.12.
+- Full local offline suite/security checks remain running; prior-head hosted failures
+  caused by pending review do not certify final-head coverage.
+- Finite tests and reviewer inspection do not prove absence of defects.
 unresolved_decisive_questions: []
+workflow: source_security_review
