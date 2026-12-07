@@ -18,16 +18,11 @@ sys.path.insert(0, str(SKILL_PATH))
 from scripts import skill_test as ST
 
 
-# A text transcript that shows real agent activity (turn markers + a shell
-# command), so verify_transcript_integrity treats it as complete. Trivial prose
-# ("some transcript") no longer counts as a complete run (F4).
-_COMPLETE_TRANSCRIPT = (
-    "User: p\n\n"
-    "Assistant: I applied the change and ran the checks.\n"
-    "$ pytest -q\n"
-    "2 passed\n\n"
-    "Assistant: Both expectations are satisfied.\n"
-)
+# Structured capture with agent activity and a final successful result.
+_COMPLETE_TRANSCRIPT = "\n".join(map(json.dumps, [
+    {"type": "assistant", "message": {"role": "assistant", "content": "Observed the outputs."}},
+    {"type": "result", "subtype": "success", "is_error": False},
+])) + "\n"
 
 
 def _make_skill(tmp_path, with_grader=True):
@@ -270,7 +265,7 @@ def test_transcript_integrity_complete_jsonl(tmp_path):
         json.dumps({"type": "session_start"}),
         json.dumps({"type": "tool_use", "id": "t1", "tool": "read_file"}),
         json.dumps({"type": "tool_result", "tool_use_id": "t1", "content": "file data"}),
-        json.dumps({"type": "stop", "stop_reason": "end_turn"}),
+        json.dumps({"type": "result", "subtype": "success", "is_error": False}),
     ]
     jsonl.write_text("\n".join(lines), encoding="utf-8")
     integrity = ST.verify_transcript_integrity(jsonl)
@@ -284,7 +279,7 @@ def test_transcript_integrity_missing_tool_result_jsonl(tmp_path):
     lines = [
         json.dumps({"type": "session_start"}),
         json.dumps({"type": "tool_use", "id": "t1", "tool": "write_file"}),
-        json.dumps({"type": "stop", "stop_reason": "end_turn"}),
+        json.dumps({"type": "result", "subtype": "success", "is_error": False}),
     ]
     jsonl.write_text("\n".join(lines), encoding="utf-8")
     integrity = ST.verify_transcript_integrity(jsonl)
@@ -318,14 +313,14 @@ def test_text_transcript_without_activity_is_incomplete(tmp_path):
     assert any("no tool activity" in i for i in integrity["issues"])
 
 
-def test_text_transcript_with_activity_is_complete(tmp_path):
-    """A shell prompt with a command is accepted as a complete text transcript."""
+def test_text_transcript_with_activity_has_unverified_completion(tmp_path):
+    """Shell output demonstrates activity but cannot establish capture completion."""
     md = tmp_path / "real.md"
     md.write_text("User: do X\n\nAssistant: ran it.\n$ pytest\n2 passed\n", encoding="utf-8")
     integrity = ST.verify_transcript_integrity(md)
-    assert integrity["complete"] is True
+    assert integrity["complete"] is False
     assert integrity["format"] == "text"
-    assert integrity["issues"] == []
+    assert any("no verifiable terminal" in issue for issue in integrity["issues"])
 
 
 @pytest.mark.parametrize("text", [
@@ -346,12 +341,12 @@ def test_superficial_text_markers_are_incomplete(text, tmp_path):
     "user@host:~$ pytest\n2 passed\n",
     "PS C:\\Users\\name> pytest\n2 passed\n",
 ])
-def test_decorated_shell_prompts_count_as_activity(text, tmp_path):
+def test_decorated_shell_prompts_do_not_prove_completion(text, tmp_path):
     md = tmp_path / "shell.md"
     md.write_text(text, encoding="utf-8")
     integrity = ST.verify_transcript_integrity(md)
-    assert integrity["complete"] is True
-    assert integrity["issues"] == []
+    assert integrity["complete"] is False
+    assert any("no verifiable terminal" in issue for issue in integrity["issues"])
 
 
 def test_result_only_jsonl_is_incomplete(tmp_path):
@@ -447,7 +442,7 @@ def test_nested_tool_results_required_for_complete_transcript(tmp_path, matched)
     if matched:
         events.append({"type": "user", "message": {"content": [
             {"type": "tool_result", "tool_use_id": "nested-1", "content": "done"}]}})
-    events.append({"type": "result"})
+    events.append({"type": "result", "subtype": "success", "is_error": False})
     integrity = ST.verify_transcript_integrity(tmp_path / "transcript.jsonl", "\n".join(map(json.dumps, events)))
     assert integrity["complete"] is matched
     if not matched:
@@ -503,9 +498,9 @@ def test_transcript_digest_uses_the_graded_bytes(monkeypatch, tmp_path):
     import hashlib
     skill = _make_skill(tmp_path)
     transcript = tmp_path / "transcript.md"
-    # Complete transcript (turn + shell markers) carrying non-ASCII + CRLF — the
-    # point of this test is that the graded bytes are digested verbatim.
-    initial_bytes = "User: do X\r\nAssistant: Observed café and ran it.\r\n$ run\r\n2 passed\r\n".encode("utf-8")
+    # Structured capture carrying non-ASCII + CRLF: digest the graded bytes verbatim.
+    initial_bytes = (json.dumps({"type": "assistant", "content": "Observed café"}, ensure_ascii=False)
+                     + '\r\n{"type":"result","subtype":"success","is_error":false}\r\n').encode("utf-8")
     transcript.write_bytes(initial_bytes)
 
     def call(prompt, **kwargs):

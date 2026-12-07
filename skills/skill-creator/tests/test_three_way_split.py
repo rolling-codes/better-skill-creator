@@ -98,7 +98,8 @@ def _skill_md(tmp_path: Path) -> Path:
 
 def _make_passing_result(query: str, should_trigger: bool) -> dict:
     return {"query": query, "should_trigger": should_trigger,
-            "pass": True, "triggers": 1, "runs": 1, "trigger_rate": 1.0}
+            "pass": True, "status": "passed", "triggers": int(should_trigger), "runs": 1, "ok_runs": 1,
+            "failed_runs": 0, "trigger_rate": float(should_trigger)}
 
 
 def _make_run_eval_spy(cases_by_query: dict[str, dict], fail_first=False):
@@ -114,6 +115,9 @@ def _make_run_eval_spy(cases_by_query: dict[str, dict], fail_first=False):
         if fail_first and len(seen_queries) == 1:
             for result in results:
                 result["pass"] = False
+                result["status"] = "failed"
+                result["triggers"] = int(not result["should_trigger"])
+                result["trigger_rate"] = float(result["triggers"])
         passed = sum(row["pass"] for row in results)
         return {
             "results": results,
@@ -226,8 +230,8 @@ def test_optimizer_never_sees_val_or_held_scores(monkeypatch, tmp_path):
             passes = e["query"] != "trigger_fail"
             results.append({
                 "query": e["query"], "should_trigger": e["should_trigger"],
-                "pass": passes, "triggers": 1 if passes else 0,
-                "runs": 1, "trigger_rate": 1.0 if passes else 0.0,
+                "pass": passes, "status": "passed" if passes else "failed", "triggers": int(e["should_trigger"] == passes),
+                "runs": 1, "ok_runs": 1, "failed_runs": 0, "trigger_rate": float(e["should_trigger"] == passes),
             })
         passed = sum(1 for r in results if r["pass"])
         return {
@@ -344,6 +348,9 @@ def test_best_candidate_uses_validation_score(monkeypatch, tmp_path):
             passed = (row["query"] in val_queries) if len(calls) == 1 else (row["query"] in train_queries)
             result = _make_passing_result(row["query"], row["should_trigger"])
             result["pass"] = passed
+            result["status"] = "passed" if passed else "failed"
+            result["triggers"] = int(row["should_trigger"] == passed)
+            result["trigger_rate"] = float(result["triggers"])
             results.append(result)
         passed = sum(row["pass"] for row in results)
         return {"results": results, "summary": {"passed": passed, "total": len(results),
@@ -379,8 +386,10 @@ def test_budget_covers_every_evaluation_mode(monkeypatch, tmp_path, holdout, val
         for _ in range(1 + len(eval_set) * 2):
             budget.consume()
         calls.append(eval_set)
-        return {"results": [dict(row, **{"pass": False}) for row in eval_set],
-                "summary": {"passed": 0, "total": len(eval_set), "infrastructure_failed": False}}
+        return {"results": [dict(row, **{"pass": False, "status": "failed", "runs": 2, "ok_runs": 2, "failed_runs": 0,
+                                        "triggers": 0 if row["should_trigger"] else 2,
+                                        "trigger_rate": 0.0 if row["should_trigger"] else 1.0}) for row in eval_set],
+                "summary": {"passed": 0, "failed": len(eval_set), "total": len(eval_set), "infrastructure_failed": False}}
 
     def improve(budget, **kwargs):
         budget.consume()

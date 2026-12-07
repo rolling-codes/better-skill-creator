@@ -141,6 +141,24 @@ assertions and compare makes optional blind pairwise judgments. The runner is se
 results. `skill_test --grade-transcript` grades `expected_behavior.yaml` from a transcript with one
 grader call. Verifier fields live in `references/schemas.md`.
 
+Transcript completeness requires activity, matched tool results, and a final Claude
+`result` event with `subtype: success` and no error flag. Assistant `end_turn`, partial-stream
+`message_stop`, and generic `stop`/`end`/`done` events do not establish session completion.
+The supported capture ends at that result: trailing SDK diagnostics are conservatively
+unverified, even when a full SDK consumer may legitimately receive them after the result.
+Plain-text activity cannot verify capture completion. A supplied
+incomplete transcript demotes every model PASS to UNDETERMINED; reviewed offline artifact
+checks and paired output-only judging without a supplied transcript remain separate paths.
+This result/turn distinction follows the [official Claude agent-loop lifecycle](https://code.claude.com/docs/en/agent-sdk/agent-loop#message-types);
+the end-at-result restriction is this toolkit's conservative capture contract.
+
+Tool IDs must be nonempty strings, each invocation must precede exactly one result,
+and duplicate or orphan activity invalidates the capture. Matching covers top-level
+tool events, legacy assistant `tool_calls`/tool-role results, and full Claude message
+content blocks. Partial `stream_event` previews are ignored rather than counted again.
+Empty assistant envelopes are not activity; assistant execution-error flags invalidate
+the capture, while a matched failed tool result may be recovered before session success.
+
 **Compiler pipeline.** `compiler_context.py` (`CompilerContext`) + `pipeline.py`
 (`StageRegistry.run_all`) + `scripts/stages/` run a staged quality gate (lint → semantic → dependency
 → repair → review → score → package) sharing one context. `package_skill.py` drives it and refuses to
