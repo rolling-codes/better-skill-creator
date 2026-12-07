@@ -1,4 +1,4 @@
-# PR 144 reviewer finding closure
+# PR 144 and 145 reviewer finding closure
 
 Scope: original Better Skill Creator evaluation/evidence integrity repairs for issue #143. No Codex adaptation, live-model efficacy claim, merge or release.
 
@@ -38,6 +38,12 @@ Scope: original Better Skill Creator evaluation/evidence integrity repairs for i
 | --- | --- | --- |
 | [4833078048](https://github.com/rolling-codes/better-skill-creator/pull/144#discussion_r4833078048) | Assistant SDK error field ignored | Fixed: a non-null outer or nested assistant `error` invalidates capture, alongside `is_error`. Missing/null error fields and recovered tool errors retain valid controls. The actual SDK parser/types document this field; a rate-limit failure followed by a success result reproduced the prior false completeness. |
 
+## Sourcery follow-up on PR145
+
+| Comment | Finding | Disposition |
+| --- | --- | --- |
+| [4833170860](https://github.com/rolling-codes/better-skill-creator/pull/145#discussion_r4833170860) | Null SDK error field rejected by blind reader | Fixed: normalize only a null outer error on recognized assistant events before the strict metadata check. Non-null outer/nested assistant errors still require human review, and unknown/identity-bearing metadata remains blocked. End-to-end grade_behavior controls verify a valid null-error capture actually dispatches the stubbed judge and can pass; invalid/error/identity cases do not dispatch. |
+
 ## Outside-diff and service limits
 
 - CodeRabbit's jsonify advice concerns JSON test fixture serialization, not a web response. Its password warning is the deliberately malformed verdict string in a rejection test, not a credential. Generic optional Ruff complexity/style advice is not a repository gate; no unrelated style rewrite is included.
@@ -48,6 +54,6 @@ Scope: original Better Skill Creator evaluation/evidence integrity repairs for i
 
 ## Verification and coverage
 
-Focused native Windows runs after the latest reviewer fix: transcript/grading270 passed; optimizer128 passed; evidence-reader/review61 passed. Full-project Pyright:0 errors. Independent reviewer reports and completion evidence are renewed after the final source changes. Final-head hosted Windows/Ubuntu Python3.12/3.13 results must be recorded separately; earlier80d results do not certify these edits.
+Focused native Windows runs after the latest reviewer fix: transcript/grading279 passed; optimizer128 passed; evidence-reader/review61 passed. Full-project Pyright:0 errors. Independent reviewer reports and completion evidence are renewed after the final source changes. Final-head hosted Windows/Ubuntu Python3.12/3.13 results must be recorded separately; earlier80d results do not certify these edits.
 
 These checks demonstrate exercised properties, not authentication of model-produced evidence or absence of all defects. Plain-text captures remain unverified. This strict capture format ends at the successful result; optional trailing SDK diagnostic events remain conservatively unverified. Raw stream-event tool previews do not own ID matching; complete invocation/result events do. File snapshots retain documented Windows concurrent-mutation limits. Output-only judgments cannot establish process compliance. No live model calls were made for these regressions.
