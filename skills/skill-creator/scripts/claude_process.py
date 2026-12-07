@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from contextlib import contextmanager
 import json
+import math
 import os
 from pathlib import Path
 import queue
@@ -156,8 +157,8 @@ def run_process(cmd, prompt: str, *, cwd: Path, timeout: float,
     on_line may return True to stop after an observed trigger. Such a stop is
     trigger evidence, not evidence that a behavior task completed.
     """
-    if timeout <= 0:
-        raise ValueError("timeout must be positive")
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("timeout must be positive and finite")
     if env is None:
         env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
         env["PYTHONUTF8"] = "1"

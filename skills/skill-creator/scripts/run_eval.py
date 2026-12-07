@@ -163,7 +163,7 @@ def run_single_query(query, skill_name, skill_description, timeout, project_root
                 last=QueryOutcome.failure(ErrorCategory.IO,proc.transport_error)
             elif state['error']:
                 last=state['error']
-            elif state['triggered']:
+            elif state['triggered'] and proc.returncode == 0:
                 return QueryOutcome.triggered_ok(metrics=state['metrics'])
             elif state['completed'] and proc.returncode==0:
                 return QueryOutcome.not_triggered_ok(metrics=state['metrics'])

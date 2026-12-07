@@ -1,6 +1,7 @@
 """Malformed optional inputs must not prevent review generation."""
 import importlib.util
 import io
+from http.client import HTTPMessage
 import json
 from pathlib import Path
 import shutil
@@ -109,6 +110,9 @@ def test_invalid_utf8_benchmark_http_generation_continues(tmp_path: Path, capsys
     benchmark.write_bytes(b"\xff")
     handler = object.__new__(viewer.ReviewHandler)
     handler.path = "/"
+    handler.headers = HTTPMessage()
+    handler.headers["Host"] = "127.0.0.1:9"
+    handler.server = type("Server", (), {"server_address": ("127.0.0.1", 9)})()
     handler.workspace = tmp_path
     handler.skill_name = "test"
     handler.previous = {}

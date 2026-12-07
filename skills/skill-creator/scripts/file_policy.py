@@ -3,6 +3,9 @@
 On POSIX, traversal is anchored to directory descriptors with O_NOFOLLOW so a
 concurrent symlink swap cannot redirect a read. Other platforms reject links and
 junctions and check file identity; do not mutate a source tree during a snapshot.
+Traversal admits at most 20,000 encountered entries and 64 path components,
+including empty files/directories and entries excluded by policy. Excluded
+directories are counted once and never descended into. Limits raise ValueError.
 """
 from __future__ import annotations
 
@@ -25,11 +28,49 @@ SECRET_PATTERNS = ('.env', '.env.*', '*.pem', '*.key', 'id_rsa*', 'id_ed25519*',
                    '*.pfx', '*.p12', '*.jks', '*.keystore', 'id_dsa*', 'id_ecdsa*', '.git-credentials')
 MAX_FILE_BYTES = 20 * 1024 * 1024
 MAX_TREE_BYTES = 100 * 1024 * 1024
+MAX_SOURCE_ENTRIES = 20_000
+MAX_SOURCE_DEPTH = 64
 _PROTOCOL_RELATIVE_HOST = re.compile(
     r'(?=[A-Za-z0-9.-]*[A-Za-z])[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?'
     r'(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+\.?$'
 )
 _URI_SCHEME = re.compile(r'^[a-z][a-z0-9+.-]*://', re.I)
+
+
+@dataclass
+class _TraversalBudget:
+    entries: int = 0
+
+    def scan(self, directory: Path | int, relative: Path) -> list[os.DirEntry[str]]:
+        """Bound iteration globally before materializing or sorting a directory."""
+        found = []
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                self.entries += 1
+                if self.entries > MAX_SOURCE_ENTRIES:
+                    raise ValueError(f'Skill source exceeds {MAX_SOURCE_ENTRIES} entries')
+                if len(relative.parts) + 1 > MAX_SOURCE_DEPTH:
+                    raise ValueError(f'Skill source exceeds depth {MAX_SOURCE_DEPTH}')
+                found.append(entry)
+        return sorted(found, key=lambda item: item.name)
+
+
+def validate_source_name(name: str) -> None:
+    """Reject names that escape or acquire special meaning on another platform.
+
+    Archives created on POSIX are also installed on Windows, where backslashes
+    separate directories and colons select drives or alternate data streams.
+    Check the original spelling before pathlib can discard dot components.
+    """
+    parts = name.split('/')
+    reserved = {'con', 'prn', 'aux', 'nul', 'conin$', 'conout$'}
+    reserved.update(f'{prefix}{digit}' for prefix in ('com', 'lpt')
+                    for digit in '123456789¹²³')
+    for part in parts:
+        if (not part or part in {'.', '..'} or part.endswith(('.', ' '))
+                or any(ch in '\\:<>"|?*' or ord(ch) < 32 for ch in part)
+                or part.split('.')[0].casefold() in reserved):
+            raise ValueError(f'Unsafe portable source path: {name!r}')
 
 
 def defensive_path(reference: str) -> str:
@@ -215,20 +256,21 @@ def excluded_paths(root: Path, *, review: bool = False) -> list[str]:
     """
     root = Path(root)
     found: list[str] = []
+    budget = _TraversalBudget()
 
     def visit(directory: Path, relative: Path) -> None:
         try:
-            entries = list(os.scandir(directory))
+            entries = budget.scan(directory, relative)
         except OSError:
             return
-        for entry in sorted(entries, key=lambda item: item.name):
+        for entry in entries:
             rel = relative / entry.name
             if excluded(rel, review=review):
                 suffix = '/' if entry.is_dir(follow_symlinks=False) else ''
                 found.append(rel.as_posix() + suffix)
                 continue
             try:
-                if entry.is_symlink():
+                if entry.is_symlink() or (directory / entry.name).is_junction():
                     continue
                 if entry.is_dir(follow_symlinks=False):
                     visit(directory / entry.name, rel)
@@ -250,46 +292,47 @@ def snapshot(root: Path, *, review=False) -> dict[str, SourceFile]:
     root = Path(root).resolve(strict=True)
     result = {}
     total = 0
+    budget = _TraversalBudget()
     anchored = (os.name == 'posix' and os.open in os.supports_dir_fd
                 and os.scandir in os.supports_fd and hasattr(os, 'O_NOFOLLOW'))
 
     def visit(directory, relative=Path()):
         """Collect permitted files recursively while enforcing identity and size limits."""
         nonlocal total
-        with os.scandir(directory) as entries:
-            for entry in sorted(entries, key=lambda e: e.name):
-                rel = relative / entry.name
-                if excluded(rel, review=review):
-                    continue
-                path = root / rel
-                info = entry.stat(follow_symlinks=False) if anchored else os.stat(path, follow_symlinks=False)
-                if stat.S_ISLNK(info.st_mode) or (not anchored and path.is_junction()):
-                    raise ValueError(f'Links are not allowed in skill sources: {rel}')
-                if stat.S_ISDIR(info.st_mode):
-                    if anchored:
-                        fd = os.open(entry.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
-                        try:
-                            visit(fd, rel)
-                        finally:
-                            os.close(fd)
-                    else:
-                        visit(path, rel)
-                    continue
-                if not stat.S_ISREG(info.st_mode):
-                    raise ValueError(f'Not a regular source file: {rel}')
-                flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
-                fd = os.open(entry.name, flags, dir_fd=directory) if anchored else os.open(path, flags)
-                with os.fdopen(fd, 'rb') as stream:
-                    opened = os.fstat(stream.fileno())
-                    if not stat.S_ISREG(opened.st_mode) or (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino):
-                        raise ValueError(f'Source changed while reading: {rel}')
-                    data = stream.read(MAX_FILE_BYTES + 1)
-                    if len(data) > MAX_FILE_BYTES:
-                        raise ValueError(f'Source file exceeds 20 MiB: {rel}')
-                total += len(data)
-                if total > MAX_TREE_BYTES:
-                    raise ValueError('Skill source exceeds 100 MiB')
-                result[rel.as_posix()] = SourceFile(data, stat.S_IMODE(opened.st_mode) & 0o777)
+        for entry in budget.scan(directory, relative):
+            rel = relative / entry.name
+            if excluded(rel, review=review):
+                continue
+            validate_source_name(rel.as_posix())
+            path = root / rel
+            info = entry.stat(follow_symlinks=False) if anchored else os.stat(path, follow_symlinks=False)
+            if stat.S_ISLNK(info.st_mode) or (not anchored and path.is_junction()):
+                raise ValueError(f'Links are not allowed in skill sources: {rel}')
+            if stat.S_ISDIR(info.st_mode):
+                if anchored:
+                    fd = os.open(entry.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
+                    try:
+                        visit(fd, rel)
+                    finally:
+                        os.close(fd)
+                else:
+                    visit(path, rel)
+                continue
+            if not stat.S_ISREG(info.st_mode):
+                raise ValueError(f'Not a regular source file: {rel}')
+            flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+            fd = os.open(entry.name, flags, dir_fd=directory) if anchored else os.open(path, flags)
+            with os.fdopen(fd, 'rb') as stream:
+                opened = os.fstat(stream.fileno())
+                if not stat.S_ISREG(opened.st_mode) or (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino):
+                    raise ValueError(f'Source changed while reading: {rel}')
+                data = stream.read(MAX_FILE_BYTES + 1)
+                if len(data) > MAX_FILE_BYTES:
+                    raise ValueError(f'Source file exceeds 20 MiB: {rel}')
+            total += len(data)
+            if total > MAX_TREE_BYTES:
+                raise ValueError('Skill source exceeds 100 MiB')
+            result[rel.as_posix()] = SourceFile(data, stat.S_IMODE(opened.st_mode) & 0o777)
 
     if anchored:
         fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -346,6 +389,10 @@ def behavior_manifest_digest(root: Path) -> str:
 
 def copy_snapshot(files: dict[str, SourceFile], target: Path) -> None:
     """Materialize a captured snapshot in a new private temporary directory."""
+    # Validate the entire mapping before creating anything. Callers may provide
+    # a mapping directly rather than the result of snapshot().
+    for name in files:
+        validate_source_name(name)
     target.mkdir(parents=True, exist_ok=False)
     for name, item in files.items():
         path = target / name
@@ -360,6 +407,8 @@ def package_files(files: dict[str, SourceFile]) -> dict[str, SourceFile]:
 
     The manifest cannot re-include files excluded by the shared security policy.
     """
+    for name in files:
+        validate_source_name(name)
     manifest_name = 'package-manifest.json'
     if manifest_name not in files:
         return files

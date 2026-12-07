@@ -7,6 +7,8 @@
 
 Better Skill Creator helps you build **Claude Code skills** — small, focused agents that Claude loads automatically when it recognises a matching request. It measures two things: whether Claude loads your skill at the right moment, and how well it performs once loaded.
 
+Run the offline attack-surface checks with `python security_audit.py --output security-results.json`. See [local adversarial testing](SECURITY.md) for scope and limitations.
+
 ## Contents by question
 
 | Question | Where to read |

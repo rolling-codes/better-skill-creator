@@ -24,12 +24,21 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 # Replaced by `bsc.py hooks install` with the absolute toolkit path.
 BSC_TOOLKIT=""
 
-if command -v python3 >/dev/null 2>&1; then
-    PY=python3
-elif command -v python >/dev/null 2>&1; then
-    PY=python
-else
-    echo "pre-commit: python3 is not on PATH" >&2
+PY=""
+for candidate in python3 python; do
+    # Windows Store aliases can exist on PATH without running Python. Verify
+    # execution, the supported version, and the required dependency together.
+    if [ "$("$candidate" -c 'import sys
+if sys.version_info < (3, 12):
+    raise SystemExit(1)
+import yaml
+print("bsc-python-ready")' 2>/dev/null)" = "bsc-python-ready" ]; then
+        PY="$candidate"
+        break
+    fi
+done
+if [ -z "$PY" ]; then
+    echo "pre-commit: no working Python 3.12+ with PyYAML found (tried python3 and python)" >&2
     exit 1
 fi
 

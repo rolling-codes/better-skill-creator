@@ -388,6 +388,9 @@ def run_loop(
         held_out_result = held_eval
         if held_eval["summary"].get("infrastructure_failed"):
             held_out_score = None
+            exit_reason = "infrastructure_failed (held-out evaluation)"
+            infra_error = held_eval.get("infrastructure_error")
+            infra_error_detail = held_eval.get("infrastructure_error_detail")
         else:
             held_passed = held_eval["summary"]["passed"]
             held_total = held_eval["summary"]["total"]
@@ -525,7 +528,24 @@ def main():
     exit_reason = output.get("exit_reason", "")
     if exit_reason.startswith("infrastructure_failed"):
         sys.exit(1)
-    sys.exit(0 if exit_reason.startswith("all_passed") else 2)
+    # A training stop reason cannot certify validation or the final held-out run.
+    scores = [output.get(key) for key in ("best_train_score", "best_val_score",
+              "best_test_score", "held_out_score") if output.get(key) is not None]
+    try:
+        if not scores:
+            raise ValueError("No completed evaluation scores")
+        passed_all = True
+        for score in scores:
+            if not isinstance(score, str):
+                raise ValueError("Invalid evaluation score")
+            passed, total = map(int, score.split("/"))
+            if not 0 <= passed <= total or total < 1:
+                raise ValueError("Invalid evaluation score")
+            passed_all = passed_all and passed == total
+    except (ValueError, AttributeError, TypeError) as exc:
+        print(f"Error: invalid optimization result: {exc}", file=sys.stderr)
+        sys.exit(1)
+    sys.exit(0 if passed_all else 2)
 
 
 if __name__ == "__main__":

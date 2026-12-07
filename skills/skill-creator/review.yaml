@@ -15,7 +15,7 @@ source_manifest:
   agents/scope-adversary.md: 2f204b51b3e1de938e6f3446036038a372e865489b2d9cecdfdcc97685d06a4f
   assets/eval_review.html: ce477dcc74dc1c0d1d3352646a79167b5a63634e936b1019160025065974e452
   claims.yaml: 8e43cbd25899050c41e3b534df367d04458fa0c479d4162173f1051f9bdd0fbb
-  eval-viewer/generate_review.py: 98416b1358a22305526e18cf94cf0e92b5c0e97683677edb9e0d3191dcc1bd4b
+  eval-viewer/generate_review.py: deb85a0868a8f43c79cdc53399962256ea7dba94da462ee0e5201cd71b095720
   eval-viewer/viewer.html: 2e9ea6e62bab66358e55728e7646b3c7563e712063db7d902d886376ca2a12c8
   generators/__init__.py: d4b1e24fd17fbbccc3b9825f799777fb779627b0f7154967daad2b167be8f401
   generators/__main__.py: a946e5153914dbc2ac549f78e075a9aaed74dc29211c280d420dd09c597bfa21
@@ -44,25 +44,25 @@ source_manifest:
   references/token-economy.md: 61744c4341cfe1d5edfb6e80d9b6c80550071f7676521b30310f5cfd45d63a44
   references/trigger-confidence.md: e2fabab7973c5da57b2fa7ca273e07c01dbd69cb9805be2be54d48780eb2089a
   scripts/__init__.py: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-  scripts/aggregate_benchmark.py: a4d8facad23f7cc51bd75ae8647fc324f021335a4da3afc4a4feb2cd42768968
+  scripts/aggregate_benchmark.py: 19d2e60e83706c6bb55dbcf753952913746d2c1b9b0b2fcde5d918a91e13ad47
   scripts/analysis_config.py: 53434f6fa79ea67cde3941da43a1e2e0ea054a8c4111ba22a87c09251bc201bf
   scripts/authoring_eval.py: 4da4e554ea72944a4d25f4b6989be3dfbfd24d9f3d0f430f65732e63144f3b21
-  scripts/blind_judging.py: ac4ddb762d2d6083854155e754e21f8f40a03c379cbd9ab77537d4dc95e86caa
+  scripts/blind_judging.py: 347bdba094144cbfc4113d2220f9db342be0e6dd601f4f023db7807d959f950b
   scripts/call_budget.py: c4e3026a8018c5b279bf3d65b31825ab7e69d2ec5bb69fdab181ebfa11c710dc
   scripts/claims_check.py: 247b21a7ebbba5e7594f46353043dc52ce09dfe43ee6677fa52480fea9aca794
-  scripts/claude_process.py: d75ab8c29a74f8836fe013ef8fbdb0309204262882cfe6806463544f4e62aae5
+  scripts/claude_process.py: 57d7ed265b7d0b1e37939ad8feedf24029ee085f18ec0e4106dafddf24bf50dd
   scripts/compare_eval.py: 567eb6e93fe910c9be12ab7b4d0d38d7594c83f013ac957a7e3f6e089cfaff66
   scripts/compiler_context.py: e4f8c5798204879b15e6b7b5c4f4650369165cf828db9c236a52df0f4b2e9210
   scripts/confidence.py: c70a4920f19085a8f36995f8cd8d50b3c304712f87339c8f35d2a3c51adb843e
   scripts/credential_scan.py: c6fa531f961799b2cc92385bcb4df1c022ea95969efce3aab98fde01872f4eca
   scripts/dependency_graph.py: ec1403517649b0e5a198fb73b6215ed4941dd104e158d7ce6830100c2e25c603
   scripts/doc_sync.py: ad04e277cb7dcd773f130cc5c1c5e32abafe058a5a77033fa0bde05e8d481186
-  scripts/file_policy.py: 3f96cc54c808c916f3d923b1098a66cb23b090d7c5e0a8fa0eb742c446cdb144
+  scripts/file_policy.py: 3fbeaf9318fc4711e115f27d41a7fdf94c06aa635a66a78917a27769a8a078c9
   scripts/finding_types.py: 51d422029cc372facec2d303ba33c3558fb6a46a393bd20f9dbdeedec7d7a871
-  scripts/generate_report.py: 11d0db84a0bc64b1c84e77b8e12c17943358cdf85d5322bac3d79390e634dffc
+  scripts/generate_report.py: 877ee18246432ba1a4e639875e6e3f719c54a0fbb74f889954e10f6c5c5028ed
   scripts/generate_tests.py: 6080b2f57ac413931f6a87e676c8e5fe2accc5ba0176c942d6847adaee997693
-  scripts/hooks/pre-commit: 3fbff451f931b0c420e3143d2a277c4a6519381b96780cd2fa87c913dae1608c
-  scripts/improve_description.py: 35a7610856b6c7db7c219752b9a8db1164254e244e7794357ca54187bb82d7f7
+  scripts/hooks/pre-commit: 25b2481448a3d88a01edf64abf4cc2f1ad58454f1d9de5f7778fc80bd7e1327a
+  scripts/improve_description.py: a95d0e201b9479623472fb85d54280826201c3ce6178d515c64b046c0bb50b5b
   scripts/improve_skill.py: cf27975b29c78acd993bca0d96722a9e60a2a9d350fabd2d9e64732a7e2631a3
   scripts/improvement_study.py: aad1fe3ae6baf4ec99a7c120f4ce7a0d41fbd0025f786ea65a5c01c12d57784b
   scripts/inspect_skill.py: 26eb8216ef7d59d1d0210cca5dc92d950635781c712f378ebc4645d15494cb17
@@ -71,14 +71,14 @@ source_manifest:
   scripts/migrate_skill.py: 1f297de67cfc696e95dc142c14acacf4ed413ada6c98183ec3f99c0069b3db14
   scripts/migrations/__init__.py: 5351310d423396987524bad60400bd012541cbcddc37f7b05f2a2eb0088233d0
   scripts/migrations/v1_to_v2.py: fa41c61e3af6f62867a838095ff3b40a6a3cd461651c7a5e01317684e25e001c
-  scripts/package_skill.py: f25d83df5c932d7b448a01955e2f8f21d5a1dd915a650f372f3b51af8840553a
-  scripts/pipeline.py: 3a9c5ab60131f1efabf73dc2987b1bff1c8e94a4880029212c32086c502acb93
+  scripts/package_skill.py: 3a0be558c74d3b1f6c5d1886bf7080375dcf53dbd4ce1944d2f6cd654a12217a
+  scripts/pipeline.py: 350b6b9058a05091e410639067c2932acaf0bcea69623f4913482e50d2b9f431
   scripts/quick_validate.py: 6c67279fcbc2df524faba4898d75df235dab0d46768da2760b3ec504dcc77f8f
   scripts/repair.py: 1e2396c6ded2e64c8837420f33441ccace7bfc8b8a25f84c1673fbdaa7936f27
   scripts/review.py: fd83e6bb2ad8e5fd1904b65cc23a99a8a31e2983b8a85bc415157b665c861843
   scripts/review_gate.py: cf7ccfba9289cd841f75c881f254881e1c7afb581a7fca6cbdbd4bb9236697c0
-  scripts/run_eval.py: 51da38c5dfc0e85f8da045ac31ed9b350f969c25a9b690a9723a553f69c552ab
-  scripts/run_loop.py: 214d21f7cdb30b98350a4013bc7916a99d0786fa96ffced094f32afd7919e885
+  scripts/run_eval.py: ba0880b242db8d4d844e13aa7e414d3585babd27e5870ae415f681a86df9ed5f
+  scripts/run_loop.py: 684fda23d4abd7d7e4de852d5cf3ed6eec79b362eb18af66eaf4904517993941
   scripts/score.py: d881789d0fc5bf3ba9b2444116153ad7af1b8ad8dbd4d98dda525ac1b55e0f00
   scripts/semantic_analysis.py: d3ede2c25daddbb69dc67f1a72c934622c718492eb92305c15ffd2a5aeada325
   scripts/skill_input.py: 4aa32ebf55b348a06c8af46cdad432ddd0dbf60912f36e585499c495ef1e5422
@@ -91,7 +91,7 @@ source_manifest:
   scripts/stages/apply_repairs_stage.py: 8cb3d5e35ec8322cf573aa2c62cb414c76c7625eb8a383bd3d0666441cddb451
   scripts/stages/dependency_stage.py: ddcd85eae72583be3b9d68f9b25e8b9388270a8c68d496994fc101a5d37adb8a
   scripts/stages/lint_stage.py: b070cfee98bbf8570cd92a7d4c02c39e0b399aed51acb4632ac553450a7eb3b3
-  scripts/stages/package_stage.py: d046e97267b3596250903f30bfeafc9ccc60ec5a39d7e6c76bd7001b2512c4df
+  scripts/stages/package_stage.py: d158f2320e77e32de7e41f0f2eb903a6f4ae79f8ab2f15e1fa4b61dd00583987
   scripts/stages/repair_stage.py: 71458ddb435d5a167483b8d63f9ced5e9726e99bd6a32cfa6e717f5dcbbdd857
   scripts/stages/review_stage.py: f6d85a1079092038fca61652e5b125b5ed16f71e62157913060164495d21baf5
   scripts/stages/score_stage.py: be12a9bbd3eb9e90a6375f6b5808bb9879afb9bd6e786892c0d68d5cbaf71c15
@@ -101,7 +101,7 @@ source_manifest:
   scripts/tests_loader.py: 5d9c599dc8ff80ee7f8ff5c644b27af7dcd44be38a4e72a7e300eddaa95bb0a7
   scripts/utils.py: e12947afe076f342143e94f20395c4ef2127d320be929affe417fad4c47f1cd8
   scripts/validate.py: 4ad38bf12f0c63f897c0def5dc095e3a65c0b732a1817315b5d02d5bb2aec42c
-  scripts/validate_all.sh: a000db4f3e3cb1a365d675afecab33b49faf83f51d5f4973597c132287d0411b
+  scripts/validate_all.sh: 94fb4d80b1f020307168eeb12c5d04563c10119b64c77d161682a250dcb5517a
   skill.yaml: 762c8d003793d2e294b769a3b10a2eb2819528b567e22394763acebfc3e742ad
   tests/conftest.py: 2fcf8d490f56720d689608bd31a4423462cd1a4644c16fe02174471fa3855808
   tests/expected_behavior.yaml: f60f28d55db5b368ddfb63de8fcd58e011d473c792c521c936133c035f56b7e4
@@ -125,7 +125,7 @@ source_manifest:
   tests/test_authoring_eval.py: b48413d00ae69b132b9dec85c3cb60590265c5a9ad44b1fe27ff804e8ebd2497
   tests/test_blind_judging.py: 3a901547ea670c8358e7f91c6b9e098ec8c8238e45b3f1538cf4e96dd59858f2
   tests/test_bsc_check.py: 87e8cd0c40e0b0b7e8b15d4a1995cb8479468d310e0d328ccc220479249a5eb4
-  tests/test_bsc_hooks.py: 91868b78e836341532235ebd61fe29c77257eba756e38714eb0cb1e78d3c3ebf
+  tests/test_bsc_hooks.py: b78e3f7cb50094a87b7f470db3fb8458763d61fefd79d5e35c0b5d83d65a1c58
   tests/test_bsc_matrix.py: 319f22be64418de24d079404a4ed60222cf42a1b11d6c6f4e9cef9d49c9841fb
   tests/test_bsc_models.py: c587fe26f6cfdf14b798afad2249845d96ff87d34bdeb32d82c3f60b1260b69b
   tests/test_bug_prevention.py: 836a013058b7c86bb1af5ac0dcb9d510b2c93c511cf8ead4c7db22aa6f278f9c
@@ -136,8 +136,9 @@ source_manifest:
   tests/test_credential_scan.py: d300f7dbb86947d9c6f2d101f02460cc027b0f45bc7f285f7064c5f0df227f3d
   tests/test_doc_sync.py: e89641868190bd5be5f1303322ee768169493761e5b11146949735ee91f9d1d0
   tests/test_doctor_claude_flags.py: 7a720f7ba8389ddfd22cc9fd64bba9ea7574af71d1f69c69c95e7c8453cec7bc
-  tests/test_eval_viewer_feedback.py: 9bddbef191544a68e8e0351cdbc8a38cf7ff7975695c89f36b157696211bc867
-  tests/test_generate_review.py: 365d24392910c29b9ae84c68f0be2bc8e3a0ef6bedfb7a58dc507bbfd23f8001
+  tests/test_eval_viewer_feedback.py: 019b5e97cff8a838621c6326d6fe07bf93009b9aa0b8ee64aa7413894b3f37ff
+  tests/test_filesystem_audit.py: 705f2bd0a693f1d5ae86c94277ac431549f15d88b6a22b467d1d20aa935fee07
+  tests/test_generate_review.py: 1bf1621755b5195eee3e2a8733a8844110a9cc126f434712901f3ed7acab566a
   tests/test_grade_transcript_documented.py: 8738f87b986c8b961d8a3b02193d6c605e3ec49e235db8b487ea81cb52c13f55
   tests/test_hardening.py: 4034b05d22018bfd758291fb90a75c21d74375d9e5148e8cc5d6cf782f341ac4
   tests/test_improve_skill.py: b78fbe3b9140ab1416b165a88098077a253fef37a54e11d9e9bca438d635d0fa
@@ -150,9 +151,11 @@ source_manifest:
   tests/test_library_exemption.py: de6a2603e203195d92440489430b0258ec5a702e8bb2bd78fda3ef541cd5520d
   tests/test_near_miss_candidates.py: eff23ced0ed175b1e615be2d1f486b5da8cda6d627ea7b522ded4e0bbb48f38d
   tests/test_open_issues.py: 9771bd632b1d2a44e2b4af0e81a3977784800c4eeab9534f8b2395e5cdcaf436
+  tests/test_original_reporting.py: a1b4cbcb03a2bb0ccbaa58f8f6a12f9213c038d2b96069cf179c9a9026c62ac1
   tests/test_package_credentials.py: 85e95e1bd87021287d119cf2b9e69cd89c8363aecb1f247e0452a8a63d8ae11e
   tests/test_path_containment.py: 6aa8e0ff3aa0b60a39847a0568524ede914d5417949d938ff4986be9bd174ff5
-  tests/test_pipeline.py: c4fb5aa6ea0d23f985270d43935c3986d1c204877dff860f0a43187f3bd09a23
+  tests/test_pipeline.py: 576a0735f31b6525971a8ab4e86bec2d42bef11011eb109a8a6973ff7b40c164
+  tests/test_process_audit.py: ab2d081b9c2e7eaab2a952e72dcad2f0bd48945260d5a30122802fb7ee5eda0a
   tests/test_process_output_limits.py: a2276818dc8335465c340d815b2662463457373fb201116f3e06b0ccc5b6c63d
   tests/test_quick_validate_generated.py: 98fd2783c8624bea6ce312eb51ae30157019b55efad57b3111ecec73b07be36f
   tests/test_readme.py: edc1ae6b97ef8234a022ed40168e6dbf63e27aed82cb218d9109e658ff603e07
@@ -166,6 +169,7 @@ source_manifest:
   tests/test_run_loop_infra.py: 5e09ca72553c3d703917e75802b608759225c0750675fbb0c86941246603d651
   tests/test_security_boundaries.py: 9c663e623000726ff4a4841ab4577aa35b010e3df5a615ed37a976ded9f0c249
   tests/test_security_issue_one.py: b1cf12a376c13402025d44c58238ee4b02eeea48fe27f5e17eb4bc0124ac16af
+  tests/test_shell_python.py: c31f66b27d0edc1466b9e2e6375832e227be80b78a580da7fb086b808ac4ffc6
   tests/test_skill_test_grader.py: edbd68eda971f68130b2785e06e294cf63d0f47b78db4944aa20e4dfbff57481
   tests/test_source_rules.py: 3c7fff37e5999e07cd6d9094b2e75f3c7e7376632b981079a4f1fdc15343a955
   tests/test_spec_archetype.py: 686bd6c18ec275999a04c77a0eca6793f4f30f87f97712d68a0b45f762a7a515
@@ -178,317 +182,148 @@ source_manifest:
   tests/test_tests_loader.py: 030b77d3631cc100e54dfa83d2dbdce8376e3158e3ef35838b7375fe2c487b50
   tests/test_three_way_split.py: 1424d802992d5b8a2c99d253ad755729bcd64f298c2384405047ceb2d4838298
   tests/test_validate.py: 85a6f14a43b2de51522eefe591e2a07ae80975445fa6067d25223bb465450fdd
+  tests/test_viewer_audit.py: d108671e53bb84be030094afd702998cce995ca4eaaa90147a4f0dcb2c18b34f
 activation:
   required: true
-  reason: New reproducible-study modes and optional model receipts/capped budgets
-    require fresh source review.
+  reason: Substantial multi-vector local security hardening port onto v3.8.1 requires
+    fresh independent review.
 independent_findings:
 - role: outcome-analyst
-  agent_task: /root/v381_outcome_audit
-  phase: fresh-context postimplementation source review
-  summary: Fresh outcome audit ran 49 focused tests and identified four evidence/authorization
-    gaps. These were fixed and then verified by fresh architecture and completion
-    reviewers. No completed live study or release readiness was asserted.
+  summary: 'Independent PR outcome review: preserve current-main runtime contracts
+    and attribution; fix demonstrated local trust-boundary defects and provide repeatable
+    audit evidence.'
   findings:
-  - id: OUTCOME-AUDIT
+  - id: OUT-01
     severity: high
-    finding: Publication could bypass independent blinded audit and human adjudication.
-  - id: OUTCOME-RUBRIC
-    severity: high
-    finding: Audit criteria had ambiguous pass polarity and lacked explicit task usability.
-  - id: OUTCOME-BUDGET
-    severity: high
-    finding: External audit costs and attempts were absent from the global allowance.
-  - id: OUTCOME-APPROVAL
+    finding: Historical required review does not bind modified source.
+    evidence: Independent hash comparison confirmed old record mismatch; superseded
+      here by actual fresh reports and final manifest.
+  - id: OUT-02
     severity: medium
-    finding: Numeric spending flag did not retain manifest-bound approval and estimate
-      provenance.
-  - id: CI-PORTABILITY
-    severity: medium
-    finding: Frozen input identity differed across Windows write bits and Linux permissions
-      for identical text.
-  - id: AUDIT-UNCERTAINTY
-    severity: medium
-    finding: Independent undetermined verdicts prevented publication even after recorded
-      human resolution.
+    finding: Reviewer sandbox could not establish passing gate.
+    evidence: WinError 5 in restricted execution was not counted as pass; root normal-permissions
+      verification is separate.
 - role: scope-adversary
-  agent_task: /root/v381_scope_review
-  phase: fresh-context postimplementation source review
-  summary: 'Passed with limitations: supplied-fact drafting pilot and optional transport
-    changes remain within authorized scope. Documented original-location replay dependency
-    as requested.'
+  summary: Independent review found scope fits requested PR; keep newer APIs and licensing,
+    no whole-framework originality claim.
   findings:
-  - id: SCOPE-1
+  - id: SCOPE-01
     severity: low
-    finding: Study reproduction guidance does not yet explicitly distinguish same-location
-      local evidence replay from a fresh live rerun of the pinned manifest. Report
-      replay reads absolute candidate locations. Release acceptance docs already mention
-      original receipt locations, but the pilot-facing guidance should carry the same
-      practical limit.
+    finding: Do not describe focused helper hardening as replacement of entire framework.
+    evidence: SECURITY.md limits originality claims and preserves main implementations.
+  - id: SCOPE-02
+    severity: medium
+    finding: Viewer audit vector depended on unfinished test file during review.
+    evidence: test_viewer_audit.py now exists and targeted viewer suite passes.
 - role: architecture-reviewer
-  agent_task: /root/release_review_fixes_audit
-  phase: fresh-context external-review-fix audit plus final narrow rechecks
-  summary: Fresh audit passed 75 offline tests; final precision regressions independently
-    passed. Verified corpus binding, shared approval claims, snapshot use, paid stage
-    coverage, audit durability and exact combined costs. No live study or release
-    readiness claim.
-  findings:
-  - id: ARCH-CANDIDATE
-    severity: high
-    finding: Self-declared candidate digest allowed an unmeasured post-confirmation
-      edit.
-  - id: CR-0
-    severity: high
-    finding: Release gate accepted a different three-skill corpus.
-  - id: CR-1
-    severity: high
-    finding: Version badge linked to an unavailable release tag.
-  - id: CR-2
-    severity: high
-    finding: Binary float arithmetic rejected exact budget exhaustion.
-  - id: CR-4
-    severity: high
-    finding: Missing cost telemetry masked timeout/process failures.
-  - id: CR-5
-    severity: high
-    finding: Two requested models could share the same expected identity.
-  - id: CR-6
-    severity: high
-    finding: One approval could fund duplicate prepared directories.
-  - id: CR-7
-    severity: high
-    finding: CLI readiness failure consumed a one-use reservation.
-  - id: CR-8
-    severity: high
-    finding: Mutable source/control/suite inputs were not all bound at use.
-  - id: CR-9
-    severity: high
-    finding: Legal audit exports could exceed their reader limit.
-  - id: CR-10
-    severity: high
-    finding: A summary could leave paid candidate stages unreplayed.
-  - id: CR-11
-    severity: high
-    finding: Relative report paths rejected absolute candidate identities.
-  - id: CR-12
-    severity: high
-    finding: Known overage prevented a readable incomplete report.
-  - id: CR-13
-    severity: high
-    finding: Blind mappings could count one trial twice.
-  - id: CR-14
-    severity: high
-    finding: Non-object findings or criteria produced an uncaught traceback.
-  - id: CR-15
-    severity: high
-    finding: Interrupted audit report writing prevented an identical retry.
-  - id: CR-16
-    severity: high
-    finding: Audit mutation tests could fail provenance before testing content.
-  - id: CR-17
-    severity: high
-    finding: Publication tests did not isolate each guard or prove success.
-  - id: REV-PRECISION
-    severity: high
-    finding: Exact receipt sums lost precision when compared with serialized display
-      totals.
-  - id: REV-AUDIT-PRECISION
-    severity: high
-    finding: Combined audit enforcement used a rounded core display total.
+  verdict: sound
+  summary: 'Fresh independent review of diff: contracts, licensing, credential scan
+    and source-bound enforcement retained; traversal limits applied before sorting
+    and shared stage execution removes duplication.'
+  findings: []
 - role: practices-reviewer
-  agent_task: /root/release_review_fixes_audit
-  phase: fresh-context external-review-fix audit plus final narrow rechecks
-  summary: Fresh audit passed 75 offline tests; final precision regressions independently
-    passed. Verified corpus binding, shared approval claims, snapshot use, paid stage
-    coverage, audit durability and exact combined costs. No live study or release
-    readiness claim. Source/capture bounds and default compatibility remain preserved.
+  verdict: pass
+  summary: Fresh independent practices review accepted explicit stable-evidence-tree
+    scope after re-reading current docs. No remaining material findings.
   findings:
-  - id: PRAC-AUDIT
-    severity: high
-    finding: No-candidate outcomes automatically satisfied audit flags without evidence.
+  - id: PRA-1
+    severity: medium
+    finding: Final-component no-follow flags do not prevent concurrent parent swaps
+      in evidence readers on POSIX.
+    evidence: Accepted documented limitation for stable local evidence trees on every
+      platform; stronger descriptor-anchored package snapshots remain distinct.
 disagreements: []
 consolidated_decision:
+  chosen_interpretation: Port independently authored helpers and regression fixes
+    onto current v3.8.1 without replacing richer current implementations or changing
+    licensing/release metadata. Add seven-vector trusted local security testing and
+    shared stage timing.
   accepted_findings:
-  - OUTCOME-AUDIT
-  - OUTCOME-RUBRIC
-  - OUTCOME-BUDGET
-  - OUTCOME-APPROVAL
-  - ARCH-CANDIDATE
-  - PRAC-AUDIT
-  - SCOPE-1
-  - COMPLETION-C1
-  - CI-PORTABILITY
-  - AUDIT-UNCERTAINTY
-  - CR-0
-  - CR-1
-  - CR-2
-  - CR-4
-  - CR-5
-  - CR-6
-  - CR-7
-  - CR-8
-  - CR-9
-  - CR-10
-  - CR-11
-  - CR-12
-  - CR-13
-  - CR-14
-  - CR-15
-  - CR-16
-  - CR-17
-  - REV-PRECISION
-  - REV-AUDIT-PRECISION
-  rejected_findings:
-  - id: CR-3
-    reason: 'Already disclosed: CLI ceiling can overshoot within an active call; the
-      user approved a reported-spend limit, not a hard provider billing guarantee.'
-  chosen_interpretation: Prepare an evidence-first text-drafting pilot without claiming
-    live outcomes. Preserve legacy defaults; freeze reviewed external inputs, explicitly
-    approve live allowance, then require complete pilot/audit/adjudication and independent
-    engineering evidence before publication.
+  - Renew independent source-bound evidence.
+  - Preserve current APIs, exact model identities, credential scanning and rich viewer.
+  - Classify missing coverage, collection errors, timeouts and crashes as unsuccessful.
+  - Document stable evidence trees on every platform and no OS sandbox guarantee.
+  rejected_findings: []
+  supported_modes:
+  - offline local attack-surface regression
+  - compatible current-main reporting and viewer
+  - source review and PR preparation
+  excluded_modes:
+  - whole-framework ownership certification
+  - paid model calls
+  - third-party attacks
+  - release publication
+  authorization_boundaries: User explicitly requested PR; only local synthetic checks,
+    reversible edits and branch/PR preparation authorized. No deployment or release.
+  validation_strategy: Full offline regression, full Pyright, seven-vector runner,
+    structural/lint/static/doc gates, doctor/example and plugin-manifest checks; report
+    warnings and skips.
+  review_timing: Fresh independent outcome/scope, architecture/practices, and completion
+    reports evaluated current PR source during finalization. These are final source
+    reviews, not a claim of pre-draft timing.
+  unresolved_conflicts: []
 completion_adversary_report:
   role: completion-adversary
-  agent_task: /root/release_review_completion
   verdict: complete
-  scope: source preparation only; release not ready
-  summary: Fresh completion review passed 103 offline tests before final narrow currency
-    corrections; current-source display and raw combined-charge regressions independently
-    passed. Complete for source preparation only; token authentication, live pilot,
-    human adjudication, final independent acceptance and CI remain required.
-  findings:
-  - id: COMPLETION-C1
-    severity: high
-    finding: Original-only study could bypass required usefulness audit.
+  summary: Fresh independent read-only reviewer inspected actual PR diff and tests;
+    no material implementation gap found within focused compatibility-preserving security
+    port. Final root verification remains distinct from reviewer inspection.
+  findings: []
+  probes:
+  - archive member/cached snapshot/entry limits
+  - deadline and crashed-trigger classification
+  - benchmark JSON and summary consistency
+  - viewer Host/body/atomic feedback/preview bounds
+  - pytest environment/error isolation
+  - shared stage delta and exception behavior
+  - Python launcher fallback
+  limitations:
+  - No independent execution by completion reviewer.
+  - POSIX tests need Linux.
+  - Stable evidence and best-effort process cleanup are documented limits.
+  follow_up:
+    verdict: complete
+    summary: Fresh completion follow-up inspected final test_bsc_hooks wrapper sys.executable
+      selection; all behavioral assertions unchanged, no material finding. Runtime
+      code unchanged since independent final review.
+  line_endings: Final text normalized to .gitattributes LF, including index-LF files
+    with identical semantic content; fresh reviewer confirmed normalization preserves
+    source review coverage.
 adversarial_findings: []
 finding_disposition:
-- finding_id: OUTCOME-AUDIT
+- finding_id: OUT-01
   disposition: fixed
-  note: Publish gate requires actual same-source assertion completion, independent
-    audit and human adjudication, including original-only outcomes.
-- finding_id: OUTCOME-RUBRIC
+  note: New required review with actual independent reports and final source identity;
+    no historical approval reused.
+- finding_id: OUT-02
+  disposition: accepted_limitation
+  note: Restricted reviewer execution is not passing test evidence; root approved
+    execution verifies separately.
+- finding_id: SCOPE-01
   disposition: fixed
-  note: All four success predicates have explicit pass polarity; task prompts, frozen
-    rubric, quotes and assertion shortcomings are bound to imports.
-- finding_id: OUTCOME-BUDGET
+  note: PR and SECURITY docs limit originality claim to independently authored helpers
+    and tests.
+- finding_id: SCOPE-02
   disposition: fixed
-  note: 858 core attempts reserve 42 external attempts; original audit telemetry is
-    reconciled against the combined approved dollar/call ceiling.
-- finding_id: OUTCOME-APPROVAL
-  disposition: fixed
-  note: Run requires a manifest-bound estimate and retained actual approval record;
-    exclusive reservation prevents resetting one allowance.
-- finding_id: ARCH-CANDIDATE
-  disposition: fixed
-  note: Replay reconstructs edits from captured proposals, recomputes static gates
-    and binds every measured candidate to its selected bytes.
-- finding_id: PRAC-AUDIT
-  disposition: fixed
-  note: Actual audit and human evidence required even without candidates; explicit
-    false flags until imported.
-- finding_id: SCOPE-1
-  disposition: fixed
-  note: Pilot documentation distinguishes original-location replay from fresh pinned-manifest
-    execution and discloses relocation limitation.
-- finding_id: COMPLETION-C1
-  disposition: fixed
-  note: Completion reviewer independently verified removal of original-only audit
-    shortcut and final empty-output audit behavior.
-- finding_id: CI-PORTABILITY
-  disposition: fixed
-  note: Explicit portable content/executable manifest identity normalizes host write
-    bits; full-mode within-run candidate/source checks are preserved. Both final reviewers
-    ran seven affected tests.
-- finding_id: AUDIT-UNCERTAINTY
-  disposition: fixed
-  note: Completed assessment preserves independent uncertain IDs; human resolution
-    remains separate and records dissent. Unresolved human verdicts still block publication.
-- finding_id: CR-0
-  disposition: fixed
-  note: Gate compares the full logical manifest with committed pilot inputs while
-    allowing rewritten storage paths.
-- finding_id: CR-1
-  disposition: fixed
-  note: Neutral version badge links to available release history; metadata test still
-    binds both displayed versions.
-- finding_id: CR-2
-  disposition: fixed
-  note: Decimal receipt accounting accepts exact exhaustion and rejects actual overage;
-    JSON summaries are display-only.
-- finding_id: CR-4
-  disposition: fixed
-  note: Deferred cost exception preserves process failure precedence and unknown-cost
-    dispatch blocking.
-- finding_id: CR-5
-  disposition: fixed
-  note: Both requested and expected model identities must be distinct.
-- finding_id: CR-6
-  disposition: fixed
-  note: Canonical UUID4 approvals are exclusively claimed in a shared per-user ledger
-    and bound to local reservations.
-- finding_id: CR-7
-  disposition: fixed
-  note: Bounded non-spending version check precedes approval claim.
-- finding_id: CR-8
-  disposition: fixed
-  note: Optimization uses captured original and frozen suite; same captured control
-    is digest-validated before evaluation.
-- finding_id: CR-9
-  disposition: fixed
-  note: Dedicated bounded audit-document readers match serialized export capacity;
-    source/capture limits are unchanged.
-- finding_id: CR-10
-  disposition: fixed
-  note: Expected ordered protocol stages must account for every receipt and capture
-    exactly once.
-- finding_id: CR-11
-  disposition: fixed
-  note: Report normalizes output before containment and selected-iteration checks.
-- finding_id: CR-12
-  disposition: fixed
-  note: Known actual spend is retained in an over-budget incomplete report; verification/publication
-    remain closed.
-- finding_id: CR-13
-  disposition: fixed
-  note: Frozen stage cardinality and stage coverage both must match exactly.
-- finding_id: CR-14
-  disposition: fixed
-  note: Explicit shape validation returns the ordinary validation failure.
-- finding_id: CR-15
-  disposition: fixed
-  note: Accepted evidence stays immutable; identical retries atomically reconstruct
-    missing durable reports.
-- finding_id: CR-16
-  disposition: fixed
-  note: Replacement regressions bind mutated content to matching original transcript,
-    hashes and receipts; separate mismatch case retained.
-- finding_id: CR-17
-  disposition: fixed
-  note: Positive matching case and independent completion/source/audit/corpus rejection
-    cases use otherwise valid evidence.
-- finding_id: REV-PRECISION
-  disposition: fixed
-  note: Display comparison uses the same JSON numeric boundary; all authoritative
-    spend checks use exact raw receipt sums.
-- finding_id: REV-AUDIT-PRECISION
-  disposition: fixed
-  note: Combined enforcement recomputes exact sums directly from every core receipt
-    plus actual audit telemetry.
+  note: Viewer audit suite implemented and targeted tests pass.
+- finding_id: PRA-1
+  disposition: accepted_limitation
+  note: SECURITY requires stable viewer/benchmark evidence trees on every platform
+    and explains parent-swap limit explicitly.
 completion_gate_status: passed
 accepted_limitations:
-- Source review is not a completed live pilot or evidence of efficacy; actual approval,
-  credential, pilot, audits and release verification remain required.
-- Three selected supplied-fact drafting skills and repeated trials do not establish
-  population-level efficacy or integration correctness.
-- Case-sensitive lexical assertions and a two-case semantic sample leave disclosed
-  false-accept/false-reject and generalization limits.
-- Explicit model names and reported identities are retained; immutable provider weights
-  and reviewer identity are not cryptographically authenticated.
-- CLI-reported dollar ceilings may overshoot within active calls; unknown charges
-  prevent subsequent dispatch.
-- Replay binds original absolute receipt locations; fresh execution elsewhere uses
-  pinned inputs rather than edited historical receipts.
-- Global approval claims provide local operator accounting; they are not cryptographic
-  authorization or a provider-side billing limit.
-- Global approval claims provide local operator accounting; they are not cryptographic
-  authorization or a provider-side billing limit.
+- Focused port does not certify exclusive ownership of every retained line; current
+  licensing and historical attribution remain.
+- Offline source/fixture checks are not comprehensive penetration testing or live
+  model compatibility evidence.
+- Viewer and benchmark evidence trees must remain stable on every platform; observed-link
+  checks do not anchor every parent against concurrent mutation.
+- POSIX package snapshot uses stronger descriptor anchoring; Windows snapshot race
+  limits remain.
+- Trusted repository pytest subprocesses are not an OS sandbox; descendant cleanup
+  is best effort.
+- POSIX-specific cases require Linux execution; platform skips remain explicit.
+- Plugin validation warnings about root context and missing icon remain unrelated
+  current-main warnings.
 unresolved_decisive_questions: []
+workflow: source_security_review

@@ -15,10 +15,13 @@ No dependencies beyond the Python stdlib are required.
 import argparse
 import base64
 import json
+import math
 import mimetypes
 import os
 import re
 import signal
+import stat
+import tempfile
 import subprocess
 import sys
 import time
@@ -61,6 +64,54 @@ MIME_OVERRIDES = {
 }
 
 
+MAX_PREVIEW_BYTES = 4 * 1024 * 1024
+MAX_WORKSPACE_ENTRIES = 4096
+MAX_PREVIEW_TOTAL = 32 * 1024 * 1024
+MAX_PREVIEW_RUNS = 64
+
+
+def _read_bytes(path: Path, root: Path | None = None) -> bytes:
+    """Read bounded regular evidence; reject observed links and require a stable tree."""
+    boundary = (root or path.parent).resolve()
+    if not path.resolve().is_relative_to(boundary):
+        raise OSError("Preview escapes workspace")
+    for component in (path, *path.parents):
+        if component.is_symlink() or component.is_junction():
+            raise OSError("Linked preview input")
+        if component == boundary:
+            break
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise OSError("Preview must be a regular file")
+        data = stream.read(MAX_PREVIEW_BYTES + 1)
+    if len(data) > MAX_PREVIEW_BYTES:
+        raise OSError("Preview exceeds byte allowance")
+    return data
+
+
+def _read_text(path: Path, root: Path | None = None) -> str:
+    # Preserve Path.read_text's universal newline behavior after bounded reads.
+    return _read_bytes(path, root).decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _decode_json(data: str | bytes) -> dict:
+    """Reject non-object or deeply nested optional inputs before rendering."""
+    value = json.loads(data)
+    if not isinstance(value, dict):
+        raise ValueError("Expected JSON object")
+    pending: list[tuple[object, int]] = [(value, 0)]
+    while pending:
+        item, depth = pending.pop()
+        if depth > 64:
+            raise ValueError("JSON nesting allowance exceeded")
+        if isinstance(item, dict):
+            pending.extend((child, depth + 1) for child in item.values())
+        elif isinstance(item, list):
+            pending.extend((child, depth + 1) for child in item)
+    return value
+
+
 def get_mime_type(path: Path) -> str:
     ext = path.suffix.lower()
     if ext in MIME_OVERRIDES:
@@ -70,28 +121,44 @@ def get_mime_type(path: Path) -> str:
 
 
 def find_runs(workspace: Path) -> list[dict]:
-    """Recursively find directories that contain an outputs/ subdirectory."""
-    runs: list[dict] = []
-    _find_runs_recursive(workspace, workspace, runs)
-    runs.sort(key=lambda r: (r.get("eval_id", float("inf")), r["id"]))
-    return runs
+    """Discover bounded runs without following linked directories."""
+    found: list[dict] = []
+    pending = [(workspace, 0)]
+    entries = total = 0
+    while pending:
+        current, depth = pending.pop()
+        if current.is_symlink() or current.is_junction():
+            continue
+        if depth > 64:
+            raise ValueError("Workspace depth allowance exceeded")
+        if (current / "outputs").is_dir():
+            run = build_run(workspace, current)
+            if run:
+                total += len(json.dumps(run))
+                if total > MAX_PREVIEW_TOTAL or len(found) >= MAX_PREVIEW_RUNS:
+                    raise ValueError("Workspace preview allowance exceeded")
+                found.append(run)
+            continue
+        with os.scandir(current) as children:
+            for child in children:
+                entries += 1
+                if entries > MAX_WORKSPACE_ENTRIES:
+                    raise ValueError("Workspace entry allowance exceeded")
+                path = Path(child.path)
+                if (not child.is_symlink() and not path.is_junction()
+                        and child.is_dir(follow_symlinks=False)
+                        and child.name not in {"node_modules", ".git", "__pycache__", "skill", "inputs"}):
+                    pending.append((path, depth + 1))
+    def order(row: dict) -> tuple[int | float, str]:
+        identifier = row.get("eval_id")
+        if type(identifier) is int:
+            return identifier, str(row["id"])
+        if type(identifier) is float and math.isfinite(identifier):
+            return identifier, str(row["id"])
+        return float("inf"), str(row["id"])
 
-
-def _find_runs_recursive(root: Path, current: Path, runs: list[dict]) -> None:
-    if not current.is_dir():
-        return
-
-    outputs_dir = current / "outputs"
-    if outputs_dir.is_dir():
-        run = build_run(root, current)
-        if run:
-            runs.append(run)
-        return
-
-    skip = {"node_modules", ".git", "__pycache__", "skill", "inputs"}
-    for child in sorted(current.iterdir()):
-        if child.is_dir() and child.name not in skip:
-            _find_runs_recursive(root, child, runs)
+    found.sort(key=order)
+    return found
 
 
 def build_run(root: Path, run_dir: Path) -> dict | None:
@@ -103,10 +170,10 @@ def build_run(root: Path, run_dir: Path) -> dict | None:
     for candidate in [run_dir / "eval_metadata.json", run_dir.parent / "eval_metadata.json"]:
         if candidate.exists():
             try:
-                metadata = json.loads(candidate.read_text(encoding="utf-8"))
+                metadata = _decode_json(_read_text(candidate, root))
                 prompt = metadata.get("prompt", "")
                 eval_id = metadata.get("eval_id")
-            except (json.JSONDecodeError, OSError, UnicodeDecodeError) as exc:
+            except (ValueError, OSError, RecursionError) as exc:
                 print(f"Warning: could not read {candidate}; skipping eval metadata ({exc})", file=sys.stderr)
             if prompt:
                 break
@@ -116,7 +183,7 @@ def build_run(root: Path, run_dir: Path) -> dict | None:
         for candidate in [run_dir / "transcript.md", run_dir / "outputs" / "transcript.md"]:
             if candidate.exists():
                 try:
-                    text = candidate.read_text(encoding="utf-8")
+                    text = _read_text(candidate, root)
                     match = re.search(r"## Eval Prompt\n\n([\s\S]*?)(?=\n##|$)", text)
                     if match:
                         prompt = match.group(1).strip()
@@ -134,17 +201,31 @@ def build_run(root: Path, run_dir: Path) -> dict | None:
     outputs_dir = run_dir / "outputs"
     output_files: list[dict] = []
     if outputs_dir.is_dir():
-        for f in sorted(outputs_dir.iterdir()):
-            if f.is_file() and f.name not in METADATA_FILES:
-                output_files.append(embed_file(f))
+        if (outputs_dir.is_symlink() or outputs_dir.is_junction()
+                or not outputs_dir.resolve().is_relative_to(root.resolve())):
+            raise ValueError("Linked output directory")
+        paths = []
+        with os.scandir(outputs_dir) as children:
+            for child in children:
+                if len(paths) >= MAX_WORKSPACE_ENTRIES:
+                    raise ValueError("Output entry allowance exceeded")
+                paths.append(Path(child.path))
+        total = 0
+        for f in sorted(paths):
+            if f.name not in METADATA_FILES and (f.is_file() or f.is_symlink() or f.is_junction()):
+                output = embed_file(f, root)
+                total += len(json.dumps(output).encode("utf-8"))
+                if total > MAX_PREVIEW_TOTAL:
+                    raise ValueError("Run output preview allowance exceeded")
+                output_files.append(output)
 
     # Load grading if present
     grading = None
     for candidate in [run_dir / "grading.json", run_dir.parent / "grading.json"]:
         if candidate.exists():
             try:
-                grading = json.loads(candidate.read_text(encoding="utf-8"))
-            except (json.JSONDecodeError, OSError, UnicodeDecodeError) as exc:
+                grading = _decode_json(_read_text(candidate, root))
+            except (ValueError, OSError, RecursionError) as exc:
                 print(f"Warning: could not read {candidate}; run shown ungraded ({exc})", file=sys.stderr)
             if grading:
                 break
@@ -158,14 +239,14 @@ def build_run(root: Path, run_dir: Path) -> dict | None:
     }
 
 
-def embed_file(path: Path) -> dict:
+def embed_file(path: Path, root: Path | None = None) -> dict:
     """Read a file and return an embedded representation."""
     ext = path.suffix.lower()
     mime = get_mime_type(path)
 
     if ext in TEXT_EXTENSIONS:
         try:
-            content = path.read_text(errors="replace", encoding="utf-8")
+            content = _read_bytes(path, root).decode("utf-8", errors="replace")
         except OSError:
             content = "(Error reading file)"
         return {
@@ -175,7 +256,7 @@ def embed_file(path: Path) -> dict:
         }
     elif ext in IMAGE_EXTENSIONS:
         try:
-            raw = path.read_bytes()
+            raw = _read_bytes(path, root)
             b64 = base64.b64encode(raw).decode("ascii")
         except OSError:
             return {"name": path.name, "type": "error", "content": "(Error reading file)"}
@@ -187,7 +268,7 @@ def embed_file(path: Path) -> dict:
         }
     elif ext == ".pdf":
         try:
-            raw = path.read_bytes()
+            raw = _read_bytes(path, root)
             b64 = base64.b64encode(raw).decode("ascii")
         except OSError:
             return {"name": path.name, "type": "error", "content": "(Error reading file)"}
@@ -198,7 +279,7 @@ def embed_file(path: Path) -> dict:
         }
     elif ext == ".xlsx":
         try:
-            raw = path.read_bytes()
+            raw = _read_bytes(path, root)
             b64 = base64.b64encode(raw).decode("ascii")
         except OSError:
             return {"name": path.name, "type": "error", "content": "(Error reading file)"}
@@ -210,7 +291,7 @@ def embed_file(path: Path) -> dict:
     else:
         # Binary / unknown — base64 download link
         try:
-            raw = path.read_bytes()
+            raw = _read_bytes(path, root)
             b64 = base64.b64encode(raw).decode("ascii")
         except OSError:
             return {"name": path.name, "type": "error", "content": "(Error reading file)"}
@@ -234,13 +315,16 @@ def load_previous_iteration(workspace: Path) -> dict[str, dict]:
     feedback_path = workspace / "feedback.json"
     if feedback_path.exists():
         try:
-            data = json.loads(feedback_path.read_text(encoding="utf-8"))
+            data = _decode_json(_read_text(feedback_path, workspace))
+            if not isinstance(data.get("reviews", []), list):
+                raise ValueError("Expected reviews list")
             feedback_map = {
                 r["run_id"]: r["feedback"]
                 for r in data.get("reviews", [])
-                if r.get("feedback", "").strip()
+                if isinstance(r, dict) and isinstance(r.get("run_id"), str)
+                and isinstance(r.get("feedback"), str) and r["feedback"].strip()
             }
-        except (json.JSONDecodeError, OSError, UnicodeDecodeError, KeyError) as exc:
+        except (ValueError, OSError, RecursionError) as exc:
             print(f"Warning: could not read {feedback_path}; skipping prior feedback ({exc})", file=sys.stderr)
 
     # Load runs (to get outputs)
@@ -355,16 +439,29 @@ class ReviewHandler(BaseHTTPRequestHandler):
         self.benchmark_path = benchmark_path
         super().__init__(*args, **kwargs)
 
+    def _host_allowed(self) -> bool:
+        headers = self.headers.get_all("Host", [])
+        address = self.server.server_address
+        port = address[1] if isinstance(address, tuple) else 0
+        return len(headers) == 1 and headers[0] in {f"127.0.0.1:{port}", f"localhost:{port}"}
+
     def do_GET(self) -> None:
         """Serve the refreshed review page or saved feedback, returning 404 otherwise."""
+        if not self._host_allowed():
+            self.send_error(403, "Host is not allowed")
+            return
         if self.path == "/" or self.path == "/index.html":
             # Regenerate HTML on each request (re-scans workspace for new outputs)
-            runs = find_runs(self.workspace)
+            try:
+                runs = find_runs(self.workspace)
+            except (OSError, ValueError, RecursionError):
+                self._json_response(422, {"error": "Workspace cannot be previewed safely"})
+                return
             benchmark = None
             if self.benchmark_path and self.benchmark_path.exists():
                 try:
-                    benchmark = json.loads(self.benchmark_path.read_text(encoding="utf-8"))
-                except (json.JSONDecodeError, OSError, UnicodeDecodeError) as exc:
+                    benchmark = _decode_json(_read_text(self.benchmark_path))
+                except (ValueError, OSError, RecursionError) as exc:
                     print(f"Warning: could not read {self.benchmark_path}; benchmark omitted ({exc})", file=sys.stderr)
             html = generate_html(runs, self.skill_name, self.previous, benchmark)
             content = html.encode("utf-8")
@@ -376,7 +473,12 @@ class ReviewHandler(BaseHTTPRequestHandler):
         elif self.path == "/api/feedback":
             data = b"{}"
             if self.feedback_path.exists():
-                data = self.feedback_path.read_bytes()
+                try:
+                    data = _read_bytes(self.feedback_path, self.workspace)
+                    _decode_json(data)
+                except (OSError, ValueError, RecursionError):
+                    self._json_response(422, {"error": "Saved feedback cannot be read safely"})
+                    return
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(data)))
@@ -401,6 +503,8 @@ class ReviewHandler(BaseHTTPRequestHandler):
         """
         self.close_connection = True
         raw_len = self.headers.get("Content-Length", "")
+        if self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length", [])) != 1:
+            return
         if not (raw_len.isdigit() and len(raw_len) <= 10 and int(raw_len) <= MAX_FEEDBACK_BYTES):
             return
         # The server is single-threaded, so the drain has its own overall deadline: a client that
@@ -425,6 +529,10 @@ class ReviewHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         """Save review feedback as JSON and return the result to the client."""
+        if not self._host_allowed():
+            self._discard_body()
+            self._json_response(403, {"error": "Host is not allowed"})
+            return
         if self.path != "/api/feedback":
             self.send_error(404)
             return
@@ -440,32 +548,68 @@ class ReviewHandler(BaseHTTPRequestHandler):
             self._json_response(415, {"error": "Content-Type must be application/json"})
             return
         raw_len = self.headers.get("Content-Length", "")
+        if self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length", [])) > 1:
+            self.close_connection = True
+            self._json_response(400, {"error": "Expected one Content-Length body"})
+            return
         if not raw_len.isdigit() or len(raw_len) > 10:
             self._json_response(411, {"error": "Content-Length is required"})
             return
         length = int(raw_len)
         if length > MAX_FEEDBACK_BYTES:
+            self.close_connection = True
             self._json_response(413, {"error": "Feedback body is too large"})
             return
+        connection = getattr(self, "connection", None)
+        previous = connection.gettimeout() if connection is not None else None
         try:
-            body = self.rfile.read(length)
-        except TimeoutError:
+            deadline = time.monotonic() + (self.timeout or 10)
+            remaining, chunks = length, []
+            while remaining:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise TimeoutError("Body deadline exceeded")
+                if connection is not None:
+                    connection.settimeout(left)
+                read = getattr(self.rfile, "read1", self.rfile.read)
+                chunk = read(min(remaining, 65536))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                remaining -= len(chunk)
+            body = b"".join(chunks)
+        except OSError:
             self._json_response(408, {"error": "Timed out reading the request body"})
             return
+        finally:
+            if connection is not None:
+                connection.settimeout(previous)
         if len(body) != length:
             self._json_response(400, {"error": "Incomplete request body"})
             return
         try:
-            data = json.loads(body)
-            if not isinstance(data, dict) or "reviews" not in data:
-                raise ValueError("Expected JSON object with 'reviews' key")
-            self.feedback_path.write_text(
-                json.dumps(data, indent=2, ensure_ascii=False) + "\n",
-                encoding="utf-8",
-            )
-        except (json.JSONDecodeError, OSError, ValueError) as e:
-            self._json_response(500, {"error": str(e)})
+            data = _decode_json(body)
+            if not isinstance(data.get("reviews"), list):
+                raise ValueError("Expected JSON object with 'reviews' list")
+            rendered = json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+            # Validate UTF-8 before creating any temporary output.
+            rendered.encode("utf-8")
+        except (ValueError, RecursionError):
+            self._json_response(400, {"error": "Invalid feedback JSON"})
             return
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="", delete=False,
+                                             dir=self.feedback_path.parent, prefix=".feedback-") as stream:
+                temporary = Path(stream.name)
+                stream.write(rendered)
+            os.replace(temporary, self.feedback_path)
+        except OSError:
+            self._json_response(500, {"error": "Cannot save feedback"})
+            return
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
         self._json_response(200, {"ok": True})
 
     def log_message(self, format: str, *args: object) -> None:
@@ -514,8 +658,8 @@ def main() -> None:
     benchmark = None
     if benchmark_path and benchmark_path.exists():
         try:
-            benchmark = json.loads(benchmark_path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError, UnicodeDecodeError) as exc:
+            benchmark = _decode_json(_read_text(benchmark_path))
+        except (ValueError, OSError, RecursionError) as exc:
             print(f"Warning: could not read {benchmark_path}; benchmark omitted ({exc})", file=sys.stderr)
 
     if args.static:
@@ -525,9 +669,8 @@ def main() -> None:
         print(f"\n  Static viewer written to: {args.static}\n")
         sys.exit(0)
 
-    # Kill any existing process on the target port
+    # Never terminate an unrelated process to acquire its listening port.
     port = args.port
-    _kill_port(port)
     handler = partial(ReviewHandler, workspace, skill_name, feedback_path, previous, benchmark_path)
     try:
         server = HTTPServer(("127.0.0.1", port), handler)

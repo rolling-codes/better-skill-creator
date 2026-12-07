@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from functools import partial
 from http.server import HTTPServer
+from http.client import HTTPMessage
 import http.client
 import importlib.util
 import io
@@ -91,11 +92,14 @@ def test_feedback_rejects_a_short_body():
     responses = []
     handler = module.ReviewHandler.__new__(module.ReviewHandler)
     handler.path = "/api/feedback"
-    handler.headers = {
+    handler.headers = HTTPMessage()
+    for key, value in {
+        "Host": "127.0.0.1:9",
         "Origin": "http://127.0.0.1:9",
         "Content-Type": "application/json",
         "Content-Length": "20",
-    }
+    }.items():
+        handler.headers[key] = value
     handler.rfile = io.BytesIO(b"{}")
     handler.server = type("Server", (), {"server_address": ("127.0.0.1", 9)})()
     handler.feedback_path = Path("/tmp/eval-viewer-should-not-write-feedback.json")
